@@ -1,0 +1,87 @@
+; PC-BRANCH-LOGO-IDO. QA izolita por la nomi e la limiti di koteleti.
+; La eniro esas vera kontexto e la paro di katalogo e sigilo.
+; Uzez la ordinara dispecigo di D21 anke kande P(n,k) superas M.
+to qa.dk.select :ctx :n :k :seal
+  if not (qa.nd.domain.valid :n :k) [output []]
+  if not (or (and (:n = 17) (equalp :seal 22)) (and (:n = 47) (equalp :seal 33))) [output []]
+  if not (qa.ai.context.valid :ctx) [output []]
+  localmake "total qa.nd.count :n :k
+  if not (monster.stage02.bi.canonical :total) [output []]
+  localmake "flow monster.stage02.ask :ctx 5 :seal
+  localmake "rank monster.stage02.choose.rank :flow :total
+  if not (monster.stage02.bi.canonical :rank) [output []]
+  localmake "ids qa.nd.unrank :n :k :rank
+  if (count :ids) <> :k [output []]
+  localmake "back qa.nd.rank :n :k :ids
+  if not (equalp :back :rank) [output []]
+  output (list :total :flow :rank :ids)
+end
+
+; Sercho per la signizita indico. Nula nova kalkulo di pordego.
+to qa.dk.day :table :idx
+  if emptyp :table [output []]
+  if equalp (first first :table) :idx [output last first :table]
+  output qa.dk.day (butfirst :table) :idx
+end
+
+to qa.dk.cover :table :calc
+  if not listp :table [output "false]
+  if emptyp :table [output "false]
+  if not (monster.stage02.bi.canonical :calc) [output "false]
+  localmake "idx 0
+  localmake "prev []
+  localmake "rest :table
+  while [not emptyp :rest] [
+    localmake "pair first :rest
+    if not listp :pair [output "false]
+    if (count :pair) <> 2 [output "false]
+    if not (qa.ml.intp first :pair) [output "false]
+    if not (monster.stage02.bi.canonical last :pair) [output "false]
+    if not emptyp :prev [
+      if (first :pair) <> (:idx + 1) [output "false]
+      localmake "gap bi.sub (last :pair) :prev
+      if or (bi.lt :gap (bi.small 42)) (bi.gt :gap (bi.small 963)) [output "false]
+    ]
+    make "idx first :pair
+    make "prev last :pair
+    make "rest butfirst :rest
+  ]
+  if not (equalp (qa.dk.day :table 0) nr.foundation) [output "false]
+  if bi.gt (last first :table) (bi.sub :calc (bi.small 5778)) [output "false]
+  if bi.lt (last last :table) (bi.add :calc (bi.small 5778)) [output "false]
+  output "true
+end
+
+; Ekiro [nomo-ID indicoDiAperturo indicoDiKlozo unesmaDio lastaDio].
+to qa.dk.records :table :year :parts :ids
+  if not (listp :year) [output []]
+  if (count :year) <> 5 [output []]
+  if not (listp :parts) [output []]
+  if not (listp :ids) [output []]
+  localmake "k count :parts
+  if or (:k < 6) (:k > 17) [output []]
+  if emptyp (qa.nd.rank 17 :k :ids) [output []]
+  localmake "span qa.up.span (item 2 :year) (item 3 :year)
+  if emptyp :span [output []]
+  if not (qa.cp.partition.valid :span :k -1 :parts) [output []]
+  localmake "len bi.sub (last :year) (item 4 :year)
+  if or (bi.lt :len (bi.small 252)) (bi.gt :len (bi.small 5778)) [output []]
+  localmake "open item 2 :year
+  localmake "day qa.dk.day :table (bi.to.small :open)
+  if not (equalp :day (item 4 :year)) [output []]
+  localmake "rows []
+  while [not emptyp :parts] [
+    localmake "close bi.add :open (bi.small first :parts)
+    localmake "finish qa.dk.day :table (bi.to.small :close)
+    if emptyp :finish [output []]
+    if not (bi.gt :finish :day) [output []]
+    make "rows lput (list (first :ids) :open :close (bi.add :day (bi.small 1)) :finish) :rows
+    make "open :close
+    make "day :finish
+    make "parts butfirst :parts
+    make "ids butfirst :ids
+  ]
+  if not (equalp :open (item 3 :year)) [output []]
+  if not (equalp :day (last :year)) [output []]
+  output :rows
+end

@@ -1,0 +1,57 @@
+; PC-BRANCH-LOGO-IDO. Nur la kontrolilo lektas la pruvo di la preiranta ASK.
+to df.verify :actual
+  if (count :actual) <> 9 [print [DF_ERORO] stop]
+  localmake "anchor first :actual
+  localmake "ctx item 2 :actual
+  localmake "answer item 3 :actual
+  localmake "cn item 4 :actual
+  localmake "mn item 5 :actual
+  localmake "catalog item 6 :actual
+  localmake "lens item 7 :actual
+  localmake "wx item 8 :actual
+  localmake "back last :actual
+  print sentence [DF_ANKRO_REZULTO] :anchor
+  dk.ok (equalp :anchor :Y.ANCHOR.REPORT) "ankro
+  if :DK.BAD [stop]
+  localmake "year last :Y.ANCHOR.REPORT
+  localmake "firstDay bi.add (item 4 :year) (bi.small 1)
+  localmake "sauce nr.sauce nr.foundation :firstDay
+  dk.ok (equalp (monster.context.get :ctx "sauceBowls) (nr.sauce.bowls :sauce)) "pelvi
+  dk.ok (equalp (monster.context.get :ctx "sauceOrder46) (nr.sauce.order46 :sauce)) "ordino
+  dk.ok (equalp (monster.context.get :ctx "targetDay) :firstDay) "celo
+  dk.ok (equalp (monster.context.get :ctx "calculationDay) nr.foundation) "kalkulo
+  print sentence [DK_SAUCO] :sauce
+  localmake "k nr.choose.cutlet.count :sauce :year
+  localmake "parts nr.choose.cutlet.partition nr.foundation :sauce :year :k
+  localmake "nc nr.choose.cutlet.names :sauce :k
+  localmake "rows nr.materialize.cutlets :year :parts :nc
+  localmake "m nr.choose.month.count :sauce :year
+  localmake "nm nr.choose.month.names :sauce :m
+  dk.ok (equalp (list :k :parts :nc :rows :nm) :catalog) "katalogi
+  dk.ok (equalp (count :lens) :m) "monati
+  dk.ok (equalp :lens :DF.LONGESI) "longesi
+  dk.ok (equalp (last :wx) :DF.TEKSADO) "teksado
+  dk.ok (equalp (first :wx) (nr.ask :sauce 4 32)) "fluo32
+  dk.ok (equalp (item 3 :wx) :back) "retro
+  dk.ok (equalp (item 2 :cn) (nr.ask :sauce 5 22)) "fluo22
+  dk.ok (equalp (item 2 :mn) (nr.ask :sauce 5 33)) "fluo33
+  dk.ok (equalp (item 2 last :answer) (nr.ask :sauce 2 21)) "fluo21
+  dk.ok (equalp (monster.stage02.ask :ctx 2 20) (nr.ask :sauce 2 20)) "fluo20
+  dk.ok (equalp (monster.stage02.ask :ctx 3 30) (nr.ask :sauce 3 30)) "fluo30
+  dk.ok (equalp (monster.stage02.ask :ctx 3 31) (nr.ask :sauce 3 31)) "fluo31
+  dk.ok (:WX.CRT.HITS > 0) "crt
+  dk.ok (equalp (list :fm.hits :fm.misses :fm.i) [4244 0 4244]) "retro_indici
+  dk.ok (equalp :NR.MIN.GATE (bi.small -12)) "min_indico
+  dk.ok (equalp :NR.MAX.GATE (bi.small 11)) "max_indico
+  if :DK.BAD [stop]
+  print sentence [DK_KOTELETI] :answer
+  print (sentence [DK_NOMI] 17 :k 22 :cn)
+  print (sentence [DK_NOMI] 47 :m 33 :mn)
+  print sentence [DK_REGISTRI] (item 4 :catalog)
+  print sentence [DF_TEKSADO_REZULTO] (list (first :wx) (item 2 :wx) (item 3 :wx) :back)
+  print (sentence [DF_H] :WX.CRT.HITS :fm.hits :fm.misses :fm.i)
+  print sentence [DK_KONTROLI] :DK.N
+  print [DK_NOMI_PASIS]
+  localmake "ref nr.structure.make :year :k :parts :nc :rows :m :DF.LONGESI :DF.TEKSADO :nm
+  dd.prove :year :catalog :lens (last :wx) :ref :DF.KAZUI
+end

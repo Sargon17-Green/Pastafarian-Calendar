@@ -1,0 +1,40 @@
+; PC-BRANCH-LOGO-IDO. Kandidato QA por la ankro di yaro 5000.
+; La sola eni esas la verifikita tabelo di pordegi e la kalkulo-dio.
+; Omna selekti dependas de la kontexto. Nula eniro de la oraklo.
+to qa.df.assemble :table :calc
+  if not (qa.dk.cover :table :calc) [output []]
+  print [DF_ANKRO]
+  localmake "anchor qa.gy.anchor :table :calc
+  if emptyp :anchor [output []]
+  localmake "year last :anchor
+  localmake "start item 4 :year
+  localmake "finish last :year
+  if bi.gt (bi.sub :finish :start) (bi.small 5778) [output []]
+  print [DF_SAUCO]
+  localmake "ctx qa.up.sauce :calc (bi.add :start (bi.small 1))
+  if not (qa.ai.context.valid :ctx) [output []]
+  print [DF_KOTELETI]
+  localmake "answer qa.up.from.sauce :ctx (item 2 :year) (item 3 :year) (qa.gy.exact :table :calc)
+  if emptyp :answer [output []]
+  localmake "k first :answer
+  localmake "parts last last :answer
+  localmake "cn qa.dk.select :ctx 17 :k 22
+  if emptyp :cn [output []]
+  localmake "rows qa.dk.records :table :year :parts (last :cn)
+  if emptyp :rows [output []]
+  print [DF_MONATI]
+  localmake "m qa.ml.choose.month.count :ctx :start :finish
+  if not numberp :m [output []]
+  localmake "lens qa.ml.choose.month.lengths :ctx :start :finish :m
+  if emptyp :lens [output []]
+  print [DF_TEKSADO]
+  localmake "wx qa.wx.choose.weaving :ctx :lens
+  if (count :wx) <> 4 [output []]
+  localmake "back qa.wx.rank :lens (last :wx)
+  if not (equalp :back (item 3 :wx)) [output []]
+  print [DF_NOMI]
+  localmake "mn qa.dk.select :ctx 47 :m 33
+  if emptyp :mn [output []]
+  localmake "catalog (list :k :parts (last :cn) :rows (last :mn))
+  output (list :anchor :ctx :answer :cn :mn :catalog :lens :wx :back)
+end

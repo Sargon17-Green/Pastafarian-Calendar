@@ -1,0 +1,46 @@
+; PC-BRANCH-LOGO-IDO. La referenco ricevas la strukturo aparte de la kandidato.
+to dd.prove :year :catalog :lengths :weave :reference :cases
+  print [DD_KOMENCO]
+  localmake "s qa.dd.make :year :catalog :lengths :weave
+  dk.ok (equalp :s :reference) "strukturo
+  if :DK.BAD [stop]
+  localmake "idx qa.dd.index :s
+  dk.ok ((count :idx) = 2) "indico
+  if :DK.BAD [stop]
+  dk.ok (emptyp qa.dd.date :idx (item 4 :year)) "ante
+  dk.ok (emptyp qa.dd.date :idx (bi.add (last :year) (bi.small 1))) "pos
+  dk.ok (emptyp qa.dd.date :idx [1 [0]]) "nekanonala
+  dk.ok (emptyp qa.dd.make :year :catalog :lengths (butlast :weave)) "trunkita
+  dk.ok (emptyp qa.dd.make :year (lput (butfirst last :catalog) (butlast :catalog)) :lengths :weave) "nomi
+  dk.ok (emptyp qa.dd.index (qa.dd.make :year :catalog :lengths (fput 0 (butfirst :weave)))) "minimo
+  dk.ok (emptyp qa.dd.index (qa.dd.make :year :catalog :lengths (fput 2 (butfirst :weave)))) "aperto
+  dk.ok (emptyp qa.dd.index (qa.dd.make :year :catalog :lengths (fput 48 (butfirst :weave)))) "maximo
+  dk.ok (emptyp qa.dd.index (qa.dd.make :year :catalog :lengths (lput 1 (butlast :weave)))) "klozo
+  if :DK.BAD [stop]
+  print sentence [DD_LONGESI] :lengths
+  print sentence [DD_TEKSADO] :weave
+  localmake "start item 4 :year
+  localmake "n count :weave
+  localmake "i 0
+  localmake "boundaries 0
+  print [DD_DIARO]
+  repeat :n [
+    make "i (:i + 1)
+    localmake "day bi.add :start (bi.small :i)
+    localmake "got qa.dd.date :idx :day
+    if (count :got) <> 5 [print [DD_ERORO] stop]
+    print (sentence [DD_DIO] :i :got)
+    if memberp :i :cases [
+      localmake "wanted dd.reference :year :reference :day
+      dk.ok (equalp :got :wanted) "referenco
+      if :DK.BAD [stop]
+      print (sentence [DD_LIMO] :i :wanted)
+      make "boundaries (:boundaries + 1)
+    ]
+  ]
+  dk.ok (:n = 4244) "dii
+  dk.ok (:boundaries = (count :cases)) "limiti
+  if :DK.BAD [stop]
+  print (sentence [DD_SUMO] :n :boundaries :DK.N)
+  print [DD_DATO_PASIS]
+end

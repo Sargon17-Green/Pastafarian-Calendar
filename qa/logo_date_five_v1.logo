@@ -1,0 +1,111 @@
+; PC-BRANCH-LOGO-IDO. QA izolita. La omna indici komencas ye un.
+; Konservez la strukturo di non kampi e la preciza nomi di la katalogo.
+to qa.dd.make :year :catalog :lengths :weave
+  if not listp :year [output []]
+  if (count :year) <> 5 [output []]
+  if not listp :catalog [output []]
+  if (count :catalog) <> 5 [output []]
+  if not (qa.wv.valid :lengths) [output []]
+  if not listp :weave [output []]
+  localmake "span bi.sub (last :year) (item 4 :year)
+  if or (bi.lt :span (bi.small 252)) (bi.gt :span (bi.small 5778)) [output []]
+  localmake "l bi.to.small :span
+  localmake "m count :lengths
+  if not (qa.ml.domain :l :m) [output []]
+  if not (equalp :l (qa.wv.total :lengths)) [output []]
+  if (count :weave) <> :l [output []]
+  if emptyp (qa.nd.rank 47 :m (last :catalog)) [output []]
+  localmake "k first :catalog
+  localmake "parts item 2 :catalog
+  localmake "ids item 3 :catalog
+  localmake "rows item 4 :catalog
+  if (:k <> (count :rows)) [output []]
+  if (:k <> (count :parts)) [output []]
+  if emptyp (qa.nd.rank 17 :k :ids) [output []]
+  localmake "a item 2 :year
+  localmake "day item 4 :year
+  localmake "i 0
+  foreach :rows [
+    make "i (:i + 1)
+    localmake "row ?
+    if (count :row) <> 5 [output []]
+    if not (equalp (first :row) (item :i :ids)) [output []]
+    if not (equalp (item 2 :row) :a) [output []]
+    if not (equalp (item 4 :row) (bi.add :day (bi.small 1))) [output []]
+    if not (bi.gt (last :row) :day) [output []]
+    make "day last :row
+    make "a bi.add :a (bi.small item :i :parts)
+    if not (equalp (item 3 :row) :a) [output []]
+  ]
+  if not (equalp :day (last :year)) [output []]
+  if not (equalp :a (item 3 :year)) [output []]
+  output (list :year :k :parts :ids :rows :m :lengths :weave (last :catalog))
+end
+
+; La listo di dii uzas la ordinita apari di singla monato.
+; La tri limiti esas kontrolata dum la sama trairo.
+to qa.dd.index :s
+  if not listp :s [output []]
+  if (count :s) <> 9 [output []]
+  localmake "year first :s
+  localmake "rows item 5 :s
+  localmake "m item 6 :s
+  localmake "lengths item 7 :s
+  localmake "rest item 8 :s
+  localmake "names last :s
+  localmake "used array :m
+  localmake "labels array :m
+  repeat :m [
+    if (item repcount :lengths) < 4 [output []]
+    setitem repcount :used 0
+    setitem repcount :labels (source.catalog.month.name item repcount :names)
+  ]
+  localmake "opened 0
+  localmake "closed 0
+  localmake "out []
+  localmake "inCut 0
+  localmake "len 0
+  localmake "cut []
+  while [not emptyp :rest] [
+    if :inCut = :len [
+      if emptyp :rows [output []]
+      localmake "c first :rows
+      make "len 1 + (bi.to.small bi.sub (last :c) (item 4 :c))
+      make "inCut 0
+      make "cut source.catalog.cutlet.name first :c
+      make "rows butfirst :rows
+    ]
+    make "inCut (:inCut + 1)
+    localmake "j first :rest
+    if not (qa.ml.intp :j) [output []]
+    if or (:j < 1) (:j > :m) [output []]
+    localmake "n 1 + (item :j :used)
+    if :n = 1 [
+      make "opened (:opened + 1)
+      if :j <> :opened [output []]
+    ]
+    if :n > (item :j :lengths) [output []]
+    if :n = (item :j :lengths) [
+      make "closed (:closed + 1)
+      if :j <> :closed [output []]
+    ]
+    setitem :j :used :n
+    make "out fput (list (first :year) :cut (bi.small :inCut) (item :j :labels) (bi.small :n)) :out
+    make "rest butfirst :rest
+  ]
+  if or (:opened <> :m) (:closed <> :m) [output []]
+  if not emptyp :rows [output []]
+  if :inCut <> :len [output []]
+  output (list :year (reverse :out))
+end
+
+to qa.dd.date :index :target
+  if not listp :index [output []]
+  if (count :index) <> 2 [output []]
+  if not (monster.stage02.bi.canonical :target) [output []]
+  localmake "year first :index
+  localmake "start item 4 :year
+  if not (bi.gt :target :start) [output []]
+  if bi.gt :target (last :year) [output []]
+  output item (bi.to.small bi.sub :target :start) (last :index)
+end

@@ -1,0 +1,87 @@
+; PC-BRANCH-LOGO-IDO. Orakli nur en ca programo di kontrolo.
+make "DK.N 0
+make "DK.BAD "false
+
+to dk.ok :ok :tag
+  make "DK.N (:DK.N + 1)
+  if not :ok [make "DK.BAD "true print sentence [DK_ERORO] :tag]
+end
+
+to dk.ask :ctx :sauce :n :k :seal
+  localmake "report qa.dk.select :ctx :n :k :seal
+  dk.ok ((count :report) = 4) "formo
+  if emptyp :report [output []]
+  localmake "tot nr.falling :n :k
+  localmake "flow nr.ask :sauce 5 :seal
+  localmake "r nr.choose.rank :flow :tot
+  localmake "ids nr.unrank.names :n :k :r
+  dk.ok (equalp :tot (item 1 :report)) "nombro
+  dk.ok (equalp :flow (item 2 :report)) "fluo
+  dk.ok (equalp :r (item 3 :report)) "rango
+  dk.ok (equalp :ids (item 4 :report)) "indici
+  ifelse bi.le :tot nr.M [
+    dk.ok (equalp :report (qa.nd.ask.select :ctx :n :k :seal)) "kurta
+  ] [
+    dk.ok (emptyp (qa.nd.ask.select :ctx :n :k :seal)) "larja
+  ]
+  print (sentence [DK_NOMI] :n :k :seal :report)
+  output last :report
+end
+
+to dk.gates
+  localmake "table y.candidate.table
+  y.oracle.seed
+  dk.ok (qa.dk.cover :table nr.foundation) "kovro
+  dk.ok (not qa.dk.cover (butfirst :table) nr.foundation) "manko_min
+  dk.ok (not qa.dk.cover (butlast butlast :table) nr.foundation) "manko_max
+  dk.ok (not qa.dk.cover (fput (first :table) :table) nr.foundation) "duopla
+  dk.ok (not qa.dk.cover (fput (first :table) (butfirst butfirst :table)) nr.foundation) "lakuno
+  foreach :table [dk.ok (equalp (last ?) (nr.gate.known (bi.small first ?))) "pordego]
+  dk.ok (equalp (qa.gy.exact :table nr.foundation) bi.zero) "centro
+  dk.ok (source.catalog.validp) "katalogi
+  print sentence [DK_PORDEGI] :table
+  output :table
+end
+
+to dk.catalog :ctx :sauce :table :year :months
+  dk.ok (equalp (monster.context.get :ctx "sauceBowls) (nr.sauce.bowls :sauce)) "pelvi
+  dk.ok (equalp (monster.context.get :ctx "sauceOrder46) (nr.sauce.order46 :sauce)) "ordino
+  dk.ok (equalp (monster.context.get :ctx "targetDay) (bi.add (item 4 :year) (bi.small 1))) "komenco
+  print sentence [DK_SAUCO] :sauce
+  localmake "answer qa.up.from.sauce :ctx (item 2 :year) (item 3 :year) (qa.gy.exact :table nr.foundation)
+  localmake "k first :answer
+  localmake "part last last :answer
+  localmake "ok nr.choose.cutlet.count :sauce :year
+  localmake "op nr.choose.cutlet.partition nr.foundation :sauce :year :ok
+  dk.ok (equalp :k :ok) "koteleti
+  dk.ok (equalp :part :op) "partiso
+  dk.ok (equalp (monster.stage02.ask :ctx 2 20) (nr.ask :sauce 2 20)) "fluo20
+  dk.ok (equalp (item 2 last :answer) (nr.ask :sauce 2 21)) "fluo21
+  dk.ok (equalp :months (nr.choose.month.count :sauce :year)) "monati
+  print sentence [DK_KOTELETI] :answer
+  localmake "names dk.ask :ctx :sauce 17 :k 22
+  localmake "a dk.ask :ctx :sauce 47 24 33
+  localmake "b dk.ask :ctx :sauce 47 25 33
+  localmake "mnames dk.ask :ctx :sauce 47 :months 33
+  dk.ok (bi.le (qa.nd.count 47 24) nr.M) "limito24
+  dk.ok (bi.gt (qa.nd.count 47 25) nr.M) "limito25
+  dk.ok (emptyp qa.dk.select :ctx 17 :k 33) "sigilo33
+  dk.ok (emptyp qa.dk.select :ctx 47 :k 22) "sigilo22
+  dk.ok (emptyp qa.dk.select :ctx 47 48 33) "maximo
+  dk.ok (emptyp qa.dk.select [] 17 :k 22) "kontexto
+  localmake "rows qa.dk.records :table :year :part :names
+  localmake "expected nr.materialize.cutlets :year :op (nr.choose.cutlet.names :sauce :ok)
+  dk.ok (equalp :rows :expected) "registri
+  dk.ok (equalp :mnames (nr.choose.month.names :sauce :months)) "nomi
+  dk.ok (emptyp qa.dk.records :table :year (butfirst :part) :names) "kurta_partiso
+  dk.ok (emptyp qa.dk.records :table :year :part (fput (last :names) (butfirst :names))) "ripeto
+  dk.ok (emptyp qa.dk.records [] :year :part :names) "sen_tabelo
+  dk.ok (emptyp qa.dk.records :table (lput (bi.add (last :year) (bi.small 1)) (butlast :year)) :part :names) "fino
+  print sentence [DK_REGISTRI] :rows
+  dk.ok (equalp :NR.MIN.GATE (bi.small -12)) "min_indico
+  dk.ok (equalp :NR.MAX.GATE (bi.small 11)) "max_indico
+  print sentence [DK_KONTROLI] :DK.N
+  if :DK.BAD [output []]
+  print [DK_NOMI_PASIS]
+  output (list :k :part :names :rows :mnames)
+end
