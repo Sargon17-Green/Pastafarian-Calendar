@@ -241,3 +241,15 @@ Für das Tagespaar aus zweimal dem Gründungstag prüft die zweite Probe die tat
 ### Ergebnis der nativen Prüfung
 
 Die erste Datenzeile steht am alten Index 0. Die Mahlgänge 1 bis 10 lasen jeweils die folgende Zeile. Der elfte Zugriff und der vollständige Aufruf scheiterten mit demselben Fehlertyp wie die direkte Indizierung außerhalb der Tabelle. Die früheren Prüfungen bestanden. [Prüfbericht der Stufe 14](audit_evidence/STAGE14_DISCOVERY07_20261213.md).
+
+## Stufe 15 — PATCH 07
+
+### Was der Flicken umgeht
+
+`MonsterGrindTable` stellt den elf ursprünglichen Zeilen eine dauerhafte Nullzeile voran. Der fünfte Nullwert bezeichnet keine Steinart. Die tatsächlichen Steinarten tragen die Nummern 1 bis 5. Der alte Leser und die komplette Schleife von `OneVisibleDrop` bleiben erhalten.
+
+### Warum der Flicken gleichwertig ist
+
+Der Leser greift beim Mahlgang g auf die physische Zeile 1+g zu. Dort liegt jetzt die g-te Datenzeile. Der erste Mahlgang überspringt die Nullzeile und der elfte findet die letzte Datenzeile. `MonsterVisible` schreibt jeden der 46 fertigen Tropfen in den lokalen Speicher, bevor der nächste Tropfen seine drei Rückgriffe ausführt.
+
+Die ursprünglichen Sonden verwenden die alte Tabelle. Eine getrennte Testkopie führt die frühere Schleife mit dieser Tabelle aus. Der aktive Aufruf muss den ersten Tropfen ohne Fehlerfang liefern. Drei vollständige Folgen werden mit der unabhängigen Referenz verglichen. Arbeitswerte, Steintabelle und rückwärtige Ablage müssen unverändert bleiben.
