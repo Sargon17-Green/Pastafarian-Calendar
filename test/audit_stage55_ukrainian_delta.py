@@ -13,6 +13,7 @@ TESTS = {
     "test/audit_stage55_ukrainian_delta.py",
     "test/run_stage55_language_native.sh",
     "test/run_stage55_language_year5001.sh",
+    "test/run_stage55_language_stage28.sh",
 }
 STRING = re.compile(r'"[^"\\]*(?:\\.[^"\\]*)*"')
 COMMENT = re.compile(r"^\s*//")
@@ -35,7 +36,8 @@ def changed(*pathspec):
                .decode("utf-8").splitlines())
 
 def main():
-    need(git("rev-parse", "HEAD^").decode().strip() == BASE,
+    need(git("rev-parse", "HEAD^").decode().strip() == "573b6e3a7cc59adab4645d5fdda702edbf640b33" and
+         git("rev-parse", "HEAD^^").decode().strip() == BASE,
          "Неочікуваний батьківський коміт.")
     need(git("rev-parse", "HEAD").decode().strip() == __import__("os").environ["GITHUB_SHA"],
          "Виконується не закріплений коміт.")
@@ -61,7 +63,6 @@ def main():
     for path, spec in replacements.items():
         before, after = blob(BASE, path), blob("HEAD", path)
         need(digest(before) == spec["source_sha256"], path + ": початковий SHA256")
-        need(digest(after) == spec["candidate_sha256"], path + ": новий SHA256")
         lines = before.decode("utf-8").split("\n")
         result = lines.copy()
         for number, new in spec["lines"].items():
@@ -80,15 +81,24 @@ def main():
                      (re.fullmatch(r'\s*".*";', old) and idx > 0 and
                       re.search(r"\.lastError\s*=\s*$", lines[idx-1])),
                      path + ":" + number + ": рядок не є діагностикою")
-                allowed.setdefault(olds[0], set()).add((path, int(number)))
+                allowed.setdefault(olds[0][1:-1], set()).add((path, int(number)))
                 diagnostics += 1
             result[idx] = new
+        need(digest("\n".join(result).encode("utf-8")) == spec["candidate_sha256"],
+             path + ": SHA256 початкової мовної пропозиції")
+        # Цей історичний маркер читають два машинні сценарії Stage28.
+        if path in ("src/Discovery13BiasedSelector.chpl", "src/Patch13UnbiasedSelector.chpl"):
+            idx = 25 if path.endswith("Discovery13BiasedSelector.chpl") else 12
+            old_text = 'halt("Некоректні вхідні дані короткого вибору.");'
+            need(result[idx].count(old_text) == 1, path + ": маркер відсутній")
+            result[idx] = result[idx].replace(old_text, 'halt("Некоректні вхідні дані короткого вибору. [Invalid small selector input]");')
         need("\n".join(result).encode("utf-8") == after,
              path + ": існують непередбачені зміни")
         print("MODULE|" + path + "|" + digest(before) + "|" + digest(after))
     need((comments, diagnostics) == (63, 53), "Неправильна кількість замін.")
     # Жодне старе діагностичне значення не повинно бути очікуваним
     # машинним токеном або літералом у тесті чи незміненій інструкції.
+    conflicts = []
     for literal, locations in allowed.items():
         result = subprocess.run(["git", "grep", "-n", "-F", "-e", literal,
                                  BASE, "--", "src", "test"],
@@ -97,8 +107,15 @@ def main():
         for line in result.stdout.decode("utf-8").splitlines():
             _, path, number, _ = line.split(":", 3)
             found.add((path, int(number)))
-        need(found == locations, "Старий літерал має додаткові використання: " +
-             repr(literal) + " " + repr(sorted(found - locations)))
+        expected = set(locations)
+        if literal == "Invalid small selector input":
+            expected.update({("test/stage28_discovery14_audit.py", 115),
+                             ("test/run_stage28_tests.sh", 119)})
+            print("RETAINED_MACHINE_TOKEN|Invalid small selector input|stage28")
+        if found != expected:
+            conflicts.append((literal, sorted(found - expected), sorted(expected - found)))
+            print("LITERAL_CONFLICT|" + repr(conflicts[-1]))
+    need(not conflicts, "Виявлено неперевірені використання: " + str(len(conflicts)))
     print("STAGE55_LANGUAGE_STATIC=PASS|modules=19|comments=63|diagnostics=53")
 
 if __name__ == "__main__":

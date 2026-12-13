@@ -10,7 +10,7 @@ module Patch13UnbiasedSelector {
   }
 
   proc patch13Pick(const ref stream: Discovery13Stream, const ref n: bigint): Patch13Selection {
-    if n < 1 || n > M || stream.first < 1 || stream.first > M then halt("Некоректні вхідні дані короткого вибору.");
+    if n < 1 || n > M || stream.first < 1 || stream.first > M then halt("Некоректні вхідні дані короткого вибору. [Invalid small selector input]");
     if stream.step != -1 && stream.step != 1 then halt("Неприпустимий напрямок потоку відповідей.");
     const limit = (M / n) * n;
     var result: Patch13Selection;

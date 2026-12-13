@@ -23,7 +23,7 @@ module Discovery13BiasedSelector {
 
   // Історична помилка полягає в тому, що значення з надлишкового хвоста одразу перетворюються на ранги без відхилення.
   proc biasedLegacyPick(const ref x: bigint, const ref n: bigint): bigint {
-    if x < 1 || x > M || n < 1 || n > M then halt("Некоректні вхідні дані короткого вибору.");
+    if x < 1 || x > M || n < 1 || n > M then halt("Некоректні вхідні дані короткого вибору. [Invalid small selector input]");
     return regularMod(x - 1, n) + 1;
   }
 

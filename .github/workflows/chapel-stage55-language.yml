@@ -18,9 +18,18 @@ jobs:
       - name: Звірити точні заміни, джерела й машинні літерали
         run: |
           set -euo pipefail
-          python3 -B test/audit_stage55_ukrainian_delta.py
+          python3 -B test/audit_stage55_ukrainian_delta.py 2>&1 | tee "$RUNNER_TEMP/chapel-stage55-language-static.log"
           bash -n test/run_stage55_language_native.sh
           bash -n test/run_stage55_language_year5001.sh
+          bash -n test/run_stage55_language_stage28.sh
+      - name: Зберегти статичний журнал
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage55-language-static-evidence
+          path: ${{ runner.temp }}/chapel-stage55-language-static.log
+          if-no-files-found: error
+          retention-days: 30
   audit:
     needs: language-static
     if: github.ref == 'refs/heads/qa/chapel-ukrainian-stage55-language-20261213'
@@ -96,5 +105,44 @@ jobs:
             ${{ runner.temp }}/chapel-year5001-native.log
             ${{ runner.temp }}/chapel-stage37-evidence/
             ${{ runner.temp }}/chapel-year5001-setup/
+          if-no-files-found: error
+          retention-days: 30
+
+  stage28:
+    needs: language-static
+    if: github.ref == 'refs/heads/qa/chapel-ukrainian-stage55-language-20261213'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Встановити точну версію Chapel 2.10.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/chapel-stage28-setup"
+          exec > >(tee "$RUNNER_TEMP/chapel-stage28-setup/install.log") 2>&1
+          package=chapel-2.10.0-1.ubuntu24.amd64.deb
+          curl --fail --location --silent --show-error --retry 3 --max-time 300 "https://github.com/chapel-lang/chapel/releases/download/2.10.0/$package" -o "$RUNNER_TEMP/$package"
+          printf '%s  %s\n' 8e2c0179f553bbb86eb3b5a064ca16253ea00f939e1371cb5502e35861aba30f "$RUNNER_TEMP/$package" | sha256sum -c -
+          sudo timeout --kill-after=10s 300s apt-get update -qq
+          sudo timeout --kill-after=10s 1800s apt-get install -y "$RUNNER_TEMP/$package"
+          rm -- "$RUNNER_TEMP/$package"
+      - name: Перевірити відмови Stage28 з незмінним машинним маркером
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash test/run_stage55_language_stage28.sh 2>&1 | tee "$RUNNER_TEMP/chapel-stage28-native.log"
+          grep -Fxq 'STAGE_28_NATIVE_GATE=PASS_EXPECTED_RED' "$RUNNER_TEMP/chapel-stage28-native.log"
+      - name: Зберегти докази навіть у разі помилки
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage55-language-stage28-evidence
+          path: |
+            ${{ runner.temp }}/chapel-stage28-native.log
+            ${{ runner.temp }}/chapel-stage28-evidence/
+            ${{ runner.temp }}/chapel-stage28-setup/
           if-no-files-found: error
           retention-days: 30
