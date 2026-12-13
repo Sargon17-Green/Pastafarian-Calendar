@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Isolierter Transport der unveränderten APL-Definitionen."""
+import argparse
+import hashlib
+import json
+import pathlib
+from stage01_authorized_source import _run_git, _git_blob_sha, parse_function_blocks
+from stage01_import_workspace import fx_definition_lines, _codes
+from stage01_fx_prefix_probe import PREFIX_HELPER, nested_fx_expression
+from chunked_fx_probe import ASSERT_HELPER, marker_write
+from lx_workspace_probe import make_canary
+
+QUELLE = "aa772f822dd8cb749324736d51cc12704bfa2366"
+DATEIEN = [
+    ('src/monster_bootstrap.apl', 'cb94d203116afa32fb55b8ff74b8569d6e03d02c', 13),
+    ('src/normative_oracle.apl', '50bfa5bce85dda8ea9c58b62c684b312fcb57d86', 69),
+    ('src/source_language_catalog.apl', 'f47575e1c32d915836fb96556b64b58226b90005', 6),
+    ('test/stage01_fixtures.apl', 'a6aa84274aa2880b053d5dd221b1654dbbd70a2c', 1),
+    ('test/stage01_tests.apl', 'ad59192305fef600b9a6d44ec8351c96a886dab3', 6),
+    ('src/save_legacy.apl', 'c1f3e2a67935b75a705ee2c1e502ce23de897331', 3),
+    ('test/stage02_tests.apl', '8f31b474b0ef22685685886015e38d3389513bbf', 2),
+    ('test/stage03_tests.apl', 'ffbabe024eab4b5c6a88dbea8829e88b0c1de201', 1),
+    ('src/day_legacy.apl', '40f702f3837fffb99a5a63dbdc3102749c4e4719', 3),
+    ('test/stage04_tests.apl', '168783fad69793c9ca335de268d02363ad4e08b1', 2),
+    ('test/stage05_tests.apl', 'b8d94f0f9155ab19cbb5048d94d00c619a0e0143', 1),
+    ('src/distance_legacy.apl', '7c3f7b14c1d0e8f70cff078723531ba4812d8d85', 3),
+    ('test/stage06_tests.apl', 'f68ec024737e6ae75d8a06f46f72f4400fc7778c', 3),
+    ('test/stage07_tests.apl', '07fe94d6db7a83090eef150a11bb40420819303f', 1),
+    ('src/stones_legacy.apl', 'f66bd1035a1fd56a87923e8498e7ca6284552f78', 3),
+    ('test/stage08_tests.apl', '1dac5e844b1e11cdbe7621f00e5a2d0cdbcbadf2', 2),
+    ('test/stage09_tests.apl', 'bc8191ef3b455ffb467a81098c16d8f2759e24a6', 1),
+    ('src/hidden_legacy.apl', 'c8a3fdfdf3550a27cb3c5fc3f867d80c86cf55a5', 6),
+    ('test/stage10_tests.apl', '052141d26225a070a9b4867f09501844e893a609', 2),
+    ('test/stage11_tests.apl', '74996bc23b010759d02d75c7b6d7bb2c1c167bd4', 1),
+    ('src/prior_legacy.apl', '09ade3c4f713d77ac5d6d89031ae750c240ccfa7', 3),
+    ('test/stage12_tests.apl', 'd10015a4ad7237b6e4367ce5f1a6b1d8e8eead9e', 4),
+    ('test/stage13_tests.apl', 'a8e8c7cd68a78048875379298d4ef2e70267bd54', 1),
+    ('src/grind_legacy.apl', 'd0b8d73e6d6dce7f3aecaa717a614b9b1e9d4669', 7),
+    ('test/stage14_tests.apl', '690d8b2a090cb05accd878c063f05def8b8928cb', 4),
+    ('test/stage15_tests.apl', '0d543db6916dfac0ed98fc8ec67bd77e8692e3fb', 3),
+    ('src/order_legacy.apl', 'dcbee3fa875ef480b3642cd952680e60c9147dea', 4),
+    ('test/stage16_tests.apl', '8b210e21b55d6e61a9ccc825a146879da2986b2a', 3),
+    ('test/stage17_tests.apl', 'fa9af473ced8a5a808f41e66a7b3b9bd0e9f7c6c', 2),
+    ('src/pour_legacy.apl', 'cf840bc5b09ec3184ae6f3dbc84703ec61b4615d', 6),
+    ('test/stage18_tests.apl', '748068145ab352f99d0be9b8a69253fc33bce1de', 5),
+    ('test/stage19_tests.apl', 'c42b8103b6602deb5bae00f5c8c47bd9b1206efd', 3),
+]
+GRENZEN = list(range(5, 91, 5)) + list(range(91, 175))
+TOKEN = 'APL_GERMAN_STAGE19_PATCH09_V1|SOURCE=aa772f822dd8cb749324736d51cc12704bfa2366|FILES=32|FX=174|PREVIOUS=PASS|ORDERS=720|DROPS=46|POURS=2160'
+SHA = lambda b: hashlib.sha256(b).hexdigest()
+
+def fordere(ok, fehler):
+    if not ok:
+        raise ValueError(fehler)
+
+BASIS = "ff498d6312a5e7eb0b2d45a0f97a99ce05e5486e"
+ZWEIG = "qa/apl-de-stage19-patch09-quelle-20261213-v2"
+
+def bauen(raw, root, marker):
+    git = lambda *a: _run_git(root, *a)
+    fordere(git("rev-parse", "refs/remotes/origin/"+ZWEIG).decode().strip() == QUELLE, "QUELLZWEIG")
+    fordere(git("show", "-s", "--format=%P", QUELLE).decode().strip() == BASIS, "ELTERN")
+    fordere(set(git("diff", "--name-only", BASIS, QUELLE).decode().splitlines()) ==
+            {'DEVELOPMENT_STAGE.md', 'README.md', 'SPAGHETTI_DEVELOPMENT_HISTORY.md', 'src/pour_legacy.apl', 'test/stage18_tests.apl', 'test/stage19_tests.apl'}, "QUELLUMFANG")
+    inventar, bloecke = [], []
+    for pfad, blob, anzahl in DATEIEN:
+        roh = git("show", QUELLE+":"+pfad)
+        fordere(_git_blob_sha(roh) == blob, "BLOB_"+pfad)
+        b = parse_function_blocks(roh.decode("utf-8", errors="strict"), pfad)
+        fordere(len(b) == anzahl, "ANZAHL_"+pfad)
+        if pfad in ('src/monster_bootstrap.apl', 'src/normative_oracle.apl', 'src/source_language_catalog.apl', 'test/stage01_fixtures.apl', 'test/stage01_tests.apl', 'src/save_legacy.apl', 'test/stage02_tests.apl', 'test/stage03_tests.apl', 'src/day_legacy.apl', 'test/stage04_tests.apl', 'test/stage05_tests.apl', 'src/distance_legacy.apl', 'test/stage06_tests.apl', 'test/stage07_tests.apl', 'src/stones_legacy.apl', 'test/stage08_tests.apl', 'test/stage09_tests.apl', 'src/hidden_legacy.apl', 'test/stage10_tests.apl', 'test/stage11_tests.apl', 'src/prior_legacy.apl', 'test/stage12_tests.apl', 'test/stage13_tests.apl', 'src/grind_legacy.apl', 'test/stage14_tests.apl', 'test/stage15_tests.apl', 'src/order_legacy.apl', 'test/stage16_tests.apl', 'test/stage17_tests.apl'):
+            fordere(git("show", BASIS+":"+pfad) == roh, "BOOTSTRAP_"+pfad)
+        inventar.append({"path": pfad, "git_blob_sha1": blob, "file_sha256": SHA(roh),
+                         "function_count": anzahl, "function_names": [x["name"] for x in b]})
+        bloecke.extend(b)
+    namen = [x["name"] for x in bloecke]
+    fordere(len(namen) == len(set(namen)) == 174 and namen[95:] == ['OldRemainder', 'SavePatch', 'MonsterSave', 'Stage02SaveRegression', 'RunStage02Tests', 'RunStage03Tests', 'OldDayTag', 'DayTagWithFoundationScar', 'MonsterDayTag', 'Stage04DayRegression', 'RunStage04Tests', 'RunStage05Tests', 'OldDistance', 'PatchedCounts', 'MonsterDistance', 'Stage06ReferenceDistance', 'Stage06DistanceRegression', 'RunStage06Tests', 'RunStage07Tests', 'MutateStonesWrong', 'StonePatch', 'GetStoneTableThroughLegacyBuilder', 'Stage08StoneRegression', 'RunStage08Tests', 'RunStage09Tests', 'CoeffForHidden', 'HiddenStoneKind', 'BuildHiddenWithBackwardStorage', 'OldHiddenDirect', 'HiddenByNearness', 'MonsterHidden', 'Stage10HiddenRegression', 'RunStage10Tests', 'RunStage11Tests', 'LegacyPrior', 'PriorPatch', 'MonsterPrior', 'Stage12Timeline', 'Stage12LegacyProbe', 'Stage12PriorProbe', 'RunStage12Tests', 'RunStage13Tests', 'LegacyGrindTable', 'LegacyGrindRow', 'MonsterGrindTable', 'VisibleDropStart', 'ApplyLegacyGrind', 'OneVisibleDrop', 'MonsterVisible', 'Stage14LegacyDrop', 'Stage14GrindProbe', 'Stage14DropProbe', 'RunStage14Tests', 'Stage15GrindProbe', 'Stage15VisibleProbe', 'RunStage15Tests', 'OldPermutationUnrank0', 'OldOrderFromValue', 'OrderPatchFromValue', 'MonsterOrderFromValue', 'Stage16OrderRegression', 'Stage16OrderProbe', 'RunStage16Tests', 'Stage17OrderProbe', 'RunStage17Tests', 'InitialBowlsThroughOldFactory', 'LegacyPours', 'InstallOrderAliases', 'BowlByLegacyPosition', 'PatchedPours', 'MonsterPours', 'Stage18ReferencePours', 'Stage18PourRegression', 'Stage18LegacyRegression', 'Stage18PourProbe', 'RunStage18Tests', 'Stage19PourProbe', 'Stage19VisiblePourProbe', 'RunStage19Tests'], "NAMEN")
+    m = {"source_commit": QUELLE, "source_branch": ZWEIG, "ordered_files": inventar,
+         "ordered_function_names": namen, "function_count": 174}
+    m["manifest_sha256"] = SHA(json.dumps(m, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode())
+    base, meta = make_canary(raw, marker, mode="display")
+    p = pathlib.PureWindowsPath(marker)
+    abschnitte, records, start = [], [], 0
+    for ende in GRENZEN:
+        teile = []
+        if start == 0:
+            teile = ["⎕FX "+nested_fx_expression(PREFIX_HELPER), "⎕FX "+nested_fx_expression(ASSERT_HELPER), "Stage01PrefixCount←0"]
+        for b in bloecke[start:ende]:
+            teile.append(f"(⎕UCS {_codes(b['name'])}) Stage01PrefixFix "+nested_fx_expression(fx_definition_lines(b)))
+        token = f"APL_GERMAN_STAGE19_CHUNK_V1|SOURCE={QUELLE}|FX=174|AFTER={ende:02d}|NAME={namen[ende-1]}"
+        pfad = str(p.with_name(f"{p.stem}_after_{ende:02d}.txt"))
+        teile += [f"{ende} Stage01ChunkAssert 0", marker_write(token, pfad)]
+        innen = " ⋄ ".join(teile)
+        abschnitte.append(innen)
+        records.append({"after": ende, "fx_in_chunk": ende-start, "name": namen[ende-1], "marker_path": pfad,
+                        "token": token, "expected_bytes": len(token.encode("ascii")),
+                        "token_sha256": SHA(token.encode("ascii")), "inner_chars": len(innen), "inner_sha256": SHA(innen.encode())})
+        start = ende
+    probes = {k: str(p.with_name(p.stem+"_"+k+".txt")) for k in ('suite', 'matrix1', 'matrix2', 'gleich', 'matrixreal')}
+    # Tatsächliche APL-Werte nach der vollständigen Testsuite getrennt aufzeichnen.
+    ausgabe = lambda expr, path: f"({expr}) ⎕NAPPEND ((⎕UCS {_codes(path)}) ⎕NCREATE 0)"
+    final = " ⋄ ".join([
+        '174 Stage01ChunkAssert 0',
+        'RunStage19Tests',
+        ausgabe('⎕UCS 48+1⍴(174=174 Stage01ChunkAssert 0)', probes['suite']),
+        'Stage19QAWerte←Stage19PourProbe',
+        ausgabe('⍕,Stage19QAWerte[⍳360;]', probes['matrix1']),
+        ausgabe('⍕,Stage19QAWerte[360+⍳360;]', probes['matrix2']),
+        ausgabe('⎕UCS 48+,(Stage19QAWerte[;6+⍳6]=Stage19QAWerte[;12+⍳6])', probes['gleich']),
+        'Stage19QAReal←Stage19VisiblePourProbe',
+        ausgabe('⍕,Stage19QAReal', probes['matrixreal']),
+        marker_write(TOKEN, marker)])
+    # Nur der unveränderte Einstieg wird an die innere Fehlerkontrolle übergeben.
+    teile = final.split(" ⋄ ")
+    schutz = [teile[0],"QASpurEC←⎕EC ⎕UCS "+_codes(teile[1]),
+        "QASpurArt←⊃QASpurEC[⎕IO]","QASpurTyp←⊃QASpurEC[⎕IO+1]",
+        ausgabe("⍕(QASpurArt,QASpurTyp)",str(p.with_name(p.stem+"_qacode.txt"))),
+        ausgabe("⍕⎕UCS ,⍕QASpurEC",str(p.with_name(p.stem+"_qaantwort.txt"))),
+        ausgabe("⍕(Testspur19Ort,Testspur19Index)",str(p.with_name(p.stem+"_qaort.txt"))),
+        "AssertEqual (⊂3) (⊂QASpurArt) (⊂'Stufeneinstieg ohne Fehler abgeschlossen')",
+        "AssertEqual (⊂0 0) (⊂QASpurTyp) (⊂'Fehlertyp des Einstiegs bleibt null')"]
+    # Erst der erfolgreiche vollständige Ladeabgleich gibt den Originalaufruf frei.
+    abschnitte.append(teile[0]+" ⋄ QASpurStart←⎕UCS "+_codes(teile[1]))
+    abschnitte.append("QASpurEC←⎕EC QASpurStart")
+    abschnitte.append(" ⋄ ".join(schutz[2:]+teile[2:]))
+    fordere(len(_codes(abschnitte[-1]))<65000,"ANWEISUNGEN_ZU_LANG")
+    # Dieser getrennte Rückkehrbeleg zählt niemals als Endmarke der Suite.
+    abschnitte.append(marker_write("LX_ZURUECK", str(p.with_name(p.stem+"_abschluss.txt"))))
+    fordere(meta["input_sha256"]=="2eba3f2eb9f826b992ffaf4054db9a09da38f4ae2687168173be4a16fd08b11b"
+            and meta["lx_new_global"]==433 and meta["lx_previous_global"]==1 and b"QABlock" not in raw, "VORLAGE")
+    variablen,werte,befehle=[],[],[]
+    for i,x in enumerate(abschnitte):
+        if i==len(abschnitte)-3:
+            befehle.append(x)
+            continue
+        j=len(werte)
+        name=f"QABlock{j+1:03d}"
+        variablen.append(f"{293+j}={name}=:{434+j}")
+        werte.append(f":{434+j}=V I {len(x)} 1 {len(x)} "+_codes(x))
+        befehle.append("⎕EC ⎕UCS "+name)
+    outer=" ⋄ ".join(befehle)
+    serial = outer.replace("←","{leftarrow}").replace("⎕", "{quad}").replace("⋄", "{diamond}")
+    fordere(serial.replace("{leftarrow}","←").replace("{quad}", "⎕").replace("{diamond}", "⋄") == outer
+            and serial.isascii() and "'" not in serial and '"' not in serial, "LX_SERIALISIERUNG")
+    prefix = f":{meta['lx_new_global']}=V C "
+    lines = base.decode("cp1252").splitlines(keepends=True)
+    hits = [i for i, l in enumerate(lines) if l.startswith(prefix)]
+    fordere(len(hits) == 1, "LX_EINDEUTIG")
+    i = hits[0]
+    ending = "\r\n" if lines[i].endswith("\r\n") else "\n" if lines[i].endswith("\n") else ""
+    lines[i] = f":{meta['lx_new_global']}=V C {len(outer)} 1 {len(outer)} '{serial}'"+ending
+    fordere(i==395 and lines[13].strip()=="Count=433" and lines[396].strip()=="[Vars.0]" and
+            lines[397].strip()=="Count=293" and lines[690].strip()=="292=Train28=:334","STRUKTUR")
+    lines[13]=f"Count={434+len(werte)}"+ending
+    lines[397]=f"Count={293+len(werte)}"+ending
+    lines[691:691]=[x+ending for x in variablen]
+    lines[396:396]=[x+ending for x in werte]
+    kandidat = "".join(lines).encode("cp1252")
+    c = {"schema": "APL_GERMAN_STAGE19_CHUNKED_CANDIDATE_V1", "status": "GENERATED_NOT_NATIVE_VALIDATED",
+         "native_executed": False, "stage19": "NOT_ACCEPTED", "source_commit": QUELLE,
+         "source_file_count": 32, "source_manifest_sha256": m["manifest_sha256"],
+         "function_count": 174, "unique_function_count": 174, "function_names": namen,
+         "chunk_size": 5, "tail_start": 90, "tail_chunk_size": 1, "chunk_count": len(records),
+         "chunk_boundaries": GRENZEN, "chunk_records": records, "test_entrypoint": "RunStage19Tests",
+         "final_expression": "SAME_EC_AFTER_TEST", "marker_path": marker, "marker_token": TOKEN,
+         "probe_paths": probes, "candidate_sha256": SHA(kandidat), "workspace_source_sha256": meta["input_sha256"],
+         "outer_lx_chars": len(outer), "outer_lx_sha256": SHA(outer.encode()), "final_inner_sha256": SHA(final.encode())}
+    return kandidat, c, m
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    for key in ("repo-root", "source", "candidate", "receipt"):
+        p.add_argument("--"+key, required=True, type=pathlib.Path)
+    p.add_argument("--marker", required=True)
+    a = p.parse_args()
+    k, c, m = bauen(a.source.read_bytes(), a.repo_root.resolve(), a.marker)
+    a.candidate.write_bytes(k)
+    a.receipt.write_text(json.dumps(c, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    a.receipt.with_name("source_manifest.json").write_text(json.dumps(m, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+    print("PATCH09_KANDIDAT", c["candidate_sha256"])
