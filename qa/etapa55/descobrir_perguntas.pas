@@ -81,7 +81,9 @@ begin
     BigToDecimal(F.First)+#9+IntToStr(F.DirectionStep);
   if FIndice<FAnterior then Exigir(Saida=Linha);
   Result:=ChooseRankShort(F,N);
+  {$ifndef QA_TESTAR_PREFIXOS}
   WriteLn(Saida);
+  {$endif}
   Inc(FIndice);
 end;
 
@@ -113,6 +115,60 @@ begin
   Exigir(Eof and (FIndice=Fim+1));
 end;
 
+{$ifdef QA_TESTAR_PREFIXOS}
+{ O mesmo consumidor lê as variantes preparadas em Pascal. O fluxo
+  normal mantém as suas saídas e a recusa explícita com código 3. }
+procedure Testar;
+const
+  Nome='campanha/percurso-0.tsv';
+  Temporario='prefixo-em-ensaio.tsv';
+var
+  Guardado,Alterado,Depois:TStringList;
+  I,Passos:Integer;
+  S:TDescoberta;
+  Recusou:Boolean;
+begin
+  Guardado:=TStringList.Create; Alterado:=TStringList.Create;
+  Depois:=TStringList.Create;
+  try
+    Guardado.LoadFromFile(Nome);
+    Exigir((Guardado.Count=LARGURA) and not FileExists(Temporario));
+    for I:=1 to 7 do begin
+      Alterado.Assign(Guardado);
+      case I of
+        1:begin Alterado.Delete(LARGURA-1); Passos:=LARGURA-1 end;
+        2:begin Alterado[1]:=StringReplace(Alterado[1],#9+'-15057703'+#9,
+            #9+'-15057702'+#9,[]); Passos:=1 end;
+        3:begin Alterado[0]:=StringReplace(Alterado[0],#9+'10'+#9,
+            #9+'12'+#9,[]); Passos:=0 end;
+        4:begin Alterado[0]:=Copy(Alterado[0],1,Length(Alterado[0])-1)+'0'; Passos:=0 end;
+        5:begin Alterado.AddStrings(Guardado); Passos:=LARGURA end;
+        6:begin Alterado.Exchange(120,121); Passos:=120 end;
+        7:begin Alterado[241]:=Alterado[240]; Passos:=241 end;
+      end;
+      Exigir(Alterado.Text<>Guardado.Text);
+      Alterado.SaveToFile(Temporario);
+      Assign(Input,Temporario); Reset(Input);
+      Recusou:=False;
+      try
+        S:=TDescoberta.Create(LARGURA);
+        try
+          try S.Descobrir except on E:EConvertError do Recusou:=True end;
+          Exigir(Recusou and (S.FIndice=Passos));
+        finally S.Free end;
+      finally Close(Input) end;
+      Exigir(DeleteFile(Temporario));
+      Depois.LoadFromFile(Nome);
+      Exigir(Depois.Text=Guardado.Text);
+      WriteLn('RECUSA',#9,I,#9,Passos);
+    end;
+    WriteLn('RECUSAS_NATIVAS_PASS',#9,7);
+  finally Depois.Free; Alterado.Free; Guardado.Free end;
+end;
+begin
+  if ParamCount<>0 then Halt(2);
+  Testar;
+{$else}
 var S:TDescoberta;
 begin
   if ParamCount<>1 then Halt(2);
@@ -125,4 +181,5 @@ begin
       Halt(3);
     end;
   end;
+{$endif}
 end.
