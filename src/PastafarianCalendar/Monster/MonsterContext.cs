@@ -199,6 +199,10 @@ public sealed class MonsterContext
     // نتيجة الرقعة 13 مستقلة عن شاهد الاكتشاف.
     public OriginalRankPatch13Result? OriginalRankPatch13Result { get; set; }
 
+    // الرقعة الأصلية 14 تملك حجماً وشاهداً مستقلين عن الاختيار القصير القديم.
+    public BigInteger? OriginalRank14FamilySize { get; set; }
+    public OriginalRankPatch14Result? OriginalRankPatch14Result { get; set; }
+
     public MonsterContext(BigInteger calculationDay, BigInteger targetDay)
     {
         CalculationDay = calculationDay;

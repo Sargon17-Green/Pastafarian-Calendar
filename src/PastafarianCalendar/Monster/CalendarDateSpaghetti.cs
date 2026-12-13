@@ -220,6 +220,13 @@ public static class CalendarDateSpaghetti
         => new MonsterManager().EvaluateOriginalRankPatch13(
             calculationDay,targetDay,queriedBowlId,seal,familySize);
 
+    // الموزع الموحّد للعائلات القصيرة والواسعة في الاستعادة 29.
+    public static BigInteger EvaluateOriginalRankPatch14(
+        BigInteger calculationDay, BigInteger targetDay, int queriedBowlId,
+        int seal, BigInteger familySize)
+        => new MonsterManager().EvaluateOriginalRankPatch14(
+            calculationDay, targetDay, queriedBowlId, seal, familySize);
+
     public static BigInteger EvaluateLegacyOneBasedAnswer(
         BigInteger calculationDay,BigInteger targetDay,
         int queriedBowlId,int seal,BigInteger k)
