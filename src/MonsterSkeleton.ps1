@@ -28,6 +28,7 @@ $script:MonsterSourceRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $script:MonsterSourceRoot 'Discovery13.ps1')
 . (Join-Path $script:MonsterSourceRoot 'Patch13.ps1')
 . (Join-Path $script:MonsterSourceRoot 'Patch14.ps1')
+. (Join-Path $script:MonsterSourceRoot 'Discovery15.ps1')
 
 function New-BaseMonsterContext {
     [CmdletBinding()]

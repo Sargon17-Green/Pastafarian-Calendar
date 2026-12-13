@@ -1888,8 +1888,11 @@ jobs:
           $batayan = 'd29e3e3d75ef92b2338a7327fe8e46ddd13f002f'
           $ulo = ((& git rev-parse HEAD) -join '').Trim()
           if ($LASTEXITCODE -ne 0 -or $ulo -cne $env:GITHUB_SHA -or $env:GITHUB_RUN_ATTEMPT -cne '1') { throw 'Maling SHA o pagtatangka' }
-          $magulang = ((& git rev-list -1 --parents HEAD) -join '').Trim()
-          if ($LASTEXITCODE -ne 0 -or $magulang -cne "$ulo $batayan") { throw 'Maling ninuno ng PATCH14' }
+          $selyo14 = '976cc4e8f37f7e7268014aedd010339162c1ea46'
+          & git merge-base --is-ancestor $selyo14 $ulo
+          if ($LASTEXITCODE -ne 0) { throw 'Walang napatunayang ninunong PATCH14' }
+          $magulang = ((& git rev-list -1 --parents $selyo14) -join '').Trim()
+          if ($LASTEXITCODE -ne 0 -or $magulang -cne "$selyo14 $batayan") { throw 'Maling ninuno ng PATCH14' }
           $tala = [ordered]@{
             'src/Discovery13.ps1' = '3d4b4a34abf6fb68c829910b455ac14604032b0c'
             'src/Patch14.ps1' = 'c7a288ef0a5a977d712324be6dfc5f03f96449cf'
@@ -1897,7 +1900,7 @@ jobs:
             'docs/PATCH14_PAGPILI_20261213.md' = '16c5358da52ff46b0100248fb2781f19cbf7a27e'
           }
           $dapat = @($tala.Keys) + @('.github/workflows/canonical-names-lock.yml')
-          $binago = @(& git diff --no-renames --name-only $batayan $ulo)
+          $binago = @(& git diff --no-renames --name-only $batayan $selyo14)
           if ($LASTEXITCODE -ne 0 -or $binago.Count -ne 5 -or @(Compare-Object -ReferenceObject $dapat -DifferenceObject $binago -CaseSensitive).Count -ne 0) { throw 'Hindi eksakto ang limang landas ng PATCH14' }
           $tala['oracle/NormativeCore.ps1'] = '5da6627a64c1198a93b4e5232e1906deb44ddbaf'
           $tala['tests/Stage29.Tests.ps1'] = '14fabaf95ad419a5228680caa72684be6b48bfe2'
@@ -1932,4 +1935,75 @@ jobs:
             patch14-ugnay.txt
             patch14-tala.txt
             patch14-ranggo.csv
+          if-no-files-found: error
+
+  discovery15-tarangkahan:
+    name: DISCOVERY15 pagsukat ng nawawalang tanda
+    needs: verify
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/PowerShell+Tagalog' &&
+      needs.verify.result == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Ihambing sa parehong panig ng pundasyon
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSVersion.Major -ne 5 -or $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Kailangan ang Windows PowerShell 5.1' }
+          $batayan = '976cc4e8f37f7e7268014aedd010339162c1ea46'
+          $ulo = ((& git rev-parse HEAD) -join '').Trim()
+          if ($LASTEXITCODE -ne 0 -or $ulo -cne $env:GITHUB_SHA -or $env:GITHUB_RUN_ATTEMPT -cne '1') { throw 'Maling SHA o pagtatangka' }
+          $magulang = ((& git rev-list -1 --parents HEAD) -join '').Trim()
+          if ($LASTEXITCODE -ne 0 -or $magulang -cne "$ulo $batayan") { throw 'Maling ninuno ng DISCOVERY15' }
+          $tala = [ordered]@{
+            'src/Discovery15.ps1' = '22908bff9e4838caf3883e80a1c0c41f0cb7db5a'
+            'src/MonsterSkeleton.ps1' = 'cf7c61b447ca7b5e63b4cfd05f749bf38f9cb434'
+            'tests/Discovery15Agwat.Tests.ps1' = 'de892455f34b362cec1dcf9d264fb7b55bd39297'
+            'docs/DISCOVERY15_TARANGKAHAN_20261213.md' = '3278d5dfa32e82b829c15c302dda11e66f77ed41'
+          }
+          $dapat = @($tala.Keys) + @('.github/workflows/canonical-names-lock.yml')
+          $binago = @(& git diff --no-renames --name-only $batayan $ulo)
+          if ($LASTEXITCODE -ne 0 -or $binago.Count -ne 5 -or @(Compare-Object -ReferenceObject $dapat -DifferenceObject $binago -CaseSensitive).Count -ne 0) { throw 'Hindi eksakto ang limang landas ng DISCOVERY15' }
+          $tala['oracle/NormativeCalendar.ps1'] = '1a3dda3c771316686877de1ee08cc8ed6c95bd19'
+          $tala['DEVELOPMENT_STAGE.md'] = '831f8e41b029044524a9f2ae527e655a09fa369c'
+          $ulat = @('PROJECT_ID=PC-BRANCH-POWERSHELL-TAGALOG',('HEAD='+$ulo),('BATAYAN='+$batayan),('RUN_ID='+$env:GITHUB_RUN_ID),('ATTEMPT='+$env:GITHUB_RUN_ATTEMPT),('RUNTIME='+$PSVersionTable.PSVersion))
+          foreach ($landas in $tala.Keys) {
+            $id = ((& git rev-parse ('HEAD:'+$landas)) -join '').Trim()
+            if ($LASTEXITCODE -ne 0 -or $id -cne $tala[$landas]) { throw ('Maling blob ng '+$landas) }
+            $ulat += ($landas+'='+$id)
+          }
+          $sagot = @(& powershell.exe -NoProfile -NonInteractive -File .\tests\Discovery15Agwat.Tests.ps1)
+          $kodigo = $LASTEXITCODE
+          $ulat += ('KODIGO='+$kodigo)
+          $ulat | ForEach-Object { Write-Host $_ }
+          $sagot | ForEach-Object { Write-Host $_ }
+          $eksakto = @(
+            'HAKBANG=1 ARAW=-15055670 TAMA=-15055670 AGWAT=345 ORAKULO=345',
+            'HAKBANG=-1 ARAW=-15055670 TAMA=-15055672 AGWAT=345 ORAKULO=503',
+            'HAKBANG=2 ARAW=-15055669 TAMA=-15055669 AGWAT=818 ORAKULO=818',
+            'HAKBANG=-2 ARAW=-15055669 TAMA=-15055673 AGWAT=818 ORAKULO=441',
+            'BANTAY=3 TUGMA=2 LIHIS_ARAW=2 LIHIS_AGWAT=2'
+          )
+          if ($kodigo -ne 15 -or $sagot.Count -ne $eksakto.Count) { throw 'Hindi napatunayan ang dating paglihis.' }
+          for ($i=0; $i -lt $eksakto.Count; $i++) {
+            if ($sagot[$i] -cne $eksakto[$i]) { throw ('Maling paglihis sa linya '+($i+1)) }
+          }
+          $ulat | Set-Content -LiteralPath .\discovery15-ugnay.txt -Encoding Ascii
+          $sagot | Set-Content -LiteralPath .\discovery15-tala.txt -Encoding Ascii
+          $pagbabago = @(& git status --porcelain --untracked-files=no)
+          if ($LASTEXITCODE -ne 0 -or $pagbabago.Count -ne 0) { throw 'May di-inaasahang pagbabago sa kodigo' }
+          Write-Host 'DISCOVERY15=NAPATUNAYANG_PAGLIHIS'
+      - name: Itabi ang tunay na mga tanong at paglihis
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: powershell-tagalog-discovery15-tarangkahan
+          path: |
+            discovery15-ugnay.txt
+            discovery15-tala.txt
           if-no-files-found: error
