@@ -357,3 +357,17 @@ Bei Anordnung 123 hielt der Test am Prüfpunkt 18090 mit LIMIT ERROR. Die zusät
 ### Ergebnis der nativen Prüfung
 
 Das direkte Überschreiben beim Rühren verfälscht 230 von 276 Schüsselinhalten bei korrektem Vorzustand und 275 von 276 beim Fortsetzen derselben Folge. Alle 46 historischen Gleichheitsprüfungen scheitern wie erwartet. [Prüfbericht der Stufe 20](audit_evidence/STAGE20_DISCOVERY10_20261213.md).
+
+## Stufe 21 — PATCH 10
+
+### Was umgangen wird
+
+Der historische Rührer überschreibt einen Schüsselinhalt, bevor alle Nachbarn ihn gelesen haben. `OldStir` und `OldApplyVisible` rufen diesen unveränderten Rührer für die Fehlerprobe weiterhin auf. Damit bleiben die historischen Einzelversuche und die fortgesetzte Folge nachprüfbar.
+
+`MonsterStir` bestimmt zuerst die Einschenkungen. Danach legt `StirOneDropViaShadow` zwei getrennte Kopien der sechs Schüsselinhalte an. `vaultOld` dient während der ganzen Runde als einzige Quelle der alten Inhalte. In `pending` steht nach jeder Berechnung das Ergebnis für die gerade gerührte Kennung. Nach dem sechsten Rechenschritt übernimmt eine eigene Schleife die sechs Ergebnisse in der Reihenfolge der Kennungen.
+
+### Warum der Umweg gleichwertig ist
+
+Die Reihenfolge eines Tropfens enthält jede Kennung genau einmal. Deshalb hat die Rechnung nach sechs Schritten alle ursprünglichen Werte in `pending` ersetzt. Die beiden Nachbarwerte in der Summe und im Produkt stammen in jedem Schritt aus demselben Vorzustand. Keine zuvor gerührte Schüssel kann so die Berechnung der nächsten beeinflussen.
+
+Die unveränderte Gleichheitsprüfung der Stufe 20 läuft für alle 46 Tropfen ohne Fehlerfang im aktiven Weg. Die neue Probe prüft je 276 Inhalte aus den Einzelversuchen und der fortgesetzten Folge. Der vollständige Produktionsaufruf und die unabhängige Referenz liefern zusätzliche Vergleiche für die Endzustände und die Reihenfolge des letzten Tropfens.

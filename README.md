@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 20 von 55](audit_evidence/STAGE20_DISCOVERY10_20261213.md) ist abgenommen. Das direkte Überschreiben beim Rühren verfälscht 230 von 276 Schüsselinhalten bei korrektem Vorzustand und 275 von 276 beim Fortsetzen derselben Folge. Alle 46 historischen Gleichheitsprüfungen scheitern wie erwartet.
+[Stufe 20 von 55](audit_evidence/STAGE20_DISCOVERY10_20261213.md) ist abgenommen. Stufe 21 berechnet alle sechs Schüsselinhalte aus einer gemeinsamen Sicherung und übernimmt sie erst nach dem letzten Rührschritt. Die native Prüfung und die Abnahme von PATCH10 stehen aus.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
@@ -50,8 +50,9 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 - `src/pour_legacy.apl` — erste Füllung, alte Einschenkungen und Zuordnung der Schüsseln nach Position.
 - `test/stage18_tests.apl` — historische Fehlerprobe und ursprüngliche Gleichheitsprüfung.
 - `test/stage19_tests.apl` — aktive Einschenkungen für alle 720 Anordnungen und 46 echte Tropfen.
-- `src/stir_legacy.apl` — historisches Rühren mit sofortiger Aktualisierung der einzelnen Schüsseln.
-- `test/stage20_tests.apl` — 46 Einzelversuche und fortgesetzte Rührfolge im Vergleich zur Referenz.
+- `src/stir_legacy.apl` — historischer Rührweg und Flicken mit getrennter Berechnung und Übernahme.
+- `test/stage20_tests.apl` — historische Rührfolge und ursprüngliche Gleichheitsprüfung.
+- `test/stage21_tests.apl` — 46 Einzelversuche und die vollständige aktive Rührfolge.
 - `test/stage01_fixtures.apl` — feste APL-Prüfdatensätze und Erwartungswerte.
 - `test/stage01_tests.apl` — APL-Testgerüst und Bootstrap-Regressionen.
 - `DEVELOPMENT_STAGE.md` — formaler Entwicklungsstatus.
@@ -62,6 +63,6 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 
 ## Testaufruf
 
-In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Danach `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden. Es folgen `src/hidden_legacy.apl`, `test/stage10_tests.apl` und `test/stage11_tests.apl`. Danach `src/prior_legacy.apl`, `test/stage12_tests.apl` und `test/stage13_tests.apl` laden. Es folgen `src/grind_legacy.apl`, `test/stage14_tests.apl` und `test/stage15_tests.apl`. Danach `src/order_legacy.apl`, `test/stage16_tests.apl` und `test/stage17_tests.apl` laden. Danach `src/pour_legacy.apl`, `test/stage18_tests.apl` und `test/stage19_tests.apl` laden. Zuletzt `src/stir_legacy.apl` und `test/stage20_tests.apl` laden.
+In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Danach `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden. Es folgen `src/hidden_legacy.apl`, `test/stage10_tests.apl` und `test/stage11_tests.apl`. Danach `src/prior_legacy.apl`, `test/stage12_tests.apl` und `test/stage13_tests.apl` laden. Es folgen `src/grind_legacy.apl`, `test/stage14_tests.apl` und `test/stage15_tests.apl`. Danach `src/order_legacy.apl`, `test/stage16_tests.apl` und `test/stage17_tests.apl` laden. Danach `src/pour_legacy.apl`, `test/stage18_tests.apl` und `test/stage19_tests.apl` laden. Zuletzt `src/stir_legacy.apl`, `test/stage20_tests.apl` und `test/stage21_tests.apl` laden.
 
-Einmal `RunStage20Tests` aufrufen. Über `RunStage19Tests` laufen alle früheren Tests. Die Probe setzt vor jedem der 46 Einzelversuche die korrekten Schüsselinhalte ein. Parallel dazu übernimmt eine zweite Folge jeweils die Ergebnisse des alten Rührers. Beide Wege werden Schritt für Schritt mit der Referenz verglichen.
+Einmal `RunStage21Tests` aufrufen. Über `RunStage20Tests` laufen alle früheren Tests einschließlich der historischen Rührfolge. Die aktive Probe vergleicht bei jedem der 46 Tropfen alle sechs Schüsselinhalte mit der Referenz. Die Einzelversuche beginnen mit dem korrekten Vorzustand. Die parallel geprüfte Folge verwendet jeweils das eigene Ergebnis der vorherigen Runde.
