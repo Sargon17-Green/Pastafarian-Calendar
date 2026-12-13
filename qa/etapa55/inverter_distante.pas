@@ -16,7 +16,7 @@ const
 
 procedure Exigir(Ok:Boolean; const Motivo:string);
 begin
-  if not Ok then raise EConvertError.Create('Inversão distante. '+Motivo);
+  if not Ok then raise EConvertError.Create('Erro ao inverter o ano distante. '+Motivo);
 end;
 
 procedure Ler(L:TStringList; const Nome:string; Maximo:Int64);
@@ -24,7 +24,7 @@ var F:TFileStream; S:RawByteString;
 begin
   F:=TFileStream.Create('entrada/'+Nome,fmOpenRead or fmShareDenyWrite);
   try
-    Exigir((F.Size>0) and (F.Size<=Maximo),'Dimensão de '+Nome);
+    Exigir((F.Size>0) and (F.Size<=Maximo),'Tamanho de '+Nome);
     SetLength(S,F.Size);
     F.ReadBuffer(S[1],Length(S));
     Exigir((S[Length(S)]=#10) and (Pos(#0,S)=0) and (Pos(#13,S)=0),'Formato de '+Nome);
@@ -188,6 +188,7 @@ begin
   finally L.Free end;
 end;
 
+type TContagensMensais = array[1..47] of Integer;
 var
   Id,I,J,K,Dias,Anterior,Descontinuos:Integer;
   Oraculo:TNormativeCalendar;
@@ -197,7 +198,7 @@ var
   A:TStringList;
   Texto,Esperado:string;
   Particao,Fins,Costeletas,Comprimentos,Meses,Tecido:TIntArray;
-  Frequencia,Ultima:array[1..47] of Integer;
+  Frequencia,Ultima:TContagensMensais;
 begin
   if (ParamCount<>1) or ((ParamStr(1)<>'1') and (ParamStr(1)<>'0') and
     (ParamStr(1)<>'-1')) then Halt(2);
@@ -223,6 +224,8 @@ begin
     InverterTecedura(Comprimentos,Tecido,Fluxo,Total,Indice);
     Dias:=Length(Tecido);
     Exigir(Dias=BigToInt64Exact(BigSubtract(Y.CloseGateDay,Y.OpenGateDay)),'Duração.');
+    Frequencia:=Default(TContagensMensais);
+    Ultima:=Default(TContagensMensais);
     J:=0; Anterior:=0; Descontinuos:=0;
     for I:=1 to Dias do begin
       if I>Fins[J] then begin Anterior:=Fins[J]; Inc(J) end;

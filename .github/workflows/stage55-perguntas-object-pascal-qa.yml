@@ -1,0 +1,64 @@
+name: Etapa 55 Object Pascal — perguntas sem agenda em QA
+on:
+  push:
+    branches: ['qa/pascal-etapa55-perguntas-v6-20261213']
+permissions:
+  contents: read
+concurrency:
+  group: pascal-etapa55-perguntas-v6
+  cancel-in-progress: false
+jobs:
+  percurso:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verificar âmbito e proveniência
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 'a33f0ba1cd3cbc3dd564556ff2b170f35cf2cb27'
+          test "$(git rev-parse HEAD:src)" = 'cdee0672bb4d034846595398e22ac517446eece3'
+          test "$(git rev-parse HEAD:test)" = 'd83c85301d95d526ed8569a4d0211c798d8786b9'
+          test "$(git rev-parse HEAD:CANONICAL_NAMES_LOCK.sha256)" = 'a9f38951b620b3dd0093cfc8b06697301ac00001'
+          esperados="$(printf '%s\n' '.github/workflows/stage55-perguntas-object-pascal-qa.yml' 'docs/STAGE55_PERGUNTAS_V6_20261213.md' 'qa/etapa55/Etapa55Memoria.pas' 'qa/etapa55/descobrir_perguntas.pas' 'qa/etapa55/executar_descoberta.sh' 'qa/etapa55/extrair_autonomo.pas' 'qa/etapa55/inverter_distante.pas' 'qa/etapa55/validar_agenda.pas' | sort)"
+          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$esperados"
+          test "$(git diff --diff-filter=M --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' 'qa/etapa55/Etapa55Memoria.pas' 'qa/etapa55/inverter_distante.pas' | sort)"
+          mkdir -p evidence
+          git rev-parse HEAD 'HEAD^{tree}' HEAD^ HEAD:src HEAD:test HEAD:qa/etapa55 > evidence/recibo.txt
+          printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF_NAME" >> evidence/recibo.txt
+      - name: Instalar o compilador
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler fp-units-fcl
+          fpc -iV > evidence/compilador.txt
+          test "$(cat evidence/compilador.txt)" = 3.2.2
+      - name: Descobrir as perguntas e conferir o percurso, as datas e as inversões
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -v 2097152
+          ulimit -v > evidence/limite.txt
+          bash qa/etapa55/executar_descoberta.sh
+          git diff --exit-code HEAD
+      - name: Preservar os registos
+        if: always()
+        run: |
+          cd evidence
+          find . -type f ! -name manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c --quiet manifest.sha256
+          sha256sum manifest.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: perguntas-v6
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 21

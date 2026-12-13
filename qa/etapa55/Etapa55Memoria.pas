@@ -16,6 +16,7 @@ type
     procedure CarregarFluxos;
   public
     constructor Create;
+    constructor ApenasIntervalos;
     function Dia(K:Int64):TBigInt;
     function Escolher(const C,Q:TBigInt; Selo:Integer; const Total:TBigInt):TBigInt;
   end;
@@ -89,6 +90,13 @@ begin
         ((T[4]='1') or (T[4]='-1')),'Fluxo fora dos limites.');
     end;
   finally T.Free; L.Free end;
+end;
+
+{ Fonte de intervalos para descobrir as perguntas do percurso, sem agenda. }
+constructor TMemoriaTrechos.ApenasIntervalos;
+begin
+  inherited Create;
+  CarregarIntervalos;
 end;
 
 constructor TMemoriaTrechos.Create;
