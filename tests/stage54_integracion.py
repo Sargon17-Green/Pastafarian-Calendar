@@ -10,7 +10,7 @@ import sys
 import stage53_patch26 as anterior
 from stage53_patch26 import q, p, d, NEW
 
-BASE="2464f98552ed2e5c5e155a3df38d4a7ee4dc5de1"
+BASE="d1586a07c749a3e799af43d5701336276c367362"
 PIN="e32aac476c91a8f1bc40ac21888e448eaf0fc23e"
 PINS={**anterior.PINS,
       "tests/stage53_patch26.py":"38e5b834126c0db0b0367f8745ab1d5ac579028b",
@@ -64,18 +64,20 @@ def main(out):
     run=q.locks(out,BASE)
     old=subprocess.check_output(["git","show",BASE+":"+q.SRC],cwd=q.ROOT,timeout=30)
     raw=(q.ROOT/q.SRC).read_bytes()
-    assert q.blob(old)==anterior.PIN
+    assert q.blob(old)==PIN and raw==old
+    assert q.git("rev-parse",BASE+":"+q.SRC)==PIN
     assert q.git("rev-parse","HEAD:"+q.SRC)==q.blob(raw)==PIN
     (out/"camino.json").write_text(json.dumps(camino(raw.decode()),indent=2)+"\n")
     # La interfaz pública se ensaya en un proceso independiente con sus límites históricos.
     publica=out/"publica"
-    subprocess.run([sys.executable,"-B","tests/run_stage02_production_entrypoint.py",str(publica)],
+    subprocess.run([sys.executable,"-B","tests/stage54_cierre.py",str(publica)],
                    check=True,cwd=q.ROOT,timeout=405)
     recibo=json.loads((publica/"native-receipt.json").read_text())
     assert recibo["sha"]==os.environ["GITHUB_SHA"] and recibo["exit"]==0
     assert json.loads((publica/"build.json").read_text())["wat_sha256"]==hashlib.sha256(raw).hexdigest()
     assert not recibo["timed_out"] and not recibo["over_limit"]
     assert recibo["peak_sampled_rss_bytes"]<=1024**3
+    assert json.loads((publica/"enumeracion.json").read_text())==dict(palabras=140,diferencias_subconjuntos=98)
     assert len((publica/"native.stdout.jsonl").read_text().splitlines())==6
     fixed=(q.ROOT/d.FIX).read_bytes()
     # Se conserva el arnés anterior sin alterar su anclaje de origen.
