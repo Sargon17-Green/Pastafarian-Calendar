@@ -82,7 +82,7 @@ jobs:
           if-no-files-found: warn
 
   stage5-semantic-native:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-only]') && !contains(github.event.head_commit.message, '[stage5-diagnostic]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-only]') && !contains(github.event.head_commit.message, '[stage5-diagnostic]') && !contains(github.event.head_commit.message, '[stage5-remainder-vba-extended]')
     needs: [verify]
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -935,7 +935,7 @@ jobs:
           if-no-files-found: error
 
   stage5-remainder-vba-extended:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && github.run_attempt == 1 && github.event.before == 'de920dd619a31d8044cf278a4c9f8a361af57db2' && contains(github.event.head_commit.message, '[stage5-only]') && contains(github.event.head_commit.message, '[stage5-remainder-vba-extended]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && github.run_attempt == 1 && github.event.before == '9af8e5113da07dd44c6c923b2c5798fdf4b6fb76' && contains(github.event.head_commit.message, '[stage5-only]') && contains(github.event.head_commit.message, '[stage5-diagnostic]') && contains(github.event.head_commit.message, '[stage5-remainder-vba-extended]')
     needs: [verify]
     permissions:
       contents: read
@@ -946,6 +946,14 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: ਵੱਖਰਾ LibreOffice ਵਾਤਾਵਰਣ
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libreoffice-core libreoffice-common python3-uno
+          libreoffice --version
+          /usr/bin/python3 -c 'import uno'
       - name: ਸਟੀਕ ਸਰੋਤ ਅਤੇ ਦਾਇਰਾ
         shell: bash
         run: |
@@ -955,24 +963,16 @@ jobs:
           printf '%s\n' 'PREFLIGHT_STARTED' > "$E/preflight-started.txt"
           test "$GITHUB_RUN_ATTEMPT" = 1
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = de920dd619a31d8044cf278a4c9f8a361af57db2
+          test "$(git rev-parse HEAD^)" = 9af8e5113da07dd44c6c923b2c5798fdf4b6fb76
           test "$(git rev-parse HEAD:basic)" = 91423c7aa2fda4be8eb683c990817708f102ba3e
           test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' '.github/workflows/canonical-names-lock.yml' 'qa/STAGE5_REMAINDER_VBA_EXTENDED_CONTRACT_20261213.md' 'qa/stage5_remainder_vba_extended.py' | sort)"
-          test "$(git hash-object qa/stage5_remainder_vba_extended.py)" = e7d8fc8d9a09a8e328b774f16895e0546ec3445a
-          test "$(git hash-object qa/STAGE5_REMAINDER_VBA_EXTENDED_CONTRACT_20261213.md)" = 9a595364f73690045139b90d4fc3f1b882509300
+          test "$(git hash-object qa/stage5_remainder_vba_extended.py)" = 26204721da1beb455dcbea188646589c5d7abbd6
+          test "$(git hash-object qa/STAGE5_REMAINDER_VBA_EXTENDED_CONTRACT_20261213.md)" = 57e8124c855ea0fd80c5bac4d288cce8c0f32f57
           test "$(git hash-object basic/qa/stage4_bigint_differential.py)" = 5272b76fe4cc673d8cd1952c7de0cbb156ab36a1
           /usr/bin/python3 -m py_compile qa/stage5_remainder_vba_extended.py
           /usr/bin/python3 qa/stage5_remainder_vba_extended.py --self-test
           printf '%s\n' "$GITHUB_SHA" > "$E/checked-head.txt"
           printf '%s\n' "$GITHUB_RUN_ID" > "$E/run-id.txt"
-      - name: ਵੱਖਰਾ LibreOffice ਵਾਤਾਵਰਣ
-        shell: bash
-        run: |
-          set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends libreoffice-core libreoffice-common python3-uno
-          libreoffice --version
-          /usr/bin/python3 -c 'import uno'
       - name: ਫ਼ੈਸਲਾ 11 ਅਧੀਨ 206 ਮਾਮਲਿਆਂ ਦੀ ਵੱਖਰੀ ਜਾਂਚ
         shell: bash
         run: |
@@ -985,7 +985,7 @@ jobs:
               json.dump({"project_id":"PC-BRANCH-BASIC-PUNJABI","head":os.environ["GITHUB_SHA"],
                          "scope":"DECISION_11_REMAINDER_VBA_EXTENDED_REGRESSION_ONCE","decision":11,
                          "run_id":os.environ["GITHUB_RUN_ID"],"attempt":1,
-                         "parent":"de920dd619a31d8044cf278a4c9f8a361af57db2",
+                         "parent":"9af8e5113da07dd44c6c923b2c5798fdf4b6fb76",
                          "input_sha256":"d185e1f654611063b405f8c29b2ac6a64b1b1d273e5a39202d8d4dc18167b7f5",
                          "expected_sha256":"e1b604f86af3eb66c5d950a9c6f5294c2c065e3667aba44510ae50e0bbeb6059",
                          "cases":206,"metamorphic_checks":48},f,sort_keys=True)
@@ -1013,5 +1013,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: basic-punjabi-stage5-remainder-vba-extended
-          path: ${{ runner.temp }}/remainder-vba-extended-evidence/
+          path: \${{ runner.temp }}/remainder-vba-extended-evidence/
           if-no-files-found: warn
