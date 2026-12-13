@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 5 von 55](audit_evidence/STAGE05_PATCH02_20261213.md) ist abgenommen. Der aktive Tageszähler und die Referenz lieferten jeweils 4, 2, 1, 3, 5. Der alte Zähler blieb bei 4, 2, 0, 2, 4. Alle fünf Vergleiche, zehn zusätzliche Tagesfälle bis zum Abstand 10³⁰ und die bisherigen Regressionen bestanden.
+Kandidat für Stufe 6 von 55 (DISCOVERY 03) auf Basis der [abgenommenen Stufe 5](audit_evidence/STAGE05_PATCH02_20261213.md). Der historische Produktionsweg berechnet den Abstand aus den beiden Tageszahlen. Die native Prüfung und die Abnahme stehen aus.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
@@ -29,6 +29,8 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 - `src/day_legacy.apl` — historische Tageszählung und beide Prüfungen des Flickens.
 - `test/stage04_tests.apl` — Vergleich mit der Referenz an fünf aufeinanderfolgenden Tagen.
 - `test/stage05_tests.apl` — fünf Paare mit gleichem Abstand zum Gründungstag.
+- `src/distance_legacy.apl` — historische Abstandsberechnung aus den Tageszahlen.
+- `test/stage06_tests.apl` — Vergleich von acht Tagespaaren mit der unabhängigen Referenz.
 - `test/stage01_fixtures.apl` — feste APL-Prüfdatensätze und Erwartungswerte.
 - `test/stage01_tests.apl` — APL-Testgerüst und Bootstrap-Regressionen.
 - `DEVELOPMENT_STAGE.md` — formaler Entwicklungsstatus.
@@ -39,6 +41,6 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 
 ## Testaufruf
 
-In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Zuletzt `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden.
+In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Zuletzt folgen `src/distance_legacy.apl` und `test/stage06_tests.apl`.
 
-Einmal `RunStage05Tests` aufrufen. Die bisherigen Tests laufen über `RunStage04Tests`. Für die Tage von F−2 bis F+2 mit F = −15055671 muss der Altweg weiterhin 4, 2, 0, 2, 4 liefern. Alle fünf direkten Vergleiche des aktiven Weges mit der Referenz müssen bestehen. Hinzu kommen zehn weitere Tage in fünf symmetrischen Paaren mit Abständen bis 10³⁰.
+Einmal `RunStage06Tests` aufrufen. Alle bisherigen Tests laufen über `RunStage05Tests`. Die acht neuen Vergleiche umfassen gleiche Tage, beide Richtungen und Tage auf verschiedenen Seiten des Gründungstags. Die Fälle 2, 3 und 5 müssen unmittelbar bestehen. In den übrigen fünf Fällen müssen die tatsächlich ermittelten Werte abweichen und die Gleichheitsvergleiche scheitern.

@@ -81,3 +81,26 @@ Die fünf Gleichheitsprüfungen der Stufe 4 laufen direkt ohne Fehlerfang. Die Z
 ### Ergebnis der nativen Prüfung
 
 Der aktive Tageszähler und die Referenz lieferten jeweils 4, 2, 1, 3, 5. Der alte Zähler blieb bei 4, 2, 0, 2, 4. Alle fünf Vergleiche, zehn zusätzliche Tagesfälle bis zum Abstand 10³⁰ und die bisherigen Regressionen bestanden. [Prüfbericht der Stufe 5](audit_evidence/STAGE05_PATCH02_20261213.md).
+
+## Stufe 6 — DISCOVERY 03
+
+### Was zunächst angenommen wurde
+
+Der historische Aufruf `MonsterDistance` überlässt `OldDistance` die gesamte Berechnung. Dieser Weg verwendet für beide Tage den bereits geflickten Tageszähler und bildet den Betrag der Differenz. Dabei wird angenommen, die Tageszahlen seien auf einer durchgehenden Zeitachse angeordnet.
+
+### Was untersucht wird
+
+Die Referenz zählt beide Randtage mit. Bei identischen Tagen verlangt sie Abstand 1 und Richtung 2. Der Altweg ergibt dort 0. Auch an verschiedenen Tagen kann der Betrag der Differenz zu klein oder zu groß sein. Für die acht Fälle gelten folgende feste Erwartungen. Die Tagesangaben sind Abstände vom Gründungstag F = −15055671.
+
+| Fall | Start relativ zu F | Ziel relativ zu F | Altweg | Referenz |
+| --- | --- | --- | --- | --- |
+| 1 | 0 | 0 | 0 | 1 |
+| 2 | 0 | 1 | 2 | 2 |
+| 3 | 1 | 0 | 2 | 2 |
+| 4 | −1 | 0 | 1 | 2 |
+| 5 | −2 | −1 | 2 | 2 |
+| 6 | −1 | 1 | 1 | 3 |
+| 7 | 1 | −1 | 1 | 3 |
+| 8 | 0 | 2 | 4 | 3 |
+
+Der Test prüft beide Werte in jedem Fall unabhängig gegen die Tabelle. Die Kontrollen laufen ohne Fehlerfang. Bei den fünf erwarteten Abweichungen prüft der Test die Ungleichheit noch vor dem abgefangenen Vergleich.
