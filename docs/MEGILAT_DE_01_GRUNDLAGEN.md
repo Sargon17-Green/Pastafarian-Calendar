@@ -76,7 +76,7 @@ Daher lautet die Reihenfolge der Tage und ihrer Zählwerte:
 - der zweite Tag danach: fünf;
 - der dritte Tag danach: sieben.
 
-So erhält jeder Tag, wie früh oder spät er auch liegen mag, seinen eigenen Zählwert; kein zwei Tage erhalten denselben Zählwert. Leite die zeitliche Reihenfolge der Tage nicht aus der Reihenfolge ihrer Zählwerte ab. Der Zählwert dient dazu, die Tage voneinander zu unterscheiden und sie der Arbeit an der Soße zuzuführen; die Reihenfolge der Tage selbst bleibt die Reihenfolge von früher und später.
+So erhält jeder Tag, wie früh oder spät er auch liegen mag, seinen eigenen Zählwert; keine zwei Tage erhalten denselben Zählwert. Leite die zeitliche Reihenfolge der Tage nicht aus der Reihenfolge ihrer Zählwerte ab. Der Zählwert dient dazu, die Tage voneinander zu unterscheiden und sie der Arbeit an der Soße zuzuführen; die Reihenfolge der Tage selbst bleibt die Reihenfolge von früher und später.
 
 ## Die zweite Tafel: Die Zählwerte, die der Arbeit zugeführt werden
 
@@ -95,7 +95,7 @@ Außerdem bereitet der Weise drei weitere Zählwerte vor:
 
 Zähle, wie viele Tage zwischen dem Handlungstag und dem Abfragetag liegen.
 
-Wenn beide Tage derselbe Tag sind, sage nicht, es gebe keinen Zählwert zwischen ihnen, sondern schreibe eins.
+Wenn beide auf denselben Tag fallen, sage nicht, es gebe keinen Zählwert zwischen ihnen, sondern schreibe eins.
 
 Wenn die Tage einen Tag auseinanderliegen, schreibe zwei.
 
