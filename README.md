@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-Kandidat für Stufe 10 von 55 (DISCOVERY 05) auf Basis der [abgenommenen Stufe 9](audit_evidence/STAGE09_PATCH04_20261213.md). Der Produktionsweg speichert die sieben verborgenen Tropfen in umgekehrter Reihenfolge und liest direkt am angeforderten Index. Die native Prüfung und die Abnahme stehen aus.
+[Stufe 10 von 55](audit_evidence/STAGE10_DISCOVERY05_20261213.md) ist abgenommen. Bei drei Tagespaaren waren alle 21 Speicherplätze korrekt rückwärts belegt. Der Direktzugriff traf jeweils nur die vierte Position. Die 18 übrigen Zugriffe wichen wie erwartet ab. Alle früheren Tests bestanden.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 

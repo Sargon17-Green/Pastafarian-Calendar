@@ -173,3 +173,7 @@ Der historische Leser `OldHiddenDirect` behandelt die gewünschte Nähe als unmi
 ### Was untersucht wird
 
 Die Prüfung trennt Berechnung und Ablage vom späteren Zugriff. Für jedes der drei Tagespaare vergleicht sie die vollständige physische Folge mit den Referenzwerten in der Reihenfolge 7, 6, 5, 4, 3, 2, 1. Danach vergleicht sie jeden direkt gelesenen Wert mit der Referenz für die angeforderte Nähe. Nur die Mitte hat in beiden Reihenfolgen dieselbe Platznummer. Erwartet werden pro Paar eine Übereinstimmung und sechs tatsächlich verschiedene Werte.
+
+### Ergebnis der nativen Prüfung
+
+Bei drei Tagespaaren waren alle 21 Speicherplätze korrekt rückwärts belegt. Der Direktzugriff traf jeweils nur die vierte Position. Die 18 übrigen Zugriffe wichen wie erwartet ab. Alle früheren Tests bestanden. [Prüfbericht der Stufe 10](audit_evidence/STAGE10_DISCOVERY05_20261213.md).
