@@ -1,9 +1,9 @@
 TOTAL_STAGES=55
-CURRENT_STAGE=4
-CURRENT_KIND=DISCOVERY
+CURRENT_STAGE=5
+CURRENT_KIND=PATCH
 CURRENT_PATCH=02
 LAST_COMPLETED_STAGE=4
-EXPECTED_REPOSITORY_STATE=EXPECTED_RED
+EXPECTED_REPOSITORY_STATE=GREEN
 FOREIGN_LANGUAGE_USAGE=NONE
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
 CROSS_IMPLEMENTATION_ARTIFACTS_USED=NO
@@ -12,7 +12,7 @@ CROSS_IMPLEMENTATION_DIFFERENTIAL_TESTS=NO
 PROGRAMMING_LANGUAGE=APL
 NATURAL_LANGUAGE=Deutsch
 SOURCE_LANGUAGE_CATALOG_FROZEN=YES
-MONSTER_ARCHITECTURE_GROWTH=Neutraler 18-Felder-Aufrufskontext mit getrenntem bestaetigtem, ausstehendem und Wiederherstellungszustand; Basisverteiler, Validierung, Fehlerhuelle sowie nicht-semantische Metrik- und Protokollhuelle und historischer SAVE-Pfad mit lokalem Nullrestflicken sowie historischer Tageszaehlung
+MONSTER_ARCHITECTURE_GROWTH=Neutraler 18-Felder-Aufrufskontext mit getrenntem bestaetigtem, ausstehendem und Wiederherstellungszustand; Basisverteiler, Validierung, Fehlerhuelle sowie nicht-semantische Metrik- und Protokollhuelle und historischer SAVE-Pfad mit lokalem Nullrestflicken sowie historischer Tageszaehlung mit zweifacher Pruefung am Gruendungstag
 SEMANTIC_STATE_OWNER_VALIDATED=YES
 GITHUB_ACTIONS_PERFORMED=YES
 GIT_HISTORY_MUTATED=NO
@@ -53,3 +53,8 @@ STAGE04_TESTED_SOURCE=19b91223ab4ac3508e1e3666660ac6a4b5ac5a67
 STAGE04_NATIVE_RUN=49105056465
 STAGE04_MARKER_BYTES=127
 STAGE04_ACCEPTANCE_RECORD=audit_evidence/STAGE04_DISCOVERY02_20261213.md
+
+STAGE05_CLOSURE=NOT_ACCEPTED
+STAGE05_NATIVE=NOT_RUN
+STAGE05_SOURCE_BASE=100366cb9db2f5c85245ac30f71c9f9a07cb1e14
+STAGE05_EXPECTED_DAY=4,2,1,3,5 fuer F-2 bis F+2 mit F=-15055671

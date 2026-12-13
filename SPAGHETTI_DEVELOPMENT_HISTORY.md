@@ -65,3 +65,15 @@ Für F−2 und F−1 sagt der Altweg die korrekten Werte 4 und 2 voraus. Für F 
 ### Ergebnis der nativen Prüfung
 
 Die Tageszahlen für die fünf Tage um den Gründungstag waren im Altweg 4, 2, 0, 2, 4 und in der Referenz 4, 2, 1, 3, 5. Die beiden frühen Kontrollen und alle bisherigen Tests bestanden. Genau die drei Vergleiche ab dem Gründungstag scheiterten wie erwartet. [Prüfbericht der Stufe 4](audit_evidence/STAGE04_DISCOVERY02_20261213.md).
+
+## Stufe 5 — PATCH 02
+
+### Was der Flicken umgeht
+
+`MonsterDayTag` ruft nun `DayTagWithFoundationScar` auf. Der unveränderte Aufruf von `OldDayTag` liefert weiterhin auf beiden Seiten dieselbe gerade Zahl. Ab dem Gründungstag F erhöht der Flicken diesen Wert um eins. Die zweite historische Prüfung bleibt erhalten und setzt das Ergebnis am Gründungstag auf 1, falls es dort von 1 abweicht. Alle Zwischenwerte sind lokal.
+
+### Warum der Flicken gleichwertig ist
+
+Für einen positiven Abstand d gibt der Altweg vor und nach F jeweils 2d zurück. Vor F stimmt das bereits. Nach F ergibt der Zuschlag die verlangte ungerade Tageszahl 2d+1. Am Gründungstag wird aus 0 durch den ersten Schritt 1, sodass die zweite Prüfung den korrekten Wert behält.
+
+Die fünf Gleichheitsprüfungen der Stufe 4 laufen direkt ohne Fehlerfang. Die Zusatzsuite vergleicht für die fünf Abstände 3, 15055670, 15055671, 15055672 und 10³⁰ jeweils beide Seiten gegen feste Werte und gegen die unabhängige Referenz. Auf der späteren Seite liegen dabei auch die Tage −1, 0 und 1.
