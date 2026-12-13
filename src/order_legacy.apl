@@ -24,10 +24,26 @@
 ∇
 
 ⍝ Der Aufrufer reicht die einbasierte Ordnungsnummer direkt an den alten Entpacker weiter.
-∇ z←MonsterOrderFromValue wert;einsbasiert
+∇ z←OldOrderFromValue wert;einsbasiert
   :If ~MonsterIsExactInteger wert
       ⎕ERROR 'Der Tropfenwert muss eine exakte Ganzzahl sein.'
   :EndIf
   einsbasiert←1x+(720x|(wert-1x))
   z←OldPermutationUnrank0 einsbasiert
+∇
+
+⍝ PATCH08 erhält den alten Aufruf als Fehlerbeleg und den Entpacker mit seinen Rängen 0 bis 719.
+⍝ Der alte Aufrufer übergibt die Nummer 1 bis 720 ohne Umrechnung. Der Flicken zieht erst
+⍝ nach der vollständigen Nummernberechnung eins ab. So hat Folge n genau den alten Rang n−1.
+∇ z←OrderPatchFromValue wert;einsbasiert;altrang
+  :If ~MonsterIsExactInteger wert
+      ⎕ERROR 'Der Tropfenwert muss eine exakte Ganzzahl sein.'
+  :EndIf
+  einsbasiert←1x+(720x|(wert-1x))
+  altrang←einsbasiert-1x
+  z←OldPermutationUnrank0 altrang
+∇
+
+∇ z←MonsterOrderFromValue wert
+  z←OrderPatchFromValue wert
 ∇

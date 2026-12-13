@@ -275,3 +275,17 @@ Beim Tropfenwert 1 wird die Folge 1, 2, 3, 4, 6, 5 erwartet, während die Refere
 ### Ergebnis der nativen Prüfung
 
 Alle 720 gültigen Altränge stimmen mit der unabhängigen Referenz überein. Der historische Aufruf liefert bei 1 bis 719 die jeweils nächste Ordnung. Bei 720 und 1440 erreicht er den unzulässigen Rang 720. [Prüfbericht der Stufe 16](audit_evidence/STAGE16_DISCOVERY08_20261213.md).
+
+## Stufe 17 — PATCH 08
+
+### Was umgangen wird
+
+Der alte Aufrufer übergibt die Ordnungsnummer direkt an den Entpacker. Deshalb liefert er bei den Tropfenwerten 1 bis 719 bereits die nächste Anordnung und scheitert bei 720. Derselbe Aufruf bleibt unter `OldOrderFromValue` für die historische Prüfung erhalten. Der Entpacker `OldPermutationUnrank0` behält seinen Bereich 0 bis 719.
+
+`MonsterOrderFromValue` ruft jetzt `OrderPatchFromValue` auf. Der Flicken berechnet zuerst die einbasierte Ordnungsnummer als 1 + ((v−1) mod 720). Erst danach zieht er eins ab und übergibt den so ermittelten Altrang an denselben Entpacker.
+
+### Warum der Umweg gleichwertig ist
+
+Die n-te lexikografische Anordnung hat genau n−1 Vorgänger. Für jede Ordnungsnummer von 1 bis 720 liegt der Altrang daher im zulässigen Bereich. Ein Vielfaches von 720 erhält die Nummer 720 und damit den Altrang 719. Der Folgewert beginnt wieder bei Altrang 0. Beide Rechenschritte bleiben im Quelltext sichtbar.
+
+Die unveränderte Gleichheitsprüfung der Stufe 16 läuft für 1, 719 und 720 ohne Fehlerfang. Die neue Probe vergleicht jede der 720 aktiven Anordnungen mit der unabhängigen Referenz, prüft die sechs Kennungen und die lexikografische Reihenfolge. Weitere 18 Fälle haben feste Sollfolgen. Dazu gehören 0, −1, −720, 721, 1440 und 1441 sowie die Werte unmittelbar vor, auf und nach M, −M, 720M und −720M mit M = 2¹²⁷−1.
