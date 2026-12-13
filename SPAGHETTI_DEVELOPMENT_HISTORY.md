@@ -209,3 +209,15 @@ Die Probe vergleicht bei diesen elf Fällen den Ergebniscode und den Fehlertyp m
 ### Ergebnis der nativen Prüfung
 
 Alle 127 positiven Rückgriffe lieferten die Referenzwerte. Die elf Zugriffe auf Positionen 0 bis −6 scheiterten wie die unmittelbare Indizierung. Die Einzelprobe bestätigte alle sieben Grenzen und die gültige Position 1. Die bisherigen Tests bestanden. [Prüfbericht der Stufe 12](audit_evidence/STAGE12_DISCOVERY06_20261213.md).
+
+## Stufe 13 — PATCH 06
+
+### Was der Flicken umgeht
+
+`MonsterPrior` reicht zwei Vektoren und das Paar aus Position und Schrittzahl an `PriorPatch` weiter. Ist die Differenz positiv, bleibt der ursprüngliche Zugriff über `LegacyPrior` erhalten. Für die Positionen 0 bis −6 verwendet der Flicken `HiddenByNearness` und die rückwärtige Produktionsablage. Der Leser verändert keinen der beiden Vektoren.
+
+### Warum der Flicken gleichwertig ist
+
+Für einen verborgenen Tropfen der Nähe k liegt die Position bei 1−k. Der Flicken berechnet daher k als 1 minus Position. So ergibt Position 0 die Nähe 1 und Position −6 die Nähe 7. Die Umrechnung auf den physischen Platz übernimmt der bisherige Leser.
+
+Für das Paar aus zweimal dem Gründungstag werden die 138 Ergebnisse des aktiven Weges und die elf belegten Indexfehler des Altwegs getrennt geprüft. Acht verschiedene Testwerte decken die Positionen −6 bis 1 ab. Für die beiden Richtungen zwischen F−1 und F+1 folgen jeweils 138 zusätzliche Vergleiche. Die sichtbaren Werte stammen aus der Testreferenz. Die verborgene Ablage erzeugt der Produktionsweg.
