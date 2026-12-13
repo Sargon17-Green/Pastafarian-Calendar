@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-Kandidat für Stufe 15 von 55 (PATCH 07) auf Basis der [abgenommenen Stufe 14](audit_evidence/STAGE14_DISCOVERY07_20261213.md). Die dauerhafte Nullzeile belegt den alten Index 0. Die elf Mahlgänge lesen über den unveränderten Leser die Zeilen 1 bis 11. Die native Prüfung und die Abnahme stehen aus.
+[Stufe 15 von 55](audit_evidence/STAGE15_PATCH07_20261213.md) ist abgenommen. Die Nullzeile steht dauerhaft am Index 0. Alle elf Mahlzeilen und 138 sichtbaren Tropfen in drei vollständigen Folgen stimmen mit der Referenz überein. Der alte Zugriff bleibt als Regression belegt.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 

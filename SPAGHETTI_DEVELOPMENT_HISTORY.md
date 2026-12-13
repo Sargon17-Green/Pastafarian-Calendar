@@ -253,3 +253,7 @@ Die erste Datenzeile steht am alten Index 0. Die Mahlgänge 1 bis 10 lasen jewei
 Der Leser greift beim Mahlgang g auf die physische Zeile 1+g zu. Dort liegt jetzt die g-te Datenzeile. Der erste Mahlgang überspringt die Nullzeile und der elfte findet die letzte Datenzeile. `MonsterVisible` schreibt jeden der 46 fertigen Tropfen in den lokalen Speicher, bevor der nächste Tropfen seine drei Rückgriffe ausführt.
 
 Die ursprünglichen Sonden verwenden die alte Tabelle. Eine getrennte Testkopie führt die frühere Schleife mit dieser Tabelle aus. Der aktive Aufruf muss den ersten Tropfen ohne Fehlerfang liefern. Drei vollständige Folgen werden mit der unabhängigen Referenz verglichen. Arbeitswerte, Steintabelle und rückwärtige Ablage müssen unverändert bleiben.
+
+### Ergebnis der nativen Prüfung
+
+Die Nullzeile steht dauerhaft am Index 0. Alle elf Mahlzeilen und 138 sichtbaren Tropfen in drei vollständigen Folgen stimmen mit der Referenz überein. Der alte Zugriff bleibt als Regression belegt. [Prüfbericht der Stufe 15](audit_evidence/STAGE15_PATCH07_20261213.md).
