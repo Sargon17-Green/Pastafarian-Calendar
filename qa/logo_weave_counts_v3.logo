@@ -1,0 +1,149 @@
+; PC-BRANCH-LOGO-IDO. Nur QA. Memorigar nur nombri di kontinui.
+; La klefo konsistas ek v, la nombro di apertita etiketi e omna resti.
+; La indekso nur trovas la loko di la klefo. Nula rango en la tabelo.
+make "fm.v []
+make "fm.g []
+make "fm.ready "false
+make "fm.hits 0
+make "fm.misses 0
+make "fm.trace "false
+
+to qa.fm.note :a :o :n
+  make "fm.i (:fm.i + 1)
+  setitem :fm.i :fm.table (list :o (arraytolist :a) :n)
+  if :fm.trace [
+    if or (:fm.i = :fm.len) ((remainder :fm.i 256) = 0) [print (sentence [FM_N] :fm.i)]
+  ]
+end
+
+; Nula modifiko di la memorita arrayi. La cifra sumo povas esar
+; negativa dum la kalkulo. Por nova etiketo la salto esas N-N'.
+to qa.fm.delta :sum :x :sign
+  repeat (item 0 :x) [
+    setitem repcount :sum ((item repcount :sum) + :sign * (item repcount :x))
+  ]
+end
+
+; Por anciena j>c, B=N' e P nombras la vorti kun minora etiketo.
+; P=B*t/(m-1), t=sumo di la resti ante j. La divido devas esar exakta.
+; z < (5778+122)*10^12 < 2^53. Separar la supra parto di la
+; quociento ante la akumulo. La porti inter ciferi traktesas ye la fino.
+to qa.fm.add :sum :x :a :b
+  if (or (:a < 1) (:a > 5778) (:b < 1) (:b > 122)) [output "false]
+  localmake "i item 0 :x
+  localmake "r 0
+  localmake "z 0
+  localmake "u 0
+  localmake "low 0
+  repeat :i [
+    make "z (:r * 1000000000000 + (item :i :x) * :a)
+    make "r remainder :z :b
+    make "u ((:z - :r) / :b)
+    make "low remainder :u 1000000000000
+    setitem :i :sum ((item :i :sum) + :low)
+    if :u >= 1000000000000 [
+      setitem (:i + 1) :sum ((item (:i + 1) :sum) + ((:u - :low) / 1000000000000))
+    ]
+    make "i (:i - 1)
+  ]
+  output (:r = 0)
+end
+
+; Maksimume 5778 adici o diferenci per cifero. Konservar un
+; suplementa cifero. MODULO por la negativa provizora sumo.
+to qa.fm.normalize :sum :cap
+  localmake "carry 0
+  localmake "i 0
+  localmake "u 0
+  localmake "d 0
+  repeat (:cap + 1) [
+    make "u ((item repcount :sum) + :carry)
+    make "d modulo :u 1000000000000
+    make "carry ((:u - :d) / 1000000000000)
+    setitem repcount :sum :d
+    if :d > 0 [make "i repcount]
+  ]
+  if (or (:carry <> 0) (:i = 0) (:i > :cap)) [output []]
+  setitem 0 :sum :i
+  output qa.ft.to :sum
+end
+
+to qa.fm.inverse :v :gs :word
+  localmake "cap (int (((count (bi.digits (first :gs))) + 2) / 3))
+  localmake "sum (array (:cap + 2) 0)
+  repeat (:cap + 1) [setitem repcount :sum 0]
+  setitem 1 :sum 1
+  localmake "parent qa.ft.from (first :gs) :cap
+  localmake "a listtoarray :v
+  localmake "c 1
+  localmake "o 0
+  localmake "k count :v
+  localmake "m 0
+  localmake "j 0
+  localmake "t 0
+  localmake "entry []
+  localmake "child []
+  localmake "fresh "false
+  repeat :fm.len [
+    make "j first :word
+    make "word butfirst :word
+    if not numberp :j [output []]
+    if (or (:j <> int :j) (:j < :c) (:j > :k) (:j > (:o + 1))) [output []]
+    make "fresh (:j > :o)
+    make "m item :j :a
+    if and (:m = 1) (:j <> :c) [output []]
+    if :fresh [make "o :j]
+    setitem :j :a (:m - 1)
+    make "entry item repcount :fm.table
+    if (or ((first :entry) <> :o) (not equalp (item 2 :entry) (arraytolist :a))) [output []]
+    make "child last :entry
+    ifelse :fresh [
+      qa.fm.delta :sum :parent 1
+      qa.fm.delta :sum :child -1
+    ] [
+      if :j > :c [
+        make "t 0
+        repeat (:j - 1) [make "t (:t + (item repcount :a))]
+        if not (qa.fm.add :sum :child :t (:m - 1)) [output []]
+      ]
+    ]
+    if :m = 1 [make "c (:c + 1)]
+    make "parent :child
+    make "fm.hits (:fm.hits + 1)
+  ]
+  if (or (:o <> :k) (:c <> (:k + 1)) (not equalp (qa.ft.to :parent) [1 [1]])) [output []]
+  localmake "answer qa.fm.normalize :sum :cap
+  if emptyp :answer [output []]
+  if bi.gt :answer (first :gs) [output []]
+  output :answer
+end
+
+to qa.fm.unrank :v :gs :q
+  make "fm.ready "false
+  make "fm.hits 0
+  make "fm.misses 0
+  if not qa.fw.valid :v [output []]
+  make "fm.len 0
+  foreach :v [make "fm.len (:fm.len + ?)]
+  make "fm.i 0
+  make "fm.table array :fm.len
+  localmake "w qa.fj.unrank :v :gs :q
+  if or (emptyp :w) (:fm.i <> :fm.len) [output []]
+  make "fm.v :v
+  make "fm.g :gs
+  make "fm.ready "true
+  output :w
+end
+
+to qa.fm.rank :v :gs :word
+  if not qa.fw.valid :v [output []]
+  if not listp :word [output []]
+  if :fm.ready [
+    if (and (equalp :v :fm.v) (equalp :gs :fm.g) ((count :word) = :fm.len)) [
+      localmake "r qa.fm.inverse :v :gs :word
+      if not emptyp :r [output :r]
+    ]
+  ]
+  make "fm.misses (:fm.misses + 1)
+  output qa.fj.rank :v :gs :word
+end
