@@ -1,0 +1,504 @@
+; PC-BRANCH-LOGO-IDO | Stadio 2, QA izolita v2.
+; Bazo 4fdf825d9875a68bf7d2ed7daff556e18fa95bde.
+; Charjez nur pos BI, factor_walk_v1 e factor_pack_v3.
+; La du pari di arrayi e la renovigata binomiali esas kombinita.
+; La kapo di G esas uzata nur por la komenca N; omna futura
+; selekto lektas la duesma elemento, e nova aperturo forprenas la kapo.
+; Kande m=1 e j>c, la bloko esas nul (a=b); ne kopiez la arrayi.
+; La transiro dependas de o=k, ne de konocata poziciono.
+; Nula aserto pri Native o la integra pordego ante la exekuto.
+
+; PC-BRANCH-LOGO-IDO | QA izolita. Omna etiketi ja apertita.
+; B = 10^12. Arrayo de 0, longo ye 0, minima cifero ye 1.
+; La kapacito inkluzas un helpala cifero. La funcciono bezonas
+; la vektoro di resti, lua exakta nombro N e la rango o prefixo.
+; QA privata por valida stati. Ekstera kontrolilo verifikas N.
+to qa.ft.from :x :cap
+  localmake "a (array (:cap + 2) 0)
+  setitem 0 :a 0
+  if (bi.sign :x) = 0 [output :a]
+  localmake "d bi.digits :x
+  localmake "u 0
+  localmake "i 0
+  while [not emptyp :d] [
+    make "i (:i + 1)
+    make "u first :d
+    make "d butfirst :d
+    if not emptyp :d [make "u (:u + 10000 * (first :d)) make "d butfirst :d]
+    if not emptyp :d [make "u (:u + 100000000 * (first :d)) make "d butfirst :d]
+    setitem :i :a :u
+  ]
+  setitem 0 :a :i
+  output :a
+end
+
+to qa.ft.to :a
+  localmake "d []
+  localmake "u 0
+  localmake "v 0
+  localmake "i item 0 :a
+  if :i = 0 [output bi.zero]
+  repeat :i [
+    make "u item :i :a
+    make "v remainder :u 100000000
+    make "d fput (int ((:u - :v) / 100000000)) :d
+    make "d fput (int (:v / 10000)) :d
+    make "d fput (remainder :v 10000) :d
+    make "i (:i - 1)
+  ]
+  output bi.make 1 :d
+end
+
+to qa.ft.gt :a :b
+  localmake "i item 0 :a
+  if :i <> (item 0 :b) [output :i > (item 0 :b)]
+  repeat :i [
+    if (item :i :a) <> (item :i :b) [output (item :i :a) > (item :i :b)]
+    make "i (:i - 1)
+  ]
+  output "false
+end
+
+; Y=X*a/b, 0<a<=b. X e Y esas diferanta arrayi.
+; En singla paso legante de la supra fino, z=resto*B+cifero*a.
+; Se a+b<=9000, z<9*10^15<2^53. Altrakaze dividez la du termi
+; aparte e sumigez la resti. La transporto pos divido esas 0 o 1.
+to qa.ft.ratio :x :y :a :b
+  if (or (:a < 1) (:a > :b) (:b > 5778)) [output "false]
+  localmake "i item 0 :x
+  localmake "n :i
+  localmake "r 0
+  localmake "v 0
+  localmake "u 0
+  localmake "z 0
+  localmake "j 0
+  localmake "big ((:a + :b) > 9000)
+  repeat :n [
+    ifelse :big [
+      make "u (:r * 1000000000000)
+      make "z ((item :i :x) * :a)
+      make "v ((int (:u / :b)) + (int (:z / :b)))
+      make "r ((remainder :u :b) + (remainder :z :b))
+      if :r >= :b [make "v (:v + 1) make "r (:r - :b)]
+    ] [
+      make "z (:r * 1000000000000 + (item :i :x) * :a)
+      make "r remainder :z :b
+      make "v ((:z - :r) / :b)
+    ]
+    if :v >= 1000000000000 [
+      make "v (:v - 1000000000000)
+      make "j (:i + 1)
+      while [(item :j :y) = 999999999999] [
+        setitem :j :y 0
+        make "j (:j + 1)
+      ]
+      setitem :j :y ((item :j :y) + 1)
+    ]
+    setitem :i :y :v
+    make "i (:i - 1)
+  ]
+  if :r <> 0 [output "false]
+  if :n > 0 [if (item :n :y) = 0 [make "n (:n - 1)]]
+  setitem 0 :y :n
+  output "true
+end
+
+; Modifikas nur la unesma arrayo. :sign=1 por adicio, -1 por sustraho.
+to qa.ft.shift :a :b :sign
+  localmake "u item 0 :a
+  localmake "v item 0 :b
+  localmake "n :u
+  if :v > :n [make "n :v]
+  localmake "z 0
+  repeat :n [
+    if repcount <= :u [make "z (:z + (item repcount :a))]
+    if repcount <= :v [make "z (:z + :sign * (item repcount :b))]
+    ifelse :z < 0 [
+      setitem repcount :a (:z + 1000000000000)
+      make "z -1
+    ] [
+      ifelse :z >= 1000000000000 [
+        setitem repcount :a (:z - 1000000000000)
+        make "z 1
+      ] [
+        setitem repcount :a :z
+        make "z 0
+      ]
+    ]
+  ]
+  if :z < 0 [output "false]
+  if :z = 1 [make "n (:n + 1) setitem :n :a 1]
+  while [:n > 0] [
+    if (item :n :a) > 0 [setitem 0 :a :n output "true]
+    make "n (:n - 1)
+  ]
+  setitem 0 :a 0
+  output "true
+end
+
+to qa.ft.walk :v :total :arg :decode :lim
+  if not (qa.fw.pos :total) [output []]
+  if not listp :v [output []]
+  if (or (emptyp :v) ((count :v) > 47)) [output []]
+  localmake "s 0
+  localmake "c 1
+  foreach :v [
+    if not numberp ? [output []]
+    if (or (? < 0) (? <> int ?) (? > 122)) [output []]
+    if ? = 0 [if :s > 0 [output []] make "c (:c + 1)]
+    make "s (:s + ?)
+  ]
+  if not numberp :lim [output []]
+  if (or (:lim <> int :lim) (:lim < 1) (:lim > :s) (:s > 5778)) [output []]
+  localmake "start bi.small 1
+  ifelse :decode [
+    if not qa.fw.pos :arg [output []]
+    if bi.gt :arg :total [output []]
+    make "start :arg
+  ] [
+    if not listp :arg [output []]
+    if (count :arg) <> :lim [output []]
+  ]
+  localmake "cap (int (((count (bi.digits :total)) + 2) / 3))
+  localmake "n qa.ft.from :total :cap
+  localmake "q qa.ft.from :start :cap
+  localmake "prev qa.ft.from bi.zero :cap
+  localmake "a listtoarray :v
+  localmake "k count :v
+  localmake "out []
+  localmake "j 0
+  localmake "m 0
+  localmake "t 0
+  localmake "swap []
+  localmake "target 0
+  localmake "done "false
+  repeat :lim [
+    if not :decode [
+      make "target first :arg
+      make "arg butfirst :arg
+      if not numberp :target [output []]
+      if (or (:target <> int :target) (:target < :c) (:target > :k)) [output []]
+      if and (:target <> :c) ((item :target :a) = 1) [output []]
+    ]
+    make "t :s
+    make "j :k
+    make "done "false
+    while [not :done] [
+      make "m item :j :a
+    ifelse (and (:m = 1) (:j > :c)) [
+      make "t (:t - 1)
+      make "j (:j - 1)
+    ] [
+      ifelse :j = :c [
+        setitem 0 :prev 0
+      ] [
+        if not (qa.ft.ratio :n :prev (:t - :m) (:t - 1)) [output []]
+      ]
+      ifelse :decode [make "done qa.ft.gt :q :prev] [make "done (:target = :j)]
+      ifelse :done [
+        if not (qa.ft.shift :n :prev -1) [output []]
+        ifelse :decode [
+          if not (qa.ft.shift :q :prev -1) [output []]
+          if qa.ft.gt :q :n [output []]
+        ] [
+          if not (qa.ft.shift :q :prev 1) [output []]
+        ]
+      ] [
+        make "swap :n
+        make "n :prev
+        make "prev :swap
+        make "t (:t - :m)
+        make "j (:j - 1)
+        if :j < :c [output []]
+      ]
+    ]
+    ]
+    make "out fput :j :out
+    make "s (:s - 1)
+    setitem :j :a (:m - 1)
+    if :m = 1 [if :j <> :c [output []] make "c (:c + 1)]
+  ]
+  if :s = 0 [
+    if :c <> (:k + 1) [output []]
+    if not (equalp (qa.ft.to :n) [1 [1]]) [output []]
+  ]
+  output (list (reverse :out) (qa.ft.to :q) (qa.ft.to :n))
+end
+
+; PC-BRANCH-LOGO-IDO | QA interna por la selekto inter jam apertita etiketi.
+; :n esas la sumo di ta bloki, :w lia pezo sen la komuna faktoro.
+; :q esas valida interna rango dum desrango. Dum rango uzez nur :target.
+; :a, :o, :c e :s venas de la kontrolita stato di qa.fj.walk.
+; Ekiro [j m anteaSumo novaW novaN]. La vektoro :a restas senchanja.
+to qa.fh.block :n :w :q :decode :target :a :o :c :s
+  if (or (:c > :o) (:s < 1) ((bi.sign :n) <> 1) ((bi.sign :w) <> 1)) [output []]
+  localmake "cap (int (((count (bi.digits :n)) + 2) / 3))
+  localmake "nn qa.ft.from :n :cap
+  localmake "ww qa.ft.from :w :cap
+  localmake "prevn qa.ft.from bi.zero :cap
+  localmake "prevw qa.ft.from bi.zero :cap
+  localmake "qq []
+  if :decode [
+    if or ((bi.sign :q) <> 1) (bi.gt :q :n) [output []]
+    make "qq qa.ft.from :q :cap
+  ]
+  localmake "j :o
+  localmake "m 0
+  localmake "done "false
+  localmake "tmp []
+  while [:j >= :c] [
+    make "m item :j :a
+    ifelse (and (:m = 1) (:j > :c)) [
+      make "s (:s - 1)
+      make "j (:j - 1)
+    ] [
+    ifelse :j = :c [
+      setitem 0 :prevn 0
+      setitem 0 :prevw 0
+    ] [
+      if not (qa.ft.ratio :nn :prevn (:s - :m) (:s - 1)) [output []]
+      if not (qa.ft.ratio :ww :prevw (:s - :m) (:s - 1)) [output []]
+    ]
+    ifelse :decode [make "done qa.ft.gt :qq :prevn] [make "done (:target = :j)]
+    if :done [
+      if and (:m = 1) (:j <> :c) [output []]
+      if not (qa.ft.shift :nn :prevn -1) [output []]
+      if not (qa.ft.shift :ww :prevw -1) [output []]
+      output (list :j :m (qa.ft.to :prevn) (qa.ft.to :ww) (qa.ft.to :nn))
+    ]
+    make "tmp :nn
+    make "nn :prevn
+    make "prevn :tmp
+    make "tmp :ww
+    make "ww :prevw
+    make "prevw :tmp
+    make "s (:s - :m)
+    make "j (:j - 1)
+    ]
+  ]
+  output []
+end
+
+; PC-BRANCH-LOGO-IDO | Binomiali por la neapertita etiketi.
+; La pozicioni esas la originala etiketi de 1. La kalkulo ne lektas
+; poziciono ante :o+1 o pos la fina ankore atingebla etiketo.
+to qa.fc.start :v
+  localmake "coeff (array (count :v))
+  localmake "s 0
+  localmake "i 0
+  foreach :v [
+    make "i (:i + 1)
+    setitem :i :coeff (qa.fw.bin :s ?)
+    make "s (:s + ? - 1)
+  ]
+  output :coeff
+end
+
+; Eniro s>=1. B(s-1,m)=B(s,m)*s/(s+m-2) por m>=2.
+; Se m=1, B(s-1,1) egalas 1 nur ye s=1.
+to qa.fc.previous :b :s :m
+  if :s < 1 [output []]
+  if :m = 1 [
+    if :s = 1 [output bi.small 1]
+    output bi.zero
+  ]
+  if :m = 2 [output :b]
+  output qa.fw.ratio :b :s (:s + :m - 2)
+end
+
+; Mutas nur la privata koeficienti, pos la uzo di la ANTEA valoro.
+to qa.fc.lower :gs :rest :s :coeff :o
+  localmake "out []
+  localmake "i :o
+  localmake "m 0
+  localmake "b []
+  localmake "x []
+  foreach :rest [
+    make "i (:i + 1)
+    make "m ?
+    make "b item :i :coeff
+    ; La kapo ne lektesas pos inicialigo di N. La ceteri restas exakta.
+    ifelse :i = (:o + 1) [
+      make "out fput bi.zero :out
+    ] [
+      make "x qa.fx.mul :b (item 2 :gs)
+      make "out fput (bi.sub (first :gs) :x) :out
+    ]
+    setitem :i :coeff (qa.fc.previous :b :s :m)
+    make "s (:s + :m - 1)
+    make "gs butfirst :gs
+  ]
+  output reverse (fput (first :gs) :out)
+end
+
+; PC-BRANCH-LOGO-IDO | QA. Trairo kun du fasi, nula fixa loko di transiro.
+; La selekto di la lasta nova etiketo dependas de la rango.
+; Eniro :gs devas venar de qa.fw.start por la sama :v, o de la
+; rekonstituco CRT serurita per la vektoro, manifesto e diferencialo.
+; Biblioteki: BI, factor_walk_v1, factor_pack_v3, open_tail_v1.
+; La du privata proceduri deriveblas de qa.fw.lower e qa.fp.walk.
+; La sola chanji esas la privata multipliko e la transiro pos la aperto.
+to qa.fj.lower :gs :rest :s
+  localmake "out []
+  localmake "m 0
+  localmake "x []
+  foreach :rest [
+    make "m ?
+    make "x qa.fx.mul (qa.fw.bin :s :m) (item 2 :gs)
+    make "out fput (bi.sub (first :gs) :x) :out
+    make "s (:s + :m - 1)
+    make "gs butfirst :gs
+  ]
+  output reverse (fput (first :gs) :out)
+end
+
+to qa.fj.walk :v :gs :arg :decode :lim
+  if not (qa.fw.valid :v) [output []]
+  if not numberp :lim [output []]
+  localmake "len 0
+  foreach :v [make "len (:len + ?)]
+  if (or (:lim <> int :lim) (:lim < 1) (:lim > :len)) [output []]
+  localmake "k count :v
+  if not listp :gs [output []]
+  if (count :gs) <> (:k + 1) [output []]
+  foreach :gs [if not (qa.fw.pos ?) [output []]]
+  localmake "one bi.small 1
+  if not (bi.eq (last :gs) :one) [output []]
+  localmake "n first :gs
+  localmake "q :one
+  ifelse :decode [
+    if not (qa.fw.pos :arg) [output []]
+    if bi.gt :arg :n [output []]
+    make "q :arg
+  ] [
+    if not listp :arg [output []]
+    if (count :arg) <> :lim [output []]
+  ]
+  localmake "a listtoarray :v
+  localmake "rest :v
+  localmake "coeff qa.fc.start :v
+  localmake "s 0
+  localmake "o 0
+  localmake "c 1
+  localmake "w :one
+  localmake "out []
+  localmake "j 0
+  localmake "m 0
+  localmake "t 0
+  localmake "target 0
+  localmake "isnew "false
+  localmake "neww []
+  localmake "newn []
+  localmake "cut []
+  localmake "pw []
+  localmake "pn []
+  localmake "done "false
+  localmake "left :lim
+  repeat :lim [
+    if not :decode [
+      make "target first :arg
+      make "arg butfirst :arg
+      if not numberp :target [output []]
+      if (or (:target <> int :target) (:target < :c) (:target > :k) (:target > (:o + 1))) [output []]
+      if and (:target <> :c) ((item :target :a) = 1) [output []]
+    ]
+    ; N minus la unika nova bloko donas la sumo dil ja apertiti.
+    make "newn bi.zero
+    if :o < :k [
+      make "m first :rest
+      ifelse :s = 0 [
+        make "neww :w
+        make "newn :n
+      ] [
+        make "neww qa.fx.mul :w (item (:o + 1) :coeff)
+        make "newn qa.fx.mul :neww (item 2 :gs)
+      ]
+    ]
+    if bi.gt :newn :n [output []]
+    make "cut bi.sub :n :newn
+    ifelse :decode [make "isnew bi.gt :q :cut] [make "isnew (:target > :o)]
+    make "left (:left - 1)
+    ifelse :isnew [
+      if :o = :k [output []]
+      make "o (:o + 1)
+      make "j :o
+      make "s (:s + :m - 1)
+      make "rest butfirst :rest
+      make "gs butfirst :gs
+      make "n :newn
+      make "w :neww
+    ] [
+      ; La sama fraciono validas por la nombro di vorti e por W.
+      ; Ne multiplikar longa BI per G por singla provita etiketo.
+      localmake "chosen qa.fh.block :cut :w :q :decode :target :a :o :c :s
+      if emptyp :chosen [output []]
+      make "j first :chosen
+      make "m item 2 :chosen
+      make "cut item 3 :chosen
+      make "w item 4 :chosen
+      make "n last :chosen
+      ; Nur la sequanta :left strati esas atingebla. La lasta
+      ; helpala strato pos la diminuto ne povas esar lektata.
+      if and (:left > 0) (:o < :k) [
+        while [(count :rest) > (:left + 1)] [make "rest butlast :rest]
+        make "gs qa.fc.lower :gs :rest :s :coeff :o
+        if (count :rest) > :left [
+          make "rest butlast :rest
+          make "gs butlast :gs
+        ]
+      ]
+      make "s (:s - 1)
+    ]
+    if not bi.gt :n bi.zero [output []]
+    ifelse :decode [
+      make "q bi.sub :q :cut
+      if (or (bi.lt :q :one) (bi.gt :q :n)) [output []]
+    ] [
+      make "q bi.add :q :cut
+    ]
+    make "out fput :j :out
+    setitem :j :a (:m - 1)
+    if :m = 1 [
+      if :j <> :c [output []]
+      make "c (:c + 1)
+    ]
+    if and (:o = :k) (:left > 0) [
+      localmake "request :arg
+      if :decode [make "request :q]
+      localmake "tail qa.ft.walk (arraytolist :a) :n :request :decode :left
+      if emptyp :tail [output []]
+      ifelse :decode [
+        make "q item 2 :tail
+      ] [
+        make "q bi.add :q (bi.sub (item 2 :tail) :one)
+      ]
+      output (list (sentence (reverse :out) (first :tail)) :q (last :tail))
+    ]
+  ]
+  if :lim = :len [
+    if (or (:c <> (:k + 1)) (:s <> 0) (:o <> :k) (not bi.eq :n :one)) [output []]
+  ]
+  output (list (reverse :out) :q :n)
+end
+
+to qa.fj.unrank :v :gs :rank
+  if not (qa.fw.valid :v) [output []]
+  localmake "len 0
+  foreach :v [make "len (:len + ?)]
+  localmake "result qa.fj.walk :v :gs :rank "true :len
+  if emptyp :result [output []]
+  if not equalp (item 2 :result) [1 [1]] [output []]
+  if not equalp (last :result) [1 [1]] [output []]
+  output first :result
+end
+
+to qa.fj.rank :v :gs :word
+  if not (qa.fw.valid :v) [output []]
+  localmake "len 0
+  foreach :v [make "len (:len + ?)]
+  localmake "result qa.fj.walk :v :gs :word "false :len
+  if emptyp :result [output []]
+  if not equalp (first :result) :word [output []]
+  if not equalp (last :result) [1 [1]] [output []]
+  output item 2 :result
+end
