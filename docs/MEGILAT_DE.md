@@ -35,7 +35,7 @@ Die folgenden deutschen Bezeichnungen werden in allen fünf Teilen einheitlich v
 
 ## Prüf- und Erhaltungsstand
 
-Die Übersetzung wurde anhand der vollständigen hebräischen Textfassung geprüft, die für diese Bearbeitung bereitgestellt wurde. Der Ausgangstext umfasst 896 Textzeilen und 43.719 Zeichen. Die fünf Teile decken die gesamte Schriftrolle einschließlich des Schreibervermerks, der externen Verweise, sämtlicher 14 Fußnoten und der Erlaubnis zur Vervielfältigung ab.
+Die Übersetzung wurde anhand der vollständigen hebräischen Textfassung geprüft, die für diese Bearbeitung bereitgestellt wurde. Die am 13. Dezember 2026 erneut bereitgestellte Datei umfasst 78.642 Bytes, 894 Textzeilen und 43.717 Zeichen nach Normalisierung der Zeilenenden. Ihr SHA-256 über die unveränderten Datei-Bytes lautet `c74ba0f478dab5ec6fe2bb69a7cb6559b1901ba56ee995044df5cb7c304ddbd7`. Ihr Textinhalt ist nach Normalisierung von Leerraum und Zeilenumbrüchen vollständig identisch mit der zuvor bereitgestellten hebräischen Textfassung. Die fünf Teile decken die gesamte Schriftrolle einschließlich des Schreibervermerks, der externen Verweise, sämtlicher 14 Fußnoten und der Erlaubnis zur Vervielfältigung ab.
 
 Bei der Gegenprüfung wurden insbesondere folgende Struktur- und Zahlenmerkmale kontrolliert:
 
@@ -49,7 +49,7 @@ Bei der Gegenprüfung wurden insbesondere folgende Struktur- und Zahlenmerkmale 
 
 Die an einer Stelle ausdrücklich genannte Grenze von **5.781 Tagen** wurde nicht stillschweigend geändert. Die Fußnote 13 hält die im Text festgelegte verbindliche Grenze von **5.778 Tagen** und deren Herleitung gesondert fest.
 
-**Quellenzugriff:** Der direkte Abruf der verlinkten Blogseite war während dieser Bearbeitung nicht möglich. Die Gegenprüfung erfolgte deshalb anhand des vollständigen hebräischen Ausgangstexts, der in der Projektarbeit bereitgestellt wurde. Die bytegenaue Identität dieses bereitgestellten Textes mit dem gegenwärtigen Live-Stand der Blogseite konnte nicht unabhängig bestätigt werden.
+**Quellenzugriff:** Der direkte Abruf der verlinkten Blogseite war auch bei der erneuten Prüfung nicht möglich. Die Gegenprüfung erfolgte anhand der vollständigen, erneut bereitgestellten hebräischen Textdatei. Die Textidentität mit der zuvor für die Übersetzung verwendeten Datei ist nach Normalisierung der Zeilenumbrüche bestätigt. Eine unabhängige Übereinstimmung mit dem gegenwärtigen Live-Stand der Blogseite konnte nicht geprüft werden.
 
 ## Verbindliche Arbeitsregel
 
