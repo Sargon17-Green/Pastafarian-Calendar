@@ -1,6 +1,7 @@
 // Sondilo de la Rulaĵo por izolita QA. Neniu nova testo de la baza aro.
 import gleam/io
 import gleam/list
+import gleam/string
 import pastafari/calendar
 import pastafari/calendar_sauce as sauce
 import pastafari/gregorian
@@ -9,6 +10,10 @@ import pastafari/patch_scroll_six as six
 import reference/calendar as oracle
 import reference/core
 import reference/sauce as independent
+
+fn show(value: a) -> Nil {
+  io.println(string.inspect(value))
+}
 
 fn backward(year: Int, last: Int, total: Int) -> Int {
   case year < last {
@@ -36,9 +41,9 @@ fn anchors() {
   let assert True = b - a == 14_777_149
   let assert True = gregorian.from_engine_day(a) == f
   let assert True = gregorian.from_engine_day(b) == t
-  io.debug(#("Nulbazaj tagoj", a, b))
+  show(#("Nulbazaj tagoj", a, b))
   let current = gregorian.from_engine_day(core.foundation_day)
-  io.debug(#("Interna fundamento", current))
+  show(#("Interna fundamento", current))
 }
 
 fn boundaries(i: Int, power: Int) -> Nil {
@@ -124,7 +129,7 @@ fn year_at_foundation() {
   let assert True = a.month_lengths == b.month_lengths
   let assert True = a.month_weaving == b.month_weaving
   let assert True = a.month_name_indices == b.month_name_indices
-  io.debug(#("Jaro", y.number, a.month_count, list.length(a.month_weaving)))
+  show(#("Jaro", y.number, a.month_count, list.length(a.month_weaving)))
 }
 
 pub fn gates() -> Int {
