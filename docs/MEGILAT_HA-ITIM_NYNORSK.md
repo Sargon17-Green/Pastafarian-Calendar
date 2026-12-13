@@ -881,7 +881,7 @@ På handlingsdagen finn du alle par av kjøtkakeportar som kan vera byrjinga og 
 - Handlingsdagen skal vera ein av dagane i året, det vil seia seinare enn opningsporten og ikkje seinare enn sluttporten.
 - Det skal vera minst 6 portintervall mellom dei to portane.
 - Året skal ikkje vera kortare enn 252 dagar.
-- Det skal ikkje vera lengre enn 5 781 dagar.¹³
+- Det skal ikkje vera lengre enn 5 778 dagar.¹³
 
 Ordne dei gyldige åra frå det kortaste til det lengste. Dersom to år har same lengd, kjem det året fyrst der opningsporten ligg tidlegare.
 
@@ -1281,7 +1281,7 @@ ar:سِفْرُ_الأَزْمِنَة
 
 12. Nemninga «likt val» er ikkje sann i sannsynleg tyding ved det vide valet. Sifra i det fyrste vide talet vert tekne frå påfølgjande svarnummer, og er difor ikkje uavhengige val i grunntalet til det store talet. Som følgje av dette kan det fyrste vide talet ikkje få alle verdiane i romtalet med lik sannsynlegheit. Når talet på vegar er stort nok, finst det til og med vegar som aldri kan verta valde. Dette påverkar ikkje determinismen eller at algoritmen vert avslutta, men berre påstanden om at valet mellom alle gyldige vegar er likt.
 
-13. Berre på denne staden står det 5 781; den bindande grensa er 5 778 dagar, slik det vert fastsett seinare og slik det følgjer av seks portintervall som kvart er høgst 963 dagar: 6 × 963 = 5 778.
+13. I den hebraiske kjelda står det 5 781 på denne eine staden, men dette er ein skrivefeil; den bindande grensa er 5 778 dagar, slik det vert fastsett seinare og slik det følgjer av seks portintervall som kvart er høgst 963 dagar: 6 × 963 = 5 778.
 
 14. **Utrekningsmerknad:** Instruksen om å skriva alle gyldige innflettingar og ordna dei definerer valet, men det er ikkje mogleg å utføra dette ved å laga den faktiske lista. Sjølv i det minste tilfellet som er mogleg etter kalenderreglane – eit år på 252 dagar delt mellom tre månader på 123, 123 og 6 dagar – finst det alt ei delmengd med meir enn 5,3 × 10^79 gyldige innflettingar. Dette er eit ekstremt stort tal: sjølv om ein gjekk gjennom éi innfletting ved kvart Planck-tidspunkt, ville det ta meir enn 10^18 gonger universets alder.
 
