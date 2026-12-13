@@ -1,0 +1,320 @@
+name: MATLAB Post55 PATCH24 — audyt rangi od końca i sprawdzenie całego słowa
+on:
+  push:
+    branches:
+      - 'MATLAB\+Polski'
+    paths:
+      - '.github/workflows/matlab-post55-patch24-audyt-slowa.yml'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  audyt-slowa:
+    if: ${{ !contains(github.event.head_commit.message, '[WERYFIKACJA_ODBUDOWY]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONINTMAXSTRDIGITS: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          path: qa
+      - uses: actions/checkout@v4
+        with:
+          ref: 341927541dccc940bfc5e2b4073c21c647261278
+          path: source
+
+      - name: Sprawdź źródło, wyniki i cztery archiwa wejściowe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git -C qa rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C qa rev-parse HEAD^)" = c9d860120e36cda84c251f1fe971e77d535f99dd
+          test "$(git -C source rev-parse HEAD)" = 341927541dccc940bfc5e2b4073c21c647261278
+          test "$(git -C source rev-parse HEAD:src/+pastafari/WholeMonthWeavingFamilyPolynomial.m)" = d365ef6a03f2fccc8f42da3cd866abd66345bbde
+          test "$(git -C source rev-parse HEAD:src/+pastafari/countWholeWeavingSuffixByFirstEndpoint.m)" = 48f8b148edb621e1a789385456def77f3dfd8d28
+          test "$(git -C source rev-parse HEAD:src/+pastafari/BigInt.m)" = 86581532df7492a236283c5ee9410ca281e2e6f5
+          mkdir -p evidence/terminal wejscie
+          git -C qa rev-parse HEAD > evidence/qa.sha
+          git -C source rev-parse HEAD > evidence/source.sha
+          cat > evidence/dane.json <<'DANE'
+          {
+            "poczatek": {
+              "qa": "7d591da67d6d2cb23ee08f331d150a2c3c5e77c1",
+              "run": 47272857056,
+              "job": 144839419589,
+              "zip": 15812458506,
+              "sha256": "13f5a0018ad9fffbc71c840b79f8a6263f633fd9901041b509afd2d3ce07aea1",
+              "rozmiar": 32445,
+              "nazwy": 47272856558,
+              "zadanieNazw": 144839418181
+            },
+            "kontrola50": {
+              "qa": "d27081ebca3a10d37e65906384f66ede7fa201c2",
+              "run": 49103506134,
+              "job": 151046760057,
+              "zip": 16672290153,
+              "sha256": "cd7240aef57e89c6a34e636699069cf56acc6df9ded724a60d2497b24470baba",
+              "rozmiar": 867754,
+              "nazwy": 49103506094,
+              "zadanieNazw": 151046759797
+            },
+            "kontrola51": {
+              "qa": "3da8b4a5e497db43b392ccdca573caf85398d62e",
+              "run": 49103800234,
+              "job": 151047688108,
+              "zip": 16672096565,
+              "sha256": "b94345b1ec85d656d1f091dc655aa2787bb4d4414229dbdcd5d86bb1c4fc6500",
+              "rozmiar": 866279,
+              "nazwy": 49103800186,
+              "zadanieNazw": 151047688009
+            },
+            "kontrola52": {
+              "qa": "c9d860120e36cda84c251f1fe971e77d535f99dd",
+              "run": 49104325469,
+              "job": 151049337984,
+              "zip": 16672595776,
+              "sha256": "ba0a077d67501e819efaad4ed1e76285326ea9d8dd76039a6830042f2509c92d",
+              "rozmiar": 7251601,
+              "nazwy": 49104325483,
+              "zadanieNazw": 151049337921
+            }
+          }
+          DANE
+          cat > pobierz.py <<'POBIERZ'
+          import json,subprocess,hashlib,zipfile
+          from pathlib import Path
+          def pobierz(zasob,plik):
+              subprocess.run(['curl','-fsSL','--retry','2','--max-time','45','--config','-','https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions/'+zasob,'-o',plik],input='header = "Authorization: Bearer '+os.environ['GH_TOKEN']+'"\n',text=True,check=True)
+          def czytaj(zasob):
+              p=Path('wejscie')/(zasob.replace('/','-')+'.json')
+              pobierz(zasob,p)
+              return json.loads(p.read_bytes())
+          import os
+          for nazwa,m in json.loads(Path('evidence/dane.json').read_bytes()).items():
+              for rodzaj,id_zadania in [('run','job'),('nazwy','zadanieNazw')]:
+                  nr=m[rodzaj]; zad=m[id_zadania]
+                  r=czytaj('runs/'+str(nr))
+                  assert r['id']==nr and r['status']=='completed' and r['conclusion']=='success'
+                  assert r['head_sha']==m['qa'] and r['head_branch']=='MATLAB+Polski'
+                  j=czytaj('jobs/'+str(zad))
+                  assert j['id']==zad and j['run_id']==nr and j['status']=='completed' and j['conclusion']=='success'
+                  assert j['steps'] and all(t['conclusion']=='success' for t in j['steps'])
+              art=czytaj('artifacts/'+str(m['zip']))
+              assert art['id']==m['zip'] and art['workflow_run']['id']==m['run'] and not art['expired']
+              assert art['size_in_bytes']==m['rozmiar'] and art['digest']=='sha256:'+m['sha256']
+              p=Path(nazwa+'.zip')
+              pobierz('artifacts/%s/zip'%m['zip'],p)
+              assert p.stat().st_size==m['rozmiar'] and hashlib.sha256(p.read_bytes()).hexdigest()==m['sha256']
+              with zipfile.ZipFile(p) as z:
+                  assert z.testzip() is None and len(set(z.namelist()))==len(z.namelist())
+                  assert len(z.namelist())=={'poczatek':21,'kontrola50':12,'kontrola51':12,'kontrola52':16}[nazwa]
+                  assert z.read('source.sha').strip()==Path('evidence/source.sha').read_bytes().strip()
+                  assert z.read('qa.sha').decode().strip()==m['qa']
+                  z.extractall(nazwa)
+              print('DOWOD_ZGODNY',nazwa,m['run'],m['zip'],m['sha256'])
+          POBIERZ
+          timeout 240s python3 -u pobierz.py | tee evidence/wejscie.log
+      - name: Odtwórz rangę od końca słowa oraz pierwotny strumień
+        run: |
+          set -euo pipefail
+          ulimit -v 2097152
+          cat > evidence/ranga.py <<'RANGA'
+          from pathlib import Path
+          import json,sys,hashlib,time,math,functools,itertools
+          sys.set_int_max_str_digits(0)
+          def czytaj(plik):
+              return json.loads(Path(plik).read_bytes())
+          def sha(n):
+              return hashlib.sha256(str(n).encode('ascii')).hexdigest()
+          @functools.lru_cache(128)
+          def wagi(n,m):
+              assert m>=2
+              # Dokładne liczby rozmieszczeń wewnętrznych wystąpień.
+              z=[1]
+              for k in range(1,n+1):
+                  a,b=divmod(z[-1]*(m+k-2),k)
+                  assert b==0
+                  z.append(a)
+              return z[::-1]
+          def rodzina(r,o):
+              # Pierwsze o miesięcy mają już rozstrzygnięty początek.
+              # Ich liczność zależy wyłącznie od porządku ostatnich wystąpień.
+              if o>=len(r)-1:
+                  z=[k for k in r if k]
+                  return math.factorial(sum(z))//(math.prod(math.factorial(k-1) for k in z)*math.prod(itertools.accumulate(z)))
+              assert min(r)>1
+              a=max(1,o)
+              n=sum(r[:a])
+              T=math.prod(math.comb(s-1,k-1) for k,s in zip(r[:a],itertools.accumulate(r[:a])))
+              if o==0:
+                  u=[1];a=1
+              else:
+                  m=r[a];u=wagi(n,m);n+=m;a+=1
+              # Indeks wektora jest pozycją pierwszego wystąpienia.
+              # Kolejny początek musi następować ściśle później.
+              for m in r[a:]:
+                  V=wagi(n,m)
+                  w=[0]; z=0
+                  for j in range(n):
+                      if j<len(u):z+=u[j]
+                      w.append(z*V[j+1])
+                  u=w;n+=m
+              return sum(u)*T
+          def weryfikuj(path):
+              start=time.monotonic()
+              word=czytaj(path);p=Path('poczatek')
+              d=czytaj(p/'capture/rank.json');s=czytaj(p/'capture/stream.json')
+              assert all(d[k]==v for k,v in s.items()) and d['direction']==-1
+              L=d['lengths']; root=int((p/'root.txt').read_text()); assert sha(root)=='c0c08ac89c8faaaf589d1b3e076fe1e96405f2ad7172a15efa9d028fb43fb6f8'
+              assert len(word)==sum(L)==d['ghost_length']==4244 and len(L)==45
+              assert list(dict.fromkeys(word))==list(range(1,46)) and list(dict.fromkeys(reversed(word)))==list(range(45,0,-1))
+              assert L==[word.count(j) for j in range(1,46)]
+              M=2**127-1;x=0
+              for i in range(176,-1,-1):x=x*M+(int(d['first'])-1-i)%M
+              assert M**176<root<=M**177 and x<M**177//root*root
+              cel=x%root+1
+              assert str(cel)==d['rank']
+              r=[0]*45;o=45;F=1;rank=1
+              for t in range(4243,-1,-1):
+                  j=word[t]-1;r[j]+=1;otwarcie=(r[j]==L[j])
+                  if otwarcie:assert o==j+1;o-=1
+                  przed=rodzina(r,o)
+                  if otwarcie:
+                      # Nowo otwierana litera jest ostatnią legalną w porządku leksykograficznym.
+                      lewe=przed-F
+                  elif not any(r[:j]):lewe=0
+                  else:
+                      # Wstawienia nieotwartych miesięcy są wspólnym czynnikiem dla
+                      # wszystkich wcześniejszych wyborów. Pozostaje iloraz dwóch mas.
+                      assert r[j]>1
+                      lewe,rem=divmod(F*sum(r[:j]),r[j]-1)
+                      assert rem==0
+                  assert lewe>=0 and lewe+F<=przed
+                  rank+=lewe; F=przed
+                  assert 0<rank<=F
+                  if t in [269,263,257,251,3]:
+                      if t==3:
+                          k=czytaj(p/'prefix/result.json')
+                      elif t==251:
+                          q=czytaj('kontrola50/extension/cursor-input.json')
+                          k=dict(remaining=q['remaining'],opened=q['openedUpTo'],count=q['expectedCount'],rank=q['rank'])
+                      else:
+                          k=czytaj('kontrola%d/extension/result.json'%{257:50,263:51,269:52}[t])[-1]
+                      assert r==k['remaining'] and o==k['opened'] and F==int(k['count']) and rank==int(k['rank'])
+                      print('ZGODNY_KURSOR',t,sha(rank),flush=True)
+              assert r==L and o==0 and F==root and rank==cel
+              assert sha(rank)=='160ca5c4a8ee5d0ec29c583a0d7ab91a71d8be4b7dc4c139ebaae066596dcff3'
+              print('RANGA_OD_KONCA',len(word),len(str(rank)),sha(rank),'CZAS_S',time.monotonic()-start)
+
+          def lancuch():
+              for nr in (50,51,52):
+                  p=Path('kontrola%d/extension'%nr)
+                  d=czytaj(p/'cursor-input.json')
+                  w=czytaj(p/'result.json')
+                  assert len(w)==6 and len(d['priorPrefix'])==251+6*(nr-50)
+                  assert d['originalLengths']==czytaj('poczatek/capture/rank.json')['lengths']
+                  if nr>50:
+                      assert d['priorPrefix']==pref and d['remaining']==stan['remaining']
+                      assert d['openedUpTo']==stan['opened'] and d['closedUpTo']==stan['closed']
+                      assert d['rank']==stan['rank'] and d['expectedCount']==stan['count']
+                  stan=w[-1];pref=d['priorPrefix']+stan['prefix']
+                  assert 'SMALL_GEOMETRY_DIFFERENTIAL 6651' in (p/'verify.log').read_text()
+                  assert 'SPRAWDZONE_BLOKI 270' in (p/'verify.log').read_text()
+                  assert 'INCREMENTAL_CURSOR_EXTENSION_NATIVE_PASS' in (p/'verify.log').read_text()
+                  nadzor=czytaj(p/'watch.json')
+                  assert 0<nadzor['seconds']<=600 and 0<nadzor['peak_sampled_matlab_tree_rss_bytes']<=3*1024**3
+                  assert nadzor['samples']>0 and nadzor['reason'] is None
+              word=p/'slowo.json'
+              assert pref+czytaj(p/'koniec.json')['piece']==czytaj(word)
+              assert hashlib.sha256(word.read_bytes()).hexdigest()=='4d3320d1feef2af21542c9461cc2ac730b230f341462c61197666dfa68f81b66'
+              assert czytaj(p/'kontrola.json')['sha256_bin']=='96b45efa10c1a57f2b1cbcbeb05d4ca40c1ba733fb38d58abc96204643ed0e57'
+              weryfikuj(word)
+          if __name__=='__main__':lancuch()
+          RANGA
+          timeout 300s python3 -u evidence/ranga.py | tee evidence/ranga.log
+          cp kontrola52/extension/slowo.json kontrola52/extension/kontrola.json poczatek/capture/stream.json evidence/
+      - name: Przygotuj kontrolę przez metodę verifyWord w przypiętym źródle
+        run: |
+          set -euo pipefail
+          cat > evidence/terminal/audyt_slowa.m <<'MATLAB'
+          function audyt_slowa(base)
+          out=fullfile(base,'evidence','terminal');
+          fid=fopen(fullfile(out,'matlab.pid'),'w'); assert(fid>0);
+          fprintf(fid,'%d',feature('getpid')); assert(fclose(fid)==0);
+          d=jsondecode(fileread(fullfile(base,'poczatek','capture','rank.json')));
+          L=double(d.lengths(:).');
+          s=jsondecode(fileread(fullfile(base,'kontrola52','extension','slowo.json')));
+          s=double(s(:).');
+          assert(numel(s)==4244 && numel(L)==45 && sum(L)==4244);
+          t=tic;
+          rodzina=pastafari.WholeMonthWeavingFamilyPolynomial(L);
+          licznosc=rodzina.count();
+          assert(strcmp(char(licznosc),strtrim(fileread(fullfile(base,'poczatek','root.txt')))));
+          rank=pastafari.BigInt(d.rank);
+          assert(rank>pastafari.BigInt(128) && rank<=licznosc-pastafari.BigInt(128));
+          rodzina.verifyWord(s);
+          wynik=struct('slowo',s,'licznosc',char(licznosc),'ranga',char(rank),'sekundy',toc(t));
+          fid=fopen(fullfile(out,'wynik.json'),'w'); assert(fid>0);
+          fprintf(fid,'%s',jsonencode(wynik)); assert(fclose(fid)==0);
+          fprintf('POTWIERDZONO_SLOWO %d %d %.6f\n',numel(s),numel(L),wynik.sekundy);
+          end
+          MATLAB
+      - name: Skonfiguruj MATLAB R2026a
+        timeout-minutes: 20
+        uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2026a
+      - name: Uruchom ograniczony nadzór czasu i pamięci
+        run: |
+          set -euo pipefail
+          nohup python3 qa/tools/stage55_public_soak_pilot.py watch evidence/terminal > evidence/terminal/watch.log 2>&1 < /dev/null &
+          for i in {1..50}; do test ! -f evidence/terminal/watch_started.json || exit 0; sleep 0.2; done
+          exit 1
+      - name: Sprawdź niezależnie liczność i całe słowo w MATLAB-ie
+        timeout-minutes: 10
+        uses: matlab-actions/run-command@v3
+        with:
+          command: |
+            base=getenv('GITHUB_WORKSPACE');
+            restoredefaultpath; addpath(fullfile(base,'source','src')); addpath(fullfile(base,'evidence','terminal'));
+            audyt_slowa(base);
+      - name: Zatrzymaj nadzór czasu i pamięci
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f evidence/terminal/watch_started.json; then
+            touch evidence/terminal/watch.stop
+            for i in {1..40}; do test ! -f evidence/terminal/watch.json || exit 0; sleep 0.5; done
+            exit 1
+          fi
+      - name: Porównaj zapis MATLAB-a z rangą, słowem i limitami
+        run: |
+          set -euo pipefail
+          ulimit -v 2097152
+          cat > evidence/potwierdz.py <<'KONTROLA'
+          import json,hashlib
+          from pathlib import Path
+          p=Path('evidence/terminal')
+          def czytaj(q):return json.loads(q.read_bytes())
+          d=czytaj(p/'wynik.json');w=czytaj(p/'watch.json')
+          assert d['slowo']==czytaj(Path('kontrola52/extension/slowo.json'))
+          assert d['licznosc']==Path('poczatek/root.txt').read_text().strip()
+          assert d['ranga']==czytaj(Path('poczatek/capture/rank.json'))['rank']
+          assert 0<d['sekundy']<=w['seconds']<=600 and w['reason'] is None and w['samples']>0
+          assert w['pid']==int((p/'matlab.pid').read_text())>0 and 0<w['peak_sampled_matlab_tree_rss_bytes']<=3*1024**3
+          assert czytaj(p/'watch_started.json')==dict(limit_bytes=3*1024**3,limit_seconds=10000)
+          assert 'RANGA_OD_KONCA 4244 6764 160ca5c4a8ee5d0ec29c583a0d7ab91a71d8be4b7dc4c139ebaae066596dcff3' in Path('evidence/ranga.log').read_text()
+          print('AUDYT_SLOWA_QA_OK',len(d['slowo']),len(d['licznosc']),len(d['ranga']),w['seconds'],w['peak_sampled_matlab_tree_rss_bytes'])
+          KONTROLA
+          timeout 30s python3 -u evidence/potwierdz.py | tee evidence/werdykt.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: patch24-audyt-slowa-4244
+          path: evidence/
+          retention-days: 30
