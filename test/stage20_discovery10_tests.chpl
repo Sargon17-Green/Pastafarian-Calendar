@@ -24,13 +24,13 @@ proc main() {
     const prior = makePatch09Context(c, t);
     const actual = makeDiscovery10Context(c, t);
     check(actual.status == MonsterStatus.discovery10Only &&
-          actual.phase == MonsterPhase.stoppedAtDiscovery10Boundary, "boundary");
-    check(actual.patch07InputIndex == 1, "first real drop");
+          actual.phase == MonsterPhase.stoppedAtDiscovery10Boundary, "Межа");
+    check(actual.patch07InputIndex == 1, "Перша фактична крапля");
     check(prior.branchTrace.size == 19 && actual.branchTrace.size == 20 &&
-          actual.branchTrace[19] == "DISCOVERY_10_IN_PLACE_BOWL_UPDATE", "trace");
+          actual.branchTrace[19] == "DISCOVERY_10_IN_PLACE_BOWL_UPDATE", "Трасування");
     check(actual.metrics.size == prior.metrics.size + 2 &&
           actual.metrics.get("discovery10.calls", 0) == 1 &&
-          actual.metrics.get("inPlaceBowlUpdate.calls", 0) == 1, "metrics");
+          actual.metrics.get("inPlaceBowlUpdate.calls", 0) == 1, "Метрики");
     const stone = prior.patch04StoneTable[1];
     const factors: [1..6] bigint =
       [stone.wheat, stone.barley, stone.salt, stone.bitter, stone.red, stone.wheat];
@@ -50,13 +50,13 @@ proc main() {
             actual.patch08Order[pos] == id &&
             actual.patch09Pours[pos] == prior.patch09Pours[pos] &&
             actual.patch09BowlAlias[pos] == prior.patch09BowlAlias[pos] &&
-            actual.discovery09Pours[pos] == prior.discovery09Pours[pos], "prior context preserved");
-      if pos >= 4 then check(actual.patch09Pours[pos] == 0, "zero pours");
+            actual.discovery09Pours[pos] == prior.discovery09Pours[pos], "Збережено попередній контекст");
+      if pos >= 4 then check(actual.patch09Pours[pos] == 0, "Нульові доливання");
       if pos == 1 {
-        check(observed == expected, "position one control");
+        check(observed == expected, "Контроль першої позиції");
         if observed == expected then controls += 1;
       } else if pos == 2 || pos == 3 || pos == 6 {
-        check(observed != expected, "required red");
+        check(observed != expected, "Обов’язкова розбіжність");
         if observed != expected then requiredRed += 1;
       } else {
         if observed != expected then otherRed += 1;
@@ -66,7 +66,7 @@ proc main() {
               observed, "|", expected);
     }
   }
-  check(controls == 6 && requiredRed == 18 && otherRed == 12, "coverage");
+  check(controls == 6 && requiredRed == 18 && otherRed == 12, "Охоплення");
   if failures != 0 then halt("STAGE_20_UNEXPECTED_FAILURE");
   writeln("STAGE_20_CHECKS=", checks);
   writeln("STAGE_20_DISCOVERY10_EXPECTED_RED=CONFIRMED");

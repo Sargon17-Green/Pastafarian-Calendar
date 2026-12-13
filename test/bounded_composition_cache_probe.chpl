@@ -60,7 +60,7 @@ proc main() {
 
   if initialDp != 18 || initialOracle != 18 ||
      reusedDp != 6 || reconfiguredOracle != 6 || freshDp != 6 then
-    halt("The bounded-composition cache-reconfiguration fix did not match its contract.");
+    halt("Виправлення переналаштування кешу обмежених композицій не відповідає контракту.");
 
   writeln("BOUNDED_COMPOSITION_CACHE_REUSE_FIXED=PASS");
 
@@ -98,7 +98,7 @@ proc main() {
   if cutletInitial != 6 || cutletInitialOracle != 6 ||
      cutletReconfigured != 3 || cutletBoundaryOracle != 3 ||
      cutletFreshCount != 3 then
-    halt("The cutlet-partition cache-reconfiguration fix did not match its contract.");
+    halt("Виправлення переналаштування кешу розбиттів на котлети не відповідає контракту.");
 
   const boundedWords = bruteThreeSlotKeys(8, 2, 4, -1);
   var boundedUnrankChecks = 0;
@@ -107,7 +107,7 @@ proc main() {
     var actualKey = "";
     for x in actual do actualKey += x:string;
     if actualKey != boundedWords[idx0] then
-      halt("BoundedCompositionCounter reconfigured unrank mismatch.");
+      halt("Після переналаштування BoundedCompositionCounter відновлено інший об’єкт за рангом.");
     boundedUnrankChecks += 1;
   }
 
@@ -118,14 +118,14 @@ proc main() {
     var actualKey = "";
     for x in actual do actualKey += x:string;
     if actualKey != cutletWords[idx1] then
-      halt("CutletPartitionCounter reconfigured unrank mismatch.");
+      halt("Після переналаштування CutletPartitionCounter відновлено інший об’єкт за рангом.");
     cutletUnrankChecks += 1;
   }
 
   writeln("BOUNDED_CACHE_UNRANK_CHECKS=", boundedUnrankChecks);
   writeln("CUTLET_CACHE_UNRANK_CHECKS=", cutletUnrankChecks);
   if boundedUnrankChecks != 6 || cutletUnrankChecks != 3 then
-    halt("Cache-reconfiguration unrank coverage mismatch.");
+    halt("Після переналаштування кешу не збігається покриття відновлення за рангом.");
 
   writeln("CUTLET_PARTITION_CACHE_REUSE_FIXED=PASS");
 }

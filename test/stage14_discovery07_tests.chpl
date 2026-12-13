@@ -62,42 +62,42 @@ proc testDiscovery07ProductionRoute() {
     check(before.status == MonsterStatus.patch06Only &&
           after.status == MonsterStatus.discovery07Only &&
           after.phase == MonsterPhase.stoppedAtDiscovery07Boundary,
-          "Discovery07 נכנס דרך Patch06 ועוצר בגבול עצמאי");
+          "Discovery07 починається з Patch06 і зупиняється на власній межі");
     check(sameCounts(after.discovery05Counts, expectedCounts),
-          "Discovery07 שומר את WorkCounts הקודמים");
+          "Discovery07 зберігає попередні WorkCounts");
     check(after.discovery07InputIndex == 1 &&
           !after.discovery07VisibleDropHasValue &&
           after.discovery07GrindsCompleted == 10 &&
           after.discovery07MissingGrindIndex == 11,
-          "האינדוקס ההיסטורי משלים עשר טחינות וחסר באינדקס 11");
+          "Історична індексація забезпечує десять помелів, а індекс 11 відсутній");
     check(after.discovery07PartialValue ==
           after.discovery07GrindValues[10] &&
           after.discovery07PartialValue != expectedVisible[1],
-          "הפלט החלקי שונה מהטיפה הנורמטיבית המלאה");
+          "Частковий результат відрізняється від повної нормативної краплі");
     check(after.discovery06ExpectedRedCount == 3 &&
           after.discovery06MatchCount == 0 &&
           after.discovery06MissingSlots[1] == 0 &&
           after.discovery06MissingSlots[2] == -2 &&
           after.discovery06MissingSlots[3] == -6,
-          "צלקת Stage12 נשמרת ללא hidden fallback חדש");
+          "Збережено слід дефекту Stage12 без нової підстановки прихованих крапель");
     check(after.patch06HiddenMappingCount == before.patch06HiddenMappingCount &&
           after.patch06PositiveReadCount == before.patch06PositiveReadCount &&
           after.legacyPriorInvocationCount == before.legacyPriorInvocationCount,
-          "תוצאות Patch06 ומספר קריאות LegacyPrior נשמרים");
+          "Збережено результати Patch06 і кількість викликів LegacyPrior");
     check(before.branchTrace.size == 13 &&
           after.branchTrace.size == 14 &&
           after.branchTrace[13] == "DISCOVERY_07_LEGACY_GRIND_INDEXING",
-          "נוספה רק נקודת trace אחת עבור Discovery07");
+          "Для Discovery07 додано лише одну точку трасування");
     check(before.metrics.size == 16 &&
           after.metrics.size == 18 &&
           after.metrics.get("discovery07.calls", 0) == 1 &&
           after.metrics.get("legacyVisibleDrop.calls", 0) == 1,
-          "נוספו רק שתי מדידות Discovery07");
+          "Додано лише два вимірювання Discovery07");
 
     writeln("STAGE_14_BASE|", caseNumber, "|", after.discovery07BaseValue);
     for grind in 1..10 {
       check(after.discovery07GrindValues[grind] != 0,
-            "ערך ביניים של טחינה נשמר");
+            "Проміжне значення помелу збережено");
       writeln("STAGE_14_LEGACY_GRIND|", caseNumber, "|",
               grind, "|", after.discovery07GrindValues[grind]);
     }
@@ -109,7 +109,7 @@ proc testDiscovery07ProductionRoute() {
 }
 
 proc main() {
-  writeln("Stage 14 DISCOVERY07: legacy visible-grind table indexing");
+  writeln("Stage 14 DISCOVERY07 — історична індексація таблиці помелів видимої краплі");
   testDiscovery07ProductionRoute();
 
   if failures != 0 then
@@ -117,5 +117,5 @@ proc main() {
 
   writeln("STAGE_14_CHECKS=", checks);
   writeln("STAGE_14_DISCOVERY07_EXPECTED_RED=CONFIRMED");
-  halt("DISCOVERY07_EXPECTED_RED: legacy grind index 11 is absent without index-0 sentinel");
+  halt("DISCOVERY07_EXPECTED_RED: в історичній таблиці без службового рядка з індексом 0 немає індексу помелу 11");
 }

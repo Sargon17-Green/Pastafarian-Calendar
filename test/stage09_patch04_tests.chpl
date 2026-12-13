@@ -55,13 +55,13 @@ proc testFirstTransition() {
   const actual = stonePatch(2, seed);
 
   check(sameState(seed, seedStone()),
-        "stonePatch не змінює вхідний snapshot");
+        "stonePatch не змінює вхідний знімок");
   check(sameState(actual, expected),
-        "перший patched-перехід збігається з test-only нормативним еталоном");
+        "Перший виправлений перехід збігається з тестовим нормативним еталоном");
   check(actual.wheat == 378 && actual.barley == 1073 &&
         actual.salt == 2375 && actual.bitter == 6195 &&
         actual.red == 10493,
-        "перший patched-рядок має п'ять канонічних значень");
+        "Перший виправлений рядок має п’ять канонічних значень");
 }
 
 proc testRouteIsolation() {
@@ -71,7 +71,7 @@ proc testRouteIsolation() {
 
   check(before.status == MonsterStatus.discovery04Only &&
         before.phase == MonsterPhase.stoppedAtDiscovery04Boundary,
-        "попередній Stage 8 залишається окремим legacy-маршрутом");
+        "Попередній Stage 8 залишається окремим історичним маршрутом");
   check(after.status == MonsterStatus.patch04Only &&
         after.phase == MonsterPhase.stoppedAtPatch04Boundary,
         "Stage 9 завершується на власній межі Patch 04");
@@ -104,7 +104,7 @@ proc testRouteIsolation() {
   for i in 1..46 do
     check(sameState(before.discovery04StoneTable[i],
                     after.discovery04StoneTable[i]),
-          "Stage 8 legacy row збережено окремо");
+          "Історичний рядок Stage 8 збережено окремо");
 }
 
 proc testFullTableDifferential() {
@@ -146,7 +146,7 @@ proc testFullTableDifferential() {
         "усі 46 рядків і 230 полів Patch 04 збігаються з NormativeOracle");
   check(legacyDivergentRows == 45 && legacyDivergentFields == 224 &&
         row2LegacyDivergentFields == 4,
-        "історичний Stage 8 scar збережено: 45 рядків, 224 поля, row 2 = 4/5");
+        "Збережено слід історичного дефекту Stage 8 у 45 рядках і 224 полях, у рядку 2 розходяться 4/5 полів");
 
   writeln("STAGE_09_DIFFERENTIAL|rows=", rows,
           "|fields=", rows * 5,
@@ -158,13 +158,13 @@ proc testFullTableDifferential() {
 }
 
 proc main() {
-  writeln("Stage 9 PATCH04: snapshot correction over legacy stone mutation");
+  writeln("Stage 9 PATCH04 — виправлення історичної зміни каменів за допомогою знімка");
   testFirstTransition();
   testRouteIsolation();
   testFullTableDifferential();
 
   if failures != 0 then
-    halt("STAGE_09_PATCH_04_FAILED: invariant failures=" + failures:string);
+    halt("STAGE_09_PATCH_04_FAILED: кількість порушень інваріантів=" + failures:string);
 
   writeln("STAGE_09_CHECKS=", checks);
   writeln("STAGE_09_PATCH_04_RESULT=PASS");

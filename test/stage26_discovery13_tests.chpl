@@ -20,10 +20,10 @@ proc main() {
       const stream = discovery13Ask(patched, q, seal);
       const actual = discovery13Pick(stream, n);
       if stream.first < 1 || stream.first > limit || actual < 1 || actual > n then
-        halt("STAGE_26_UNEXPECTED_FAILURE natural range");
+        halt("STAGE_26_UNEXPECTED_FAILURE діапазон природних значень");
       if stream.step == 1 then positive += 1;
       else if stream.step == -1 then negative += 1;
-      else halt("STAGE_26_UNEXPECTED_FAILURE direction");
+      else halt("STAGE_26_UNEXPECTED_FAILURE напрямок");
       natural += 1;
       writeln("STAGE_26_NATURAL|", caseNumber, "|", q, "|", stream.first, "|", stream.step, "|", actual);
     }
@@ -35,7 +35,7 @@ proc main() {
       stream.first = limit + k;
       stream.step = step;
       const actual = discovery13Pick(stream, n);
-      // Reference only: a surplus-tail walk reaches 1 (+) or limit (-).
+      // Лише для еталона. Обхід надлишкового хвоста доходить до 1 (+) або limit (-).
       var expected = n;
       if k > 0 && step == 1 then expected = new bigint(1);
       if actual != expected then mismatch += 1;
@@ -44,7 +44,7 @@ proc main() {
     }
   }
   if natural != 36 || positive != 15 || negative != 21 || mismatch != 13 || controls != 3 then
-    halt("STAGE_26_UNEXPECTED_FAILURE coverage");
+    halt("STAGE_26_UNEXPECTED_FAILURE охоплення");
   writeln("STAGE_26_COVERAGE|natural=36/36|positive=15|negative=21|tail=16/16|mismatch=13/16|controls=3/16");
   writeln("STAGE_26_DISCOVERY13_EXPECTED_RED=CONFIRMED");
   halt("STAGE_26_EXPECTED_RED");

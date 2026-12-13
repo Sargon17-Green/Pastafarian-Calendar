@@ -67,12 +67,12 @@ proc testReverseRankBoundaryControls() {
         first.hasOrder && !first.outOfRange && isPermutation(first.order) &&
         sameOrder(first.order, canonicalLast) &&
         !sameOrder(first.order, canonicalFirst),
-        "rank0=0 מתהפך ל-rank0=719 ולתמורה הלקסיקוגרפית האחרונה");
+        "Ранг rank0=0 обернено на rank0=719, що дає останню лексикографічну перестановку");
   check(last.inputRank0 == 719 && last.reverseRank0 == 0 &&
         last.hasOrder && !last.outOfRange && isPermutation(last.order) &&
         sameOrder(last.order, canonicalFirst) &&
         !sameOrder(last.order, canonicalLast),
-        "rank0=719 מתהפך ל-rank0=0 ולתמורה הלקסיקוגרפית הראשונה");
+        "Ранг rank0=719 обернено на rank0=0, що дає першу лексикографічну перестановку");
 
   writeln("STAGE_18_BOUNDARY|0|", first.reverseRank0, "|",
           first.order[1], "|", first.order[2], "|", first.order[3], "|",
@@ -102,55 +102,55 @@ proc testDiscovery09Route() {
           before.phase == MonsterPhase.stoppedAtPatch08Boundary &&
           after.status == MonsterStatus.discovery09Only &&
           after.phase == MonsterPhase.stoppedAtDiscovery09Boundary,
-          "Discovery09 נכנס דרך Patch08 ועוצר בגבול עצמאי");
+          "Discovery09 починається з Patch08 і зупиняється на власній межі");
     check(after.patch08DropValue == before.patch08DropValue &&
           after.patch08OneBasedOrderNumber == before.patch08OneBasedOrderNumber &&
           after.patch08LegacyRank0 == before.patch08LegacyRank0 &&
           sameOrder(after.patch08Order, before.patch08Order),
-          "תוצאת Stage17 הירוקה נשמרת ללא שינוי");
+          "Збережено без змін успішний результат Stage17");
     check(diagnostic.inputRank0 == expectedRank0 &&
           diagnostic.inputRank0 == after.patch08LegacyRank0 &&
           diagnostic.reverseRank0 == expectedReverseRank0 &&
           diagnostic.reverseRank0 == 719 - diagnostic.inputRank0,
-          "ה-legacy הופך rank0 באמצעות 719-rank0");
+          "Історичний маршрут обертає rank0 за формулою 719-rank0");
     check(diagnostic.hasOrder && !diagnostic.outOfRange &&
           isPermutation(diagnostic.order),
-          "הסדר ההפוך נשאר תמורה תקינה בתחום");
+          "Обернений порядок залишається допустимою перестановкою в межах діапазону");
     check(sameOrder(diagnostic.order, expectedDiagnosticOrder),
           "Діагностична перестановка збігається з незалежним порядком для зворотного рангу");
     check(divergent,
-          "expected-red: הסדר ההפוך שונה מהסדר הלקסיקוגרפי הנורמטיבי");
+          "Очікувана розбіжність між оберненим порядком і нормативним лексикографічним порядком");
     check(after.discovery08RawRank0 > 719 &&
           after.discovery08OutOfRange && !after.discovery08HasOrder,
-          "צלקת Stage16 נשמרת");
+          "Збережено слід дефекту Stage16");
     check(after.patch07VisibleDropHasValue &&
           after.patch07GrindsCompleted == 11 &&
           after.patch07Value == before.patch07Value,
-          "תוצאת Stage15 נשמרת");
+          "Збережено результат Stage15");
     check(!after.discovery07VisibleDropHasValue &&
           after.discovery07GrindsCompleted == 10 &&
           after.discovery07MissingGrindIndex == 11 &&
           after.discovery07PartialValue == before.discovery07PartialValue,
-          "צלקת Stage14 נשמרת");
+          "Збережено слід дефекту Stage14");
     check(after.discovery06ExpectedRedCount == 3 &&
           after.discovery06MatchCount == 0 &&
           after.discovery06MissingSlots[1] == 0 &&
           after.discovery06MissingSlots[2] == -2 &&
           after.discovery06MissingSlots[3] == -6,
-          "צלקת Stage12 נשמרת");
+          "Збережено слід дефекту Stage12");
     check(after.patch06HiddenMappingCount == before.patch06HiddenMappingCount &&
           after.patch06PositiveReadCount == before.patch06PositiveReadCount &&
           after.legacyPriorInvocationCount == before.legacyPriorInvocationCount,
-          "מיפוי Stage13 וקריאות LegacyPrior נשמרים");
+          "Збережено зіставлення Stage13 і виклики LegacyPrior");
     check(before.branchTrace.size == 17 &&
           after.branchTrace.size == 18 &&
           after.branchTrace[17] == "DISCOVERY_09_FIXED_BOWL_POURS",
-          "נוספה רק נקודת trace אחת עבור Discovery09");
+          "Для Discovery09 додано лише одну точку трасування");
     check(before.metrics.size == 24 &&
           after.metrics.size == before.metrics.size + 2 &&
           after.metrics.get("discovery09.calls", 0) == 1 &&
           after.metrics.get("legacyFixedBowlPours.calls", 0) == 1,
-          "נוספו רק שתי מדידות Discovery09");
+          "Додано лише два вимірювання Discovery09");
 
     var hasOrderFlag = 0;
     var outOfRangeFlag = 0;
@@ -225,5 +225,5 @@ proc main() {
   writeln("STAGE_18_CHECKS=", checks);
   writeln("STAGE_18_FIXED_POURS_EXPECTED_RED=CONFIRMED");
   writeln("STAGE_18_DISCOVERY09_EXPECTED_RED=CONFIRMED");
-  halt("DISCOVERY09_EXPECTED_RED: fixed bowl IDs diverge from the pouring order");
+  halt("DISCOVERY09_EXPECTED_RED: фіксовані ідентифікатори чаш не відповідають порядку доливання");
 }

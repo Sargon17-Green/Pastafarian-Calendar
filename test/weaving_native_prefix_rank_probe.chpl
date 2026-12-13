@@ -1,6 +1,6 @@
-// Research-only exact lexical prefix rank/unrank baseline in Native Chapel.
-// Polynomial insertion-count recurrence, independently checked against permutations.
-// Finite families only: this is NOT an optimized 4244-symbol implementation or Stage 6.
+// Лише дослідний зразок точного лексикографічного ранжування префікса й відновлення за рангом у Chapel.
+// Поліноміальну рекурентну формулу кількості вставок незалежно перевірено перебором перестановок.
+// Лише скінченні родини. Оптимізовану реалізацію для 4244 символів та етап 6 тут не перевіряємо.
 use BigInteger;
 use List;
 
@@ -37,10 +37,10 @@ proc gapWeight(i: int, n: int, k: int, q: int,
 proc countPrefix(const ref lengths: list(int),
                  const ref prefix: list(int)): bigint {
   const months = lengths.size;
-  if months == 0 then halt("A positive, nonempty family is required.");
+  if months == 0 then halt("Потрібна непорожня родина додатних значень.");
   var totalDays = 0;
   for k in lengths {
-    if k <= 0 then halt("Nonpositive length.");
+    if k <= 0 then halt("Недодатна довжина.");
     totalDays += k;
   }
   if prefix.size > totalDays then return new bigint(0);
@@ -90,7 +90,7 @@ proc countPrefix(const ref lengths: list(int),
 proc lexUnrank(const ref lengths: list(int),
                const ref rank0: bigint): list(int) {
   const total = countPrefix(lengths, new list(int));
-  if rank0 < 0 || rank0 >= total then halt("Invalid finite rank.");
+  if rank0 < 0 || rank0 >= total then halt("Неприпустимий ранг у скінченній родині.");
   var rank = rank0;
   var word = new list(int);
   var days = 0;
@@ -104,16 +104,16 @@ proc lexUnrank(const ref lengths: list(int),
       if rank >= block {
         rank -= block;
       } else {
-        if block == 0 then halt("Zero rank block selected.");
+        if block == 0 then halt("Вибрано блок нульового розміру під час визначення рангу.");
         word = trial;
         found = true;
         break;
       }
     }
-    if !found then halt("Unrank failed to select a legal symbol.");
+    if !found then halt("Не вдалося вибрати допустимий символ під час відновлення за рангом.");
   }
   if rank != 0 || countPrefix(lengths, word) != 1 then
-    halt("Finite unrank residual mismatch.");
+    halt("Хибний залишок під час відновлення за рангом для скінченної родини.");
   return word;
 }
 
@@ -129,17 +129,17 @@ proc lexRank(const ref lengths: list(int),
     }
     prefix.pushBack(symbol);
     if countPrefix(lengths, prefix) == 0 then
-      halt("Illegal word supplied to finite rank.");
+      halt("Для визначення рангу в скінченній родині передано неприпустиме слово.");
   }
   var expectedDays = 0;
   for k in lengths do expectedDays += k;
   if prefix.size != expectedDays then
-    halt("Finite word length mismatch.");
+    halt("Довжина слова скінченної родини не збігається.");
   return rank;
 }
 
-// Research-only retained-state DP. Appending month s leaves layers m<s invariant.
-// Candidate scratch is committed only after the rank/unrank choice.
+// Дослідний динамічний розрахунок зі збереженням стану. Додавання місяця s не змінює шарів m<s.
+// Фіксуємо тимчасові дані кандидата лише після вибору під час ранжування чи відновлення за рангом.
 proc incEvaluate(const ref lengths: list(int), const ref prefix: list(int),
                  appended: int, const ref retained: [?D] bigint,
                  ref scratch: [?S] bigint, ref visited: int,
@@ -214,7 +214,7 @@ proc incInitialize(const ref lengths: list(int), ref retained: [?D] bigint,
   const root = incEvaluate(lengths,empty,1,retained,scratch,
                            visited,fullWork,calls);
   incCommit(lengths,1,retained,scratch);
-  if root <= 0 then halt("Incremental root not positive.");
+  if root <= 0 then halt("Недодатна кількість у корені під час покрокового обчислення.");
 }
 proc incPrefixCount(const ref lengths: list(int), const ref prefix: list(int)): bigint {
   var capacity = 0;
@@ -244,7 +244,7 @@ proc incUnrank(const ref lengths: list(int), const ref rank0: bigint,
   incInitialize(lengths,retained,scratch);
   var total = new bigint(0);
   for p in 1..capacity do total += retained[lengths.size,p];
-  if rank0 < 0 || rank0 >= total then halt("Incremental rank out of range.");
+  if rank0 < 0 || rank0 >= total then halt("Покроково обчислений ранг поза межами діапазону.");
   var rank = rank0;
   var word = new list(int);
   for step in 1..capacity {
@@ -256,23 +256,23 @@ proc incUnrank(const ref lengths: list(int), const ref rank0: bigint,
                                 visited,fullWork,calls);
       if rank >= block then rank -= block;
       else {
-        if block == 0 then halt("Incremental selected empty block.");
+        if block == 0 then halt("Під час покрокового обчислення вибрано порожній блок.");
         incCommit(lengths,symbol,retained,scratch);
         word = candidate;
         found = true;
         break;
       }
     }
-    if !found then halt("Incremental unrank had no legal choice.");
+    if !found then halt("Під час покрокового відновлення за рангом немає допустимого вибору.");
   }
-  if rank != 0 then halt("Incremental residual rank nonzero.");
+  if rank != 0 then halt("Ненульовий залишок рангу після покрокового обчислення.");
   return word;
 }
 proc incRank(const ref lengths: list(int), const ref word: list(int),
              ref visited: int, ref fullWork: int, ref calls: int): bigint {
   var capacity = 0;
   for k in lengths do capacity += k;
-  if word.size != capacity then halt("Incremental rank size mismatch.");
+  if word.size != capacity then halt("Хибний розмір під час покрокового обчислення рангу.");
   var retained: [1..lengths.size,0..capacity] bigint;
   var scratch: [1..lengths.size,0..capacity] bigint;
   incInitialize(lengths,retained,scratch);
@@ -288,7 +288,7 @@ proc incRank(const ref lengths: list(int), const ref word: list(int),
     prefix.pushBack(symbol);
     const current = incEvaluate(lengths,prefix,symbol,retained,scratch,
                                 visited,fullWork,calls);
-    if current <= 0 then halt("Incremental rank illegal prefix.");
+    if current <= 0 then halt("Недопустимий префікс під час покрокового визначення рангу.");
     incCommit(lengths,symbol,retained,scratch);
   }
   return answer;
@@ -325,7 +325,7 @@ proc main() {
       }
       if days > 8 then continue;
       const total = countPrefix(lengths, new list(int));
-      if total <= 0 || total > 1000000 then halt("Bad finite total.");
+      if total <= 0 || total > 1000000 then halt("Хибна потужність скінченної родини.");
       writeln("NATIVE_PREFIX_CASE=", csv(lengths), ";", total);
       families += 1;
       if m > 1 {
@@ -333,31 +333,31 @@ proc main() {
         forbidden.pushBack(m);
         const zero = countPrefix(lengths, forbidden);
         if zero != 0 || incPrefixCount(lengths,forbidden) != 0 then
-          halt("Forbidden first month accepted by a prefix engine.");
+          halt("Під час обробки префікса прийнято заборонений перший місяць.");
         writeln("NATIVE_PREFIX_INVALID=", csv(lengths), ";", m, ";", zero);
         invalidChecks += 1;
       }
       for r in 0..<(total:int) {
         const word = lexUnrank(lengths, new bigint(r));
         if lexRank(lengths, word) != new bigint(r) then
-          halt("Finite rank/unrank mismatch.");
+          halt("Ранг і відновлення за рангом не узгоджуються для скінченної родини.");
         const fastWord = incUnrank(lengths,new bigint(r),layerVisits,fullLayers,incrementalCalls);
-        if csv(fastWord) != csv(word) then halt("Retained-state unrank mismatch.");
+        if csv(fastWord) != csv(word) then halt("Відновлення за рангом для збереженого стану дало інший результат.");
         if incRank(lengths,word,layerVisits,fullLayers,incrementalCalls) != new bigint(r) then
-          halt("Retained-state rank mismatch.");
+          halt("Ранг для збереженого стану не збігається.");
         incrementalRoundtrips += 2;
         writeln("NATIVE_PREFIX_WORD=", csv(lengths), ";", r, ";", csv(word));
         words += 1;
         var prefix = new list(int);
         if incPrefixCount(lengths,prefix) != countPrefix(lengths,prefix) then
-          halt("Incremental empty-prefix mismatch.");
+          halt("Розбіжність покрокового обчислення для порожнього префікса.");
         incrementalChecks += 1;
         writeln("NATIVE_PREFIX_COUNT=", csv(lengths), ";;", countPrefix(lengths, prefix));
         prefixChecks += 1;
         for symbol in word {
           prefix.pushBack(symbol);
           if incPrefixCount(lengths,prefix) != countPrefix(lengths,prefix) then
-            halt("Incremental prefix mismatch.");
+            halt("Розбіжність покрокового обчислення для префікса.");
           incrementalChecks += 1;
           writeln("NATIVE_PREFIX_COUNT=", csv(lengths), ";", csv(prefix), ";",
                   countPrefix(lengths, prefix));
@@ -368,7 +368,7 @@ proc main() {
   }
   if incrementalChecks != prefixChecks || incrementalRoundtrips != 2*words ||
      layerVisits <= 0 || fullLayers <= layerVisits || incrementalCalls <= 0 then
-    halt("Retained-state finite coverage or savings failed.");
+    halt("Для збереженого стану не підтверджено охоплення скінченних випадків або економію.");
   writeln("NATIVE_PREFIX_INCREMENTAL_PREFIX_CHECKS=",incrementalChecks);
   writeln("NATIVE_PREFIX_INCREMENTAL_RANK_ROUNDTRIPS=",incrementalRoundtrips);
   writeln("NATIVE_PREFIX_INCREMENTAL_EVALUATIONS=",incrementalCalls);

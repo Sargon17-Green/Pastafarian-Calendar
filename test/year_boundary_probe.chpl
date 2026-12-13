@@ -9,8 +9,8 @@ use NormativeOracle;
 var checks = 0;
 var failures = 0;
 
-// Runtime-selectable test partitions. Only checked-mode structure/API runs
-// contribute to the Stage 6 acceptance marker.
+// Групи тестів обираємо під час виконання. Тільки запуски структури та API з увімкненими перевірками
+// враховуються під час формування ознаки прийняття етапу 6.
 config const researchOnly = false;
 config const structureOnly = false;
 
@@ -28,9 +28,9 @@ proc sameWord(const ref a: list(int), const ref b: list(int)): bool {
   return true;
 }
 
-// Production Chapel sparse counter is compared against the retained legacy
-// algorithm. The fixture domain matches the independent branch-local
-// occurrence-poset oracle, but no oracle implementation is reused here.
+// Виробничий розріджений лічильник Chapel порівнюємо зі збереженим попереднім
+// алгоритмом. Набір прикладів збігається з набором незалежного еталона цієї гілки
+// на основі часткового порядку появ. Код самого еталона тут не використовуємо.
 proc csv(const ref values: list(int)): string {
   var result = "";
   for value in values {
@@ -53,7 +53,7 @@ proc checkSparseWeavingFamily(const ref lens: list(int),
   const legacyRoot = legacy.countAll();
   const sparseRoot = sparseCounter.countAll();
   check(legacyRoot == sparseRoot,
-        "sparse/legacy root mismatch family=" + families:string);
+        "Розбіжність коренів розрідженого й початкового обчислень, family=" + families:string);
   if legacyRoot == sparseRoot {
     const rootCount = legacyRoot:int;
     for r in 1..rootCount {
@@ -61,10 +61,10 @@ proc checkSparseWeavingFamily(const ref lens: list(int),
       const legacyWord = legacy.unrank1(rank1);
       const sparseWord = sparseCounter.unrank1(rank1);
       check(sameWord(legacyWord,sparseWord),
-            "sparse/legacy unrank mismatch family=" + families:string +
+            "Розбіжність відновлення за рангом у розрідженому й початковому обчисленнях, family=" + families:string +
             " rank=" + r:string);
       check(sparseCounter.rank1(sparseWord) == rank1,
-            "sparse rank roundtrip family=" + families:string +
+            "Зворотна перевірка розрідженого рангу, family=" + families:string +
             " rank=" + r:string);
       rankChecks += 2;
     }
@@ -75,8 +75,8 @@ proc checkSparseWeavingFamily(const ref lens: list(int),
 proc checkSparseWeavingDifferential() {
   var families = 0;
   var rankChecks = 0;
-  // All length-1..4 vectors with at most four months and at most eight days.
-  // The original base-3 loop accidentally omitted length 4.
+  // Усі вектори довжин 1..4 зі щонайбільше чотирма місяцями й вісьмома днями.
+  // Початковий цикл за основою 3 випадково пропускав довжину 4.
   for m in 1..4 {
     var possibilities = 1;
     for j in 1..m do possibilities *= 4;
@@ -96,8 +96,8 @@ proc checkSparseWeavingDifferential() {
     }
   }
 
-  // Seven additional distinct boundary families, also used by the independent
-  // branch-local oracle. Its two other extras are already in the base domain.
+  // Сім додаткових різних граничних родин також використовує незалежний
+  // еталон цієї гілки. Два інші додаткові випадки вже є в основному наборі.
   var extra0 = new list(int);
   extra0.pushBack(2); extra0.pushBack(2); extra0.pushBack(2);
   extra0.pushBack(2); extra0.pushBack(2);
@@ -134,7 +134,7 @@ proc checkSparseWeavingDifferential() {
   writeln("YEAR_BOUNDARY_SPARSE_DIFFERENTIAL_FAMILIES=",families);
   writeln("YEAR_BOUNDARY_SPARSE_DIFFERENTIAL_RANKS=",rankChecks);
   check(families == 137 && rankChecks == 1982,
-        "sparse/legacy differential cardinality");
+        "Порівняння потужностей розрідженого й початкового обчислень");
   if failures == 0 then writeln("YEAR_BOUNDARY_SPARSE_DIFFERENTIAL_RESULT=PASS");
   else writeln("YEAR_BOUNDARY_SPARSE_DIFFERENTIAL_RESULT=FAIL");
 }
@@ -154,7 +154,7 @@ proc independentDate(ref gates: GateOracle,
                      const ref targetDay: bigint): CalendarDateResult {
   const offsetBig = targetDay - (year.openGateDay + 1);
   if offsetBig < 0 || offsetBig >= structure.monthWeaving.size then
-    halt("Independent date oracle received a day outside the year.");
+    halt("Незалежний еталон дати отримав день поза межами року.");
   const offset = offsetBig:int;
 
   var cutletIndex = -1;
@@ -171,7 +171,7 @@ proc independentDate(ref gates: GateOracle,
     }
     cursorGate = nextGate;
   }
-  if cutletIndex < 0 then halt("Independent date oracle found no cutlet.");
+  if cutletIndex < 0 then halt("Незалежний еталон дати не знайшов котлети.");
 
   const monthId = structure.monthWeaving[offset];
   var dayInMonth = 0;
@@ -194,10 +194,10 @@ proc checkpoint(phaseName: string) {
   try! stdout.flush();
 }
 
-// Bounded research-only transpose window: after(i+1) is exactly zero
-// outside its packed support. The skipped high cells have zero suffix;
-// below the first supported predecessor index the suffix is constant.
-// No production algorithm or normative acceptance is altered.
+// Дослідне обмежене вікно транспонування. Значення after(i+1) дорівнює нулю
+// поза запакованою частиною вектора. Для пропущених верхніх комірок суфікс нульовий,
+// нижче першого ненульового індексу попередника значення суфікса стале.
+// Виробничий алгоритм і нормативні умови прийняття залишаються незмінними.
 proc researchSparseTransposeWindowed(const ref after: SparseWeavingVec,
                                       n: int, k: int,
                                       spec: SparseWeavingGapSpec): SparseWeavingVec {
@@ -232,10 +232,10 @@ proc researchSparseTransposeWindowed(const ref after: SparseWeavingVec,
   return sparseWeavingPack(dense);
 }
 
-// Independent small transfer-matrix oracle: count gap allocations by
-// finite DP over individual gaps, not by binomial coefficients or suffix
-// recurrence. Fixed prefix is already consumed; the first occupied gap and
-// final gap must be positive, with the observed tail as an extra lower bound.
+// Незалежний еталон для малої матриці переходів. Розподіли за проміжками рахуємо
+// скінченним динамічним розрахунком за окремими проміжками без біноміальних коефіцієнтів
+// чи суфіксної рекурентної формули. Фіксований префікс уже враховано. Перший зайнятий і
+// останній проміжки мають бути додатними. Спостережений хвіст задає додаткову нижню межу.
 proc researchGapAllocationCount(i: int, n: int, k: int,
                                 spec: SparseWeavingGapSpec): bigint {
   if i < spec.q {
@@ -299,9 +299,9 @@ proc checkResearchSparseTransposeMatrixOracle() {
           const highActive = min(n,packed.first+packed.values.size-2);
           if spec.fixedSum == 0 && spec.tail == 0 && k >= 8 &&
              highActive-lowActive >= 8 then recurrenceCases += 1;
-          // Explicit column-by-column matrix multiplication against the
-          // original dense adjoint; no call to either transpose or weight
-          // implementation to construct the oracle.
+          // Явне множення матриці за стовпцями для зіставлення з початковим
+          // щільним спряженим вектором. Для побудови еталона
+          // не викликаємо реалізацій транспонування чи обчислення ваг.
           var columnWeights: [0..n] bigint;
           for i in 0..n do
             columnWeights[i] = researchGapAllocationCount(i,n,k,spec);
@@ -311,7 +311,7 @@ proc checkResearchSparseTransposeMatrixOracle() {
               if p <= i then expected[p] += adjoint[i+1]*columnWeights[i];
             }
             if actual.at(p) != expected[p] then
-              halt("Independent transpose matrix mismatch n=",n,
+              halt("Розбіжність із незалежно транспонованою матрицею при n=",n,
                    " k=",k," q=",q," shape=",shape," p=",p);
             entries += 1;
           }
@@ -323,17 +323,17 @@ proc checkResearchSparseTransposeMatrixOracle() {
             }
           }
           if first < 0 {
-            if actual.values.size != 0 then halt("Nonempty zero transpose");
+            if actual.values.size != 0 then halt("Непорожній результат транспонування нульового вектора");
           } else if actual.first != first ||
                     actual.values.size != last-first+1 then
-            halt("Independent transpose packing mismatch");
+            halt("Розбіжність пакування для незалежного транспонування");
           cases += 1;
         }
       }
     }
   }
   if cases != 5460 || entries != 49140 || recurrenceCases != 75 then
-    halt("Independent transpose matrix oracle cardinality mismatch");
+    halt("Кількість випадків не збігається з незалежним еталоном транспонованої матриці");
   writeln("RESEARCH_TRANSPOSE_MATRIX_CASES=",cases);
   writeln("RESEARCH_TRANSPOSE_MATRIX_ENTRIES=",entries);
   writeln("RESEARCH_TRANSPOSE_MATRIX_RECURRENCE_CASES=",recurrenceCases);
@@ -343,10 +343,10 @@ proc checkResearchSparseTransposeMatrixOracle() {
 
 proc checkResearchSparseTransposeWindowedFinite() {
   var cases = 0;
-  // Small exhaustive dimensions with deterministic sparse, dense and empty
-  // adjoints; include zero/tail/fixed specifications. Differential only:
-  // this compares against the existing Chapel primitive, not an
-  // independent mathematical oracle or a whole-year performance gate.
+  // Малі розмірності з повним перебором і детермінованими розрідженими, щільними та нульовими
+  // спряженими векторами. Включаємо нульові умови, хвіст і фіксовані позиції. Лише диференціальна перевірка.
+  // Порівнюємо з наявною базовою операцією Chapel. Така перевірка не є
+  // незалежним математичним еталоном або критерієм швидкодії за цілий рік.
   for n in 0..9 {
     for k in 1..6 {
       for shape in 0..4 {
@@ -374,11 +374,11 @@ proc checkResearchSparseTransposeWindowedFinite() {
           const optimized = sparseWeavingTransposeWindowed(after,n,k,spec);
           if baseline.first != optimized.first ||
              baseline.values.size != optimized.values.size then
-            halt("Windowed transpose finite shape mismatch n=",n,
+            halt("Розбіжність форми віконного транспонування скінченного випадку, n=",n,
                  " k=",k," shape=",shape," q=",q);
           for t in 0..<baseline.values.size {
             if baseline.values[t] != optimized.values[t] then
-              halt("Windowed transpose finite mismatch n=",n,
+              halt("Розбіжність віконного транспонування скінченного випадку, n=",n,
                    " k=",k," shape=",shape," q=",q," t=",t);
           }
           cases += 1;
@@ -391,13 +391,13 @@ proc checkResearchSparseTransposeWindowedFinite() {
   try! stdout.flush();
 }
 
-// Research-only non-mutating attribution for one candidate-block snapshot.
-// Reconstructs the current candidate partition from the same Chapel primitives
-// and compares every exact bigint block with production. This is deliberately
-// NOT an independent mathematical oracle, speedup claim, or Stage 6 gate.
-// Research-only singleton specialization. A fixed positive prefix permits
-// only firstFixed; a positive tail without a fixed prefix permits only q.
-// Other specs use the unchanged production transfer. No production promotion.
+// Дослідний розбір одного знімка блока кандидатів без зміни стану.
+// Відтворюємо поточне розбиття кандидатів тими самими базовими операціями Chapel
+// і звіряємо кожний точний блок bigint із виробничим результатом. Це зіставлення не є
+// незалежним математичним еталоном, доказом прискорення чи критерієм прийняття етапу 6.
+// Дослідний окремий випадок з єдиною позицією. Фіксований додатний префікс допускає
+// лише firstFixed, а додатний хвіст без фіксованого префікса допускає лише q.
+// Для інших умов діє незмінний виробничий перехід. Дослідну версію у виробництво не переносимо.
 proc researchForwardSingletonEligible(spec: SparseWeavingGapSpec): bool {
   return spec.fixedSum > 0 || (spec.tail > 0 && spec.firstFixed < 0);
 }
@@ -424,11 +424,11 @@ proc researchSparseForwardSingleton(const ref previous: SparseWeavingVec,
 }
 
 
-// Bounded research-only forward transfer for the unconstrained suffix case.
-// The production kernel allocates and packs [0..n+k], although its first
-// possible nonzero output is firstActive+1 and its last is n+1. Restrict both
-// the recurrence loop and dense packing domain to that exact output window.
-// Constrained fixed-prefix/tail specs deliberately fall back unchanged.
+// Лише для дослідження. Обмежений прямий перехід для суфікса без обмежень.
+// Виробниче ядро виділяє пам’ять і пакує [0..n+k], хоча перша можлива
+// ненульова позиція на виході дорівнює firstActive+1, а остання дорівнює n+1. Обмежуємо
+// цикл рекурентного обчислення та діапазон щільного пакування саме цим вихідним вікном.
+// Для обмежень із фіксованим префіксом або хвостом навмисно зберігаємо початковий шлях.
 proc researchSparseForwardWindowedEligible(
     const ref previous: SparseWeavingVec, n: int,
     spec: SparseWeavingGapSpec): bool {
@@ -515,31 +515,31 @@ proc checkResearchForwardSingletonMatrix() {
             if actual.at(t) != expected[t] ||
                baseline.at(t) != expected[t] ||
                windowed.at(t) != expected[t] then
-              halt("Forward transfer matrix mismatch n=",n," k=",k,
+              halt("Розбіжність матриці прямого переходу при n=",n," k=",k,
                    " q=",q," shape=",shape," t=",t);
             entries += 1;
           }
           if actual.first != baseline.first ||
              actual.values.size != baseline.values.size then
-            halt("Forward singleton packing mismatch");
+            halt("Розбіжність пакування одного елемента в прямому проході");
           if windowed.first != baseline.first ||
              windowed.values.size != baseline.values.size then
-            halt("Forward windowed packing mismatch");
+            halt("Розбіжність віконного пакування в прямому проході");
           cases += 1;
         }
       }
     }
   }
-  // Independent fixture enumeration: shape 0 contributes 900 eligible
-  // cases, shape 3's terminal singleton contributes 910, and q=0 shapes 2
-  // and 5 contribute 120 each. The earlier 1140 expectation omitted shape 3.
+  // Незалежний перебір контрольних прикладів. Варіант 0 дає 900 придатних
+  // випадків, кінцева одинична позиція варіанта 3 дає 910, а за q=0 варіанти 2
+  // і 5 дають по 120. У початковому підрахунку 1140 пропущено варіант 3.
   writeln("RESEARCH_FORWARD_MATRIX_CASES=",cases);
   writeln("RESEARCH_FORWARD_MATRIX_ENTRIES=",entries);
   writeln("RESEARCH_FORWARD_SINGLETON_CASES=",singletonCases);
   writeln("RESEARCH_FORWARD_WINDOWED_ELIGIBLE_CASES=",windowedCases);
   if cases != 5460 || entries != 79170 ||
      singletonCases != 2470 || windowedCases != 2050 then
-    halt("Forward independent matrix oracle cardinality mismatch: cases=",
+    halt("Кількість випадків не збігається з незалежним матричним еталоном прямого проходу, cases=",
          cases," entries=",entries," singletonCases=",singletonCases,
          " windowedCases=",windowedCases," expected=5460/79170/2470/2050");
   writeln("RESEARCH_FORWARD_MATRIX_RESULT=EXACT_INDEPENDENT_MATRIX_PASS");
@@ -580,12 +580,12 @@ proc profileResearchForwardWindowed(const ref lens: [?D] int,
        baseline.values.size != states[j].values.size ||
        windowed.first != baseline.first ||
        windowed.values.size != baseline.values.size then
-      halt("Windowed forward snapshot packing mismatch step=",step,
+      halt("Не збігається пакування знімка прямого віконного проходу, step=",step,
            " month=",j);
     for t in 0..<baseline.values.size {
       if baseline.values[t] != states[j].values[t] ||
          windowed.values[t] != baseline.values[t] then
-        halt("Windowed forward snapshot value mismatch step=",step,
+        halt("Не збігається значення знімка прямого віконного проходу, step=",step,
              " month=",j," index=",t);
     }
     const optimized = researchSparseForwardWindowedEligible(
@@ -671,11 +671,11 @@ proc profileSparseCandidateSubphases(const ref lens: [?D] int,
       windowedCalls += 1;
       if baselineAdjoint.first != windowedAdjoint.first ||
          baselineAdjoint.values.size != windowedAdjoint.values.size then
-        halt("Windowed transpose snapshot shape mismatch step=",step,
+        halt("Не збігається форма знімка віконного транспонування, step=",step,
              " month=",j);
       for t in 0..<baselineAdjoint.values.size {
         if baselineAdjoint.values[t] != windowedAdjoint.values[t] then
-          halt("Windowed transpose snapshot value mismatch step=",step,
+          halt("Не збігається значення знімка віконного транспонування, step=",step,
                " month=",j," index=",t);
       }
       adjoint = baselineAdjoint;
@@ -693,12 +693,12 @@ proc profileSparseCandidateSubphases(const ref lens: [?D] int,
   var partition = new bigint(0);
   for j in D {
     if observed[j] != expected[j] then
-      halt("Candidate subphase diagnostic exact block mismatch at step ",
-           step, " month ", j);
+      halt("На підетапі перевірки кандидата виявлено розбіжність точного блока на кроці ",
+           step, " місяць ", j);
     partition += observed[j];
   }
   if partition != total then
-    halt("Candidate subphase diagnostic exact partition mismatch at step ",
+    halt("На підетапі перевірки кандидата виявлено розбіжність точного розбиття на кроці ",
          step);
   writeln("YEAR_BOUNDARY_CANDIDATE_SAMPLE_STEP_", step,
           "_TRANSPOSE_SECONDS=", transposeSeconds);
@@ -723,9 +723,9 @@ proc profileSparseCandidateSubphases(const ref lens: [?D] int,
   try! stdout.flush();
 }
 
-// Source-fresh, bounded attribution of production sparse unrank steps.
-// Calls the unchanged production sparse primitives; it is not an oracle or
-// a substitute for full chooseMonthWeaving / calendarDate acceptance.
+// Обмежений покроковий вимір виробничого відновлення за рангом на свіжій збірці з розрідженими даними.
+// Викликаємо незмінені виробничі операції з розрідженими даними. Ця перевірка
+// не є еталоном і не замінює повного приймання chooseMonthWeaving та calendarDate.
 proc probeSparseWeavingPrefix(const ref monthLengths: list(int),
                               const ref expectedRoot: bigint,
                               const ref selectedRank: bigint) {
@@ -736,17 +736,17 @@ proc probeSparseWeavingPrefix(const ref monthLengths: list(int),
   var states: [1..m] SparseWeavingVec;
   var sizes: [1..m] int;
   var total = sparseWeavingSetup(lens, states, sizes, specs);
-  check(total == expectedRoot, "diagnostic prefix root matches source-fresh root");
+  check(total == expectedRoot, "Кількість у корені для діагностичного префікса збігається з обчисленою з нуля");
   if total != expectedRoot then return;
   check(selectedRank >= 1 && selectedRank <= total,
-        "diagnostic selected rank within exact root");
+        "Вибраний діагностичний ранг у межах точної кількості в корені");
   if selectedRank < 1 || selectedRank > total then return;
 
   var residual = selectedRank - new bigint(1);
   var used: [1..m] int;
   var opened = 0, closed = 0;
   var completed = 0;
-  // Bounded source-fresh phase attribution, with production code unchanged.
+  // Обмежений вимір за фазами на свіжій збірці. Виробничий код незмінний.
   var candidateSeconds = 0.0;
   var forwardSeconds = 0.0;
   var candidateCalls = 0;
@@ -783,7 +783,7 @@ proc probeSparseWeavingPrefix(const ref monthLengths: list(int),
         break;
       }
     }
-    if chosen == 0 then halt("Diagnostic sparse prefix failed to select a block");
+    if chosen == 0 then halt("Для діагностичного розрідженого префікса не вдалося вибрати блок");
     completed = step;
     if step == 1 || step == 4 || step == 8 || step == 16 || step == 32 {
       writeln("YEAR_BOUNDARY_PREFIX_STEP_", step, "_SECONDS=", prefixTimer.elapsed());
@@ -797,8 +797,8 @@ proc probeSparseWeavingPrefix(const ref monthLengths: list(int),
       writeln("YEAR_BOUNDARY_PREFIX_STEP_", step, "_CLOSED=", closed);
       try! stdout.flush();
     }
-    // Stop the prefix stopwatch while sampling, so the prior 32-step
-    // baseline excludes diagnostic measurement overhead.
+    // Під час вибірки зупиняємо таймер префікса, щоб початковий вимір 32 кроків
+    // не охоплював додаткових витрат на діагностику.
     if step == 1 || step == 8 || step == 16 || step == 32 {
       prefixTimer.stop();
       profileSparseCandidateSubphases(lens, states, sizes, specs, used,
@@ -820,11 +820,11 @@ proc probeSparseWeavingPrefix(const ref monthLengths: list(int),
   writeln("YEAR_BOUNDARY_PREFIX_MAX_STEPS=32");
   writeln("YEAR_BOUNDARY_PREFIX_SOFT_BUDGET_SECONDS=30");
   writeln("YEAR_BOUNDARY_PREFIX_RESULT=RESEARCH_ONLY");
-  // Research-only isolated transfer spectrum at the frozen bounded prefix
-  // checkpoint. Replaying transitions does not update any production state,
-  // and is timed only AFTER prefixTimer stops, preserving its baseline.
-  // Exact vectors are compared outside timing; this is not an independent
-  // algorithm oracle or Stage 6 acceptance evidence.
+  // Окреме дослідження спектра переходів у зафіксованій контрольній точці
+  // обмеженого префікса. Відтворення переходів не оновлює виробничого стану,
+  // а вимір часу починається лише ПІСЛЯ зупинки prefixTimer, зберігаючи базовий вимір.
+  // Точні вектори звіряємо поза виміром часу. Таке порівняння не слугує
+  // незалежним еталоном алгоритму чи доказом прийняття етапу 6.
   var replaySeconds = 0.0;
   var replayCount = 0;
   writeln("YEAR_BOUNDARY_TRANSFER_REPLAY_PREFIX_STEPS=", completed);
@@ -837,11 +837,11 @@ proc probeSparseWeavingPrefix(const ref monthLengths: list(int),
     const elapsed = replayTimer.elapsed();
     if replayState.first != states[j].first ||
        replayState.values.size != states[j].values.size then
-      halt("Year boundary transfer replay shape mismatch at month ", j);
+      halt("Під час відтворення переходу на межі року не збігається форма для місяця ", j);
     for t in 0..<replayState.values.size {
       if replayState.values[t] != states[j].values[t] then
-        halt("Year boundary transfer replay value mismatch at month ", j,
-             " index ", t);
+        halt("Під час відтворення переходу на межі року не збігається значення для місяця ", j,
+             " індекс ", t);
     }
     replaySeconds += elapsed;
     replayCount += 1;
@@ -856,14 +856,14 @@ proc probeSparseWeavingPrefix(const ref monthLengths: list(int),
 
 proc main() {
   if researchOnly && structureOnly then
-    halt("researchOnly and structureOnly cannot both be enabled");
+    halt("Режими researchOnly і structureOnly несумісні");
 
   if researchOnly {
     checkResearchSparseTransposeWindowedFinite();
     checkResearchSparseTransposeMatrixOracle();
     checkResearchForwardSingletonMatrix();
     checkSparseWeavingDifferential();
-    if failures != 0 then halt("Research-only weaving checks failed.");
+    if failures != 0 then halt("Дослідні перевірки плетіння не пройдено.");
     writeln("YEAR_BOUNDARY_CHECKED_PRODUCTION_KERNELS=PASS");
     writeln("YEAR_BOUNDARY_RESEARCH_ONLY_RESULT=PASS");
     return;
@@ -886,12 +886,12 @@ proc main() {
   const gateGapCount = year.closeGateIndex - year.openGateIndex;
 
   check(year.openGateDay < calculationDay && calculationDay <= year.closeGateDay,
-        "year5000 interval must contain calculationDay");
+        "Інтервал year5000 має містити calculationDay");
   check(year.openGateIndex < 0 && year.closeGateIndex >= 0,
-        "FOUNDATION_DAY gate index must lie at or after open gate");
+        "Індекс воріт FOUNDATION_DAY має бути не меншим за індекс початкових воріт");
 
   checkpoint("STRUCTURE_BEGIN");
-  // Exact production call order; diagnostic checkpoints do not change acceptance.
+  // Точний виробничий порядок викликів. Діагностичні точки не змінюють умов прийняття.
   var structure: YearStructure;
   checkpoint("STRUCTURE_SAUCE_BEGIN");
   const r = sauce(calculationDay, firstDay);
@@ -914,8 +914,8 @@ proc main() {
   checkpoint("STRUCTURE_MONTH_LENGTHS_BEGIN");
   structure.monthLengths = chooseMonthLengths(r, year, structure.monthCount);
   checkpoint("STRUCTURE_MONTH_LENGTHS_END");
-  // Bounded snapshot of the exact input to the expensive weaving DP.
-  // The product counts possible remaining vectors, not reachable memo states.
+  // Обмежений знімок точних вхідних даних для витратного динамічного розрахунку плетіння.
+  // Добуток рахує можливі вектори залишків. Він не визначає кількості досяжних станів у кеші.
   var weavingInputTotal = 0;
   var weavingRemainingVectors = new bigint(1);
   var weavingGuaranteedReachable = new bigint(1);
@@ -929,14 +929,14 @@ proc main() {
   }
   writeln("YEAR_BOUNDARY_WEAVING_INPUT_TOTAL=", weavingInputTotal);
   writeln("YEAR_BOUNDARY_WEAVING_POSSIBLE_REMAINING_VECTORS=", weavingRemainingVectors);
-  // Constructive lower bound: all months opened, none closed, each remaining in 1..length-1.
+  // Конструктивна нижня межа. Усі місяці відкрито, жодного не закрито, залишки в межах 1..length-1.
   writeln("YEAR_BOUNDARY_WEAVING_GUARANTEED_REACHABLE_STATES=", weavingGuaranteedReachable);
   try! stdout.flush();
   if !structureOnly {
-    // Research-only source-fresh setup attribution. Do not treat this as
-    // production Stage 6 acceptance or as a replacement for chooseMonthWeaving.
-    // Measure the same sparse root setup on the exact production month vector,
-    // then preserve the original production call below unchanged.
+    // Дослідний вимір підготовки на свіжій збірці. Він не засвідчує
+    // прийняття виробничої реалізації етапу 6 і не замінює chooseMonthWeaving.
+    // Вимірюємо ту саму підготовку розрідженого кореня на точному виробничому векторі місяців,
+    // а потім зберігаємо початковий виробничий виклик нижче без змін.
     checkpoint("STRUCTURE_MONTH_WEAVING_ROOT_SETUP_DIAGNOSTIC_BEGIN");
     var setupDiagnostic: SparseWeavingCounter;
     setupDiagnostic.lengths = structure.monthLengths;
@@ -944,7 +944,7 @@ proc main() {
     setupTimer.start();
     const diagnosticRoot = setupDiagnostic.countAll();
     setupTimer.stop();
-    check(diagnosticRoot > 0, "source-fresh sparse weaving root is positive");
+    check(diagnosticRoot > 0, "Обчислена з нуля кількість у розрідженому корені плетіння додатна");
     writeln("YEAR_BOUNDARY_ROOT_SETUP_DIAGNOSTIC_SECONDS=", setupTimer.elapsed());
     writeln("YEAR_BOUNDARY_ROOT_SETUP_DIAGNOSTIC_MONTHS=", structure.monthCount);
     writeln("YEAR_BOUNDARY_ROOT_SETUP_DIAGNOSTIC_DAYS=", weavingInputTotal);
@@ -958,7 +958,7 @@ proc main() {
     const selectedRank = chooseRank(rankStream, diagnosticRoot);
     rankTimer.stop();
     check(selectedRank >= 1 && selectedRank <= diagnosticRoot,
-          "source-fresh production rank is within sparse root");
+          "Виробничий ранг, обчислений з нуля, у межах кількості в розрідженому корені");
     writeln("YEAR_BOUNDARY_RANK_SELECTION_SECONDS=", rankTimer.elapsed());
     writeln("YEAR_BOUNDARY_RANK_SELECTION_RESULT=RESEARCH_ONLY");
     try! stdout.flush();
@@ -977,7 +977,7 @@ proc main() {
     writeln("YEAR_BOUNDARY_WEAVING_RANK1=",weavingSelection.rank1);
     writeln("YEAR_BOUNDARY_WEAVING_LENGTHS=",csv(structure.monthLengths));
     writeln("YEAR_BOUNDARY_WEAVING_WORD=",csv(weavingSelection.word));
-    // sparseWeavingUnrankFromState returns only after residual==0 and total==1.
+    // sparseWeavingUnrankFromState завершується лише за residual==0 і total==1.
     writeln("YEAR_BOUNDARY_WEAVING_TERMINAL_RESIDUAL=0");
     writeln("YEAR_BOUNDARY_WEAVING_TERMINAL_TOTAL=1");
     try! stdout.flush();
@@ -991,43 +991,43 @@ proc main() {
   checkpoint("STRUCTURE_MONTH_NAMES_END");
   checkpoint("STRUCTURE_END");
   check(structure.cutletCount >= 6 && structure.cutletCount <= 17,
-        "cutlet count range");
+        "Допустимий діапазон кількості котлет");
   check(structure.cutletPartition.size == structure.cutletCount,
-        "partition count matches cutlet count");
+        "Кількість частин розбиття відповідає кількості котлет");
   check(structure.cutletNameIndices.size == structure.cutletCount,
-        "cutlet name count matches cutlet count");
+        "Кількість назв котлет відповідає кількості котлет");
   check(structure.cutlets.size == structure.cutletCount,
-        "materialized cutlet count matches");
+        "Кількість побудованих котлет збігається");
   check(structure.monthCount >= 3 && structure.monthCount <= 47,
-        "month count range");
+        "Допустимий діапазон кількості місяців");
   check(structure.monthLengths.size == structure.monthCount,
-        "month length count matches month count");
+        "Кількість довжин місяців відповідає кількості місяців");
   check(structure.monthNameIndices.size == structure.monthCount,
-        "month name count matches month count");
+        "Кількість назв місяців відповідає кількості місяців");
   check(structure.monthWeaving.size == yearLength,
-        "month weaving spans every day in the year");
+        "Плетіння місяців охоплює кожний день року");
 
   var monthLengthSum = 0;
   for length in structure.monthLengths {
-    check(length >= 4 && length <= 123, "month length within 4..123");
+    check(length >= 4 && length <= 123, "Довжина місяця належить діапазону 4..123");
     monthLengthSum += length;
   }
-  check(monthLengthSum == yearLength, "month lengths sum to year length");
+  check(monthLengthSum == yearLength, "Сума довжин місяців дорівнює довжині року");
 
   for monthId in 1..structure.monthCount {
     var occurrences = 0;
     for id in structure.monthWeaving do if id == monthId then occurrences += 1;
     check(occurrences == structure.monthLengths[monthId - 1],
-          "month weaving frequency matches chosen month length");
+          "Кількість появ місяця у плетінні відповідає вибраній довжині місяця");
   }
 
   var partitionSum = 0;
   for part in structure.cutletPartition {
-    check(part >= 1, "cutlet partition parts are positive");
+    check(part >= 1, "Розміри частин розбиття на котлети додатні");
     partitionSum += part;
   }
   check(partitionSum == gateGapCount,
-        "cutlet partition sums to number of gate gaps");
+        "Сума частин розбиття на котлети дорівнює кількості проміжків між воротами");
 
   var cursorGate = year.openGateIndex;
   var foundationBoundaryIndex = -1;
@@ -1039,12 +1039,12 @@ proc main() {
     const nextGate = cursorGate + structure.cutletPartition[i];
     const expectedFirstDay = gates.ensureGateIndex(cursorGate) + 1;
     const expectedLastDay = gates.ensureGateIndex(nextGate);
-    check(c.firstDay == expectedFirstDay, "cutlet begins after its opening gate");
-    check(c.lastDay == expectedLastDay, "cutlet closes on its ending gate");
+    check(c.firstDay == expectedFirstDay, "Котлета починається після початкових воріт");
+    check(c.lastDay == expectedLastDay, "Котлета закінчується в день кінцевих воріт");
     check(c.openGateIndex == cursorGate && c.closeGateIndex == nextGate,
-          "materialized cutlet gate indices match partition");
+          "Індекси воріт побудованих котлет відповідають розбиттю");
     check(c.canonicalNameIndex == structure.cutletNameIndices[i],
-          "materialized cutlet name index matches selected name index");
+          "Індекс назви побудованої котлети відповідає індексу вибраної назви");
     cumulativeGaps += structure.cutletPartition[i];
     if cumulativeGaps == foundationBoundary {
       foundationBoundaryIndex = i;
@@ -1053,9 +1053,9 @@ proc main() {
     cursorGate = nextGate;
   }
   check(cursorGate == year.closeGateIndex,
-        "cutlets cover all gate gaps without omission");
+        "Котлети охоплюють усі проміжки між воротами без пропусків");
   check(foundationBoundaryIndex >= 0,
-        "FOUNDATION_DAY is a cutlet boundary (or year close)");
+        "FOUNDATION_DAY припадає на межу котлети або закриття року");
   const foundationCutletLength =
     gates.ensureGateIndex(0) - gates.ensureGateIndex(foundationCutletOpenGate);
 
@@ -1067,18 +1067,18 @@ proc main() {
   checkpoint("NEIGHBOR_YEARS_END");
   check(previousYear.closeGateDay == year.openGateDay &&
         previousYear.number == year.number - 1,
-        "open gate day belongs to previous year");
+        "День початкових воріт належить попередньому року");
   check(firstYearDay.openGateDay == year.openGateDay &&
         firstYearDay.closeGateDay == year.closeGateDay &&
         firstYearDay.number == year.number,
-        "open+1 belongs to current year");
+        "День open+1 належить поточному року");
   check(closeYearDay.openGateDay == year.openGateDay &&
         closeYearDay.closeGateDay == year.closeGateDay &&
         closeYearDay.number == year.number,
-        "close gate day belongs to current year");
+        "День закриття воріт належить поточному року");
   check(nextYear.openGateDay == year.closeGateDay &&
         nextYear.number == year.number + 1,
-        "close+1 belongs to next year");
+        "День close+1 належить наступному року");
 
   var sampleDays = new list(bigint);
   sampleDays.pushBack(firstDay);
@@ -1114,36 +1114,36 @@ proc main() {
     }
     checkpoint("INDEPENDENT_DATE_END_" + targetDay:string);
     check(sameDate(actual, expected),
-          "calendarDate matches independent decomposition at targetDay=" + targetDay:string);
+          "Результат calendarDate збігається з незалежним розкладом для targetDay=" + targetDay:string);
     calendarDateChecks += 1;
     if targetDay == firstDay {
       check(actual.dayInCutlet == 1 && actual.dayInMonth == 1,
-            "first day of year starts cutlet and month at day one");
+            "Перший день року є першим днем котлети й місяця");
     }
     if targetDay == calculationDay {
       check(actual.dayInCutlet == foundationCutletLength,
-            "FOUNDATION_DAY is last day of its cutlet");
+            "FOUNDATION_DAY є останнім днем своєї котлети");
     }
     if targetDay == calculationDay + 1 && lastDay > calculationDay {
       check(actual.dayInCutlet == 1,
-            "day after FOUNDATION_DAY starts next cutlet");
+            "День після FOUNDATION_DAY розпочинає наступну котлету");
     }
   }
 
   if structureOnly then
     check(fullCalendarDateCalls == 0 &&
           reusedStructureDateCalls == sampleDays.size,
-          "structure-only run reuses the built structure for every sample");
+          "У режимі перевірки структури кожна проба використовує вже побудовану структуру");
   else
     check(fullCalendarDateCalls == 1 &&
           reusedStructureDateCalls == sampleDays.size-1,
-          "calendarDate full-build and reused-structure call counts");
+          "Кількість повних побудов і повторних використань структури в calendarDate");
   writeln("YEAR_BOUNDARY_CALENDAR_DATE_FULL_BUILD_CALLS=",fullCalendarDateCalls);
   writeln("YEAR_BOUNDARY_CALENDAR_DATE_REUSED_STRUCTURE_CALLS=",reusedStructureDateCalls);
   writeln("YEAR_BOUNDARY_PROBE_CHECKS=", checks);
   writeln("YEAR_BOUNDARY_PROBE_FAILURES=", failures);
   writeln("YEAR_BOUNDARY_CALENDAR_DATE_COMPARISONS=", calendarDateChecks);
-  if failures != 0 then halt("Year-boundary/date decomposition probe failed.");
+  if failures != 0 then halt("Не пройдено перевірку межі року й розкладу дати на складники.");
   if structureOnly then
     writeln("YEAR_BOUNDARY_STRUCTURE_RESULT=PASS");
   else

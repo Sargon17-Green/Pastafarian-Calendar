@@ -67,7 +67,7 @@ proc testCoefficientTranslator() {
           actual.b == expectedB[k] &&
           actual.c == expectedC[k] &&
           actual.d == expectedD[k],
-          "coeffForHidden переводить near-first k через індекс 8-k");
+          "coeffForHidden переводить номер k з відліком від найближчої краплі в індекс 8-k");
   }
 }
 
@@ -146,7 +146,7 @@ proc testPatch05Differential() {
     const expectedHidden = buildHiddenDrops(expectedCounts, referenceStones);
 
     check(sameCounts(context.discovery05Counts, expectedCounts),
-          "WorkCounts збігаються з незалежним test-only нормативним маршрутом");
+          "WorkCounts збігаються з незалежним нормативним маршрутом для тестів");
     writeln("STAGE_11_CASE_INPUT|", caseNumber, "|",
             calculationDay, "|", targetDay);
 
@@ -166,14 +166,14 @@ proc testPatch05Differential() {
     check(patchedMatches == 7 &&
           legacyDivergent == 6 &&
           legacyControls == 1,
-          "Patch 05 виправляє 7/7 значень і зберігає scar 6/7 + control");
+          "Patch 05 виправляє 7/7 значень і зберігає 6/7 історичних розбіжностей та контрольний збіг");
     writeln("STAGE_11_COUNTS|", caseNumber, "|",
             patchedMatches, "|", legacyDivergent, "|", legacyControls);
   }
 }
 
 proc main() {
-  writeln("Stage 11 PATCH05: near/far coefficient index translation");
+  writeln("Stage 11 PATCH05 — перетворення індексів ближніх і дальніх коефіцієнтів");
   testCoefficientTranslator();
   testRouteIsolation();
   testPatch05Differential();

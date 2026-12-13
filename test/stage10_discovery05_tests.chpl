@@ -121,7 +121,7 @@ proc testHiddenDropExpectedRed() {
     const expectedHidden = buildHiddenDrops(expectedCounts, referenceStones);
 
     check(sameCounts(actualContext.discovery05Counts, expectedCounts),
-          "WorkCounts збігаються з незалежним test-only нормативним маршрутом");
+          "WorkCounts збігаються з незалежним нормативним маршрутом для тестів");
 
     writeln("STAGE_10_CASE_INPUT|", caseIndex, "|",
             calculationDay, "|", targetDay);
@@ -138,7 +138,7 @@ proc testHiddenDropExpectedRed() {
     check(divergent == 6 && controls == 1 &&
           hiddenByNearness(actualContext.discovery05HiddenStorage, 4) ==
             expectedHidden[4],
-          "шість із семи коефіцієнтів дають розбіжність, середній є control");
+          "Шість із семи коефіцієнтів дають розбіжність, середній слугує для контролю");
     writeln("STAGE_10_COUNTS|", caseIndex, "|",
             divergent, "|", controls);
   }
@@ -154,5 +154,5 @@ proc main() {
 
   writeln("STAGE_10_CHECKS=", checks);
   writeln("STAGE_10_DISCOVERY_05_EXPECTED_RED=CONFIRMED");
-  halt("DISCOVERY05_EXPECTED_RED: зворотну таблицю коефіцієнтів прочитано без near/far-перекладача");
+  halt("DISCOVERY05_EXPECTED_RED: зворотну таблицю коефіцієнтів прочитано без перетворення ближніх і дальніх індексів");
 }

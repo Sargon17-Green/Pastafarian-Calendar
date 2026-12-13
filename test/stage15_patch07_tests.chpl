@@ -62,47 +62,47 @@ proc testPatch07ProductionRoute() {
     check(before.status == MonsterStatus.discovery07Only &&
           after.status == MonsterStatus.patch07Only &&
           after.phase == MonsterPhase.stoppedAtPatch07Boundary,
-          "Patch07 נכנס דרך Discovery07 ועוצר בגבול עצמאי");
+          "Patch07 починається з Discovery07 і зупиняється на власній межі");
     check(sameCounts(after.discovery05Counts, expectedCounts),
-          "Patch07 שומר את WorkCounts הקודמים");
+          "Patch07 зберігає попередні WorkCounts");
     check(after.patch07InputIndex == 1 &&
           after.patch07VisibleDropHasValue &&
           after.patch07GrindsCompleted == 11,
-          "שורת sentinel מאפשרת את כל אחת עשרה הטחינות");
+          "Службовий рядок забезпечує всі одинадцять помелів");
     check(after.patch07BaseValue == after.discovery07BaseValue,
-          "Patch07 משנה רק את מיפוי הטבלה ולא את ערך הבסיס");
+          "Patch07 змінює тільки відображення таблиці, зберігаючи базове значення");
     check(after.patch07Value == expectedVisible[1] &&
           after.patch07GrindValues[11] == after.patch07Value,
-          "הטיפה המתוקנת תואמת את ה-oracle הנורמטיבי");
+          "Виправлена крапля відповідає нормативному еталону");
     check(!after.discovery07VisibleDropHasValue &&
           after.discovery07GrindsCompleted == 10 &&
           after.discovery07MissingGrindIndex == 11 &&
           after.discovery07PartialValue == before.discovery07PartialValue,
-          "ראיית expected-red של Stage14 נשמרת ללא שינוי");
+          "Доказ очікуваної розбіжності Stage14 залишено без змін");
     check(after.discovery06ExpectedRedCount == 3 &&
           after.discovery06MatchCount == 0 &&
           after.discovery06MissingSlots[1] == 0 &&
           after.discovery06MissingSlots[2] == -2 &&
           after.discovery06MissingSlots[3] == -6,
-          "צלקת Stage12 נשמרת");
+          "Збережено слід дефекту Stage12");
     check(after.patch06HiddenMappingCount == before.patch06HiddenMappingCount &&
           after.patch06PositiveReadCount == before.patch06PositiveReadCount &&
           after.legacyPriorInvocationCount == before.legacyPriorInvocationCount,
-          "תוצאות Patch06 וקריאות LegacyPrior נשמרות");
+          "Збережено результати Patch06 і виклики LegacyPrior");
     check(before.branchTrace.size == 14 &&
           after.branchTrace.size == 15 &&
           after.branchTrace[14] == "PATCH_07_SENTINEL_GRIND_TABLE",
-          "נוספה רק נקודת trace אחת עבור Patch07");
+          "Для Patch07 додано лише одну точку трасування");
     check(before.metrics.size == 18 &&
           after.metrics.size == 20 &&
           after.metrics.get("patch07.calls", 0) == 1 &&
           after.metrics.get("patch07VisibleDrop.calls", 0) == 1,
-          "נוספו רק שתי מדידות Patch07");
+          "Додано лише два вимірювання Patch07");
 
     writeln("STAGE_15_BASE|", caseNumber, "|", after.patch07BaseValue);
     for grind in 1..11 {
       check(after.patch07GrindValues[grind] != 0,
-            "ערך ביניים של טחינה נשמר");
+            "Проміжне значення помелу збережено");
       writeln("STAGE_15_PATCHED_GRIND|", caseNumber, "|",
               grind, "|", after.patch07GrindValues[grind]);
     }
@@ -113,7 +113,7 @@ proc testPatch07ProductionRoute() {
 }
 
 proc main() {
-  writeln("Stage 15 PATCH07: sentinel row at grind index zero");
+  writeln("Stage 15 PATCH07 — службовий рядок із нульовим індексом помелу");
   testPatch07ProductionRoute();
 
   if failures != 0 then

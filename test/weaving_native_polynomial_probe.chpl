@@ -1,14 +1,14 @@
-// Native Chapel research only; exact polynomial root count, not Stage 6.
+// Лише нативне дослідження Chapel. Точний поліноміальний підрахунок у корені поза прийняттям етапу 6.
 use BigInteger;
 use List;
 use ExactMath;
 use NormativeOracle;
 
 proc polynomialRootCount(const ref lengths: list(int)): bigint {
-  if lengths.size == 0 then halt("Empty month list.");
+  if lengths.size == 0 then halt("Список місяців порожній.");
   var capacity = 0;
   for k in lengths {
-    if k <= 0 then halt("Nonpositive month length.");
+    if k <= 0 then halt("Недодатна довжина місяця.");
     capacity += k;
   }
   var previous: [0..capacity] bigint;
@@ -70,7 +70,7 @@ proc main() {
       var reference: WeavingCounter;
       reference.lengths = lengths;
       if actual != reference.countAll() then
-        halt("Native small-case differential mismatch: " + csv(lengths));
+        halt("Нативна диференціальна перевірка малого випадку виявила розбіжність. " + csv(lengths));
       writeln("WEAVING_NATIVE_POLY_CASE=", csv(lengths), ";", actual);
       cases += 1;
     }

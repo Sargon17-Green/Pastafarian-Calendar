@@ -29,7 +29,7 @@ proc csv(const ref values: list(int)): string {
 
 proc main() {
   if mode != "structure" && mode != "api-first" && mode != "api-last" then
-    halt("Unsupported Stage37 mode: ", mode);
+    halt("Непідтримуваний режим Stage37 — ", mode);
 
   const calculationDay = FOUNDATION_DAY;
   var selectionGates: GateOracle;
@@ -38,19 +38,19 @@ proc main() {
   const firstDay = nextYear.openGateDay + new bigint(1);
   const lastDay = nextYear.closeGateDay;
 
-  check(baseYear.number == new bigint(5000), "base year is 5000");
-  check(nextYear.number == new bigint(5001), "next year is 5001");
+  check(baseYear.number == new bigint(5000), "Базовий рік дорівнює 5000");
+  check(nextYear.number == new bigint(5001), "Наступний рік дорівнює 5001");
   check(nextYear.openGateIndex == 4 && nextYear.closeGateIndex == 14,
-        "year 5001 gate indices match the accepted Stage36 receipt");
+        "Індекси воріт року 5001 відповідають прийнятому запису Stage36");
   check(nextYear.openGateDay == new bigint(-15053459),
-        "year 5001 opening gate matches the accepted Stage36 receipt");
+        "Початкові ворота року 5001 відповідають прийнятому запису Stage36");
   check(nextYear.closeGateDay == new bigint(-15047892),
-        "year 5001 closing gate matches the accepted Stage36 receipt");
+        "Кінцеві ворота року 5001 відповідають прийнятому запису Stage36");
   check(firstDay == new bigint(-15053458),
-        "year 5001 first day matches the accepted Stage36 receipt");
+        "Перший день року 5001 відповідає прийнятому запису Stage36");
   check(lastDay == new bigint(-15047892),
-        "year 5001 last day is its inclusive closing gate");
-  check(firstDay <= lastDay, "year 5001 has a nonempty day interval");
+        "Останній день року 5001 збігається з днем закриття й належить до цього року");
+  check(firstDay <= lastDay, "Інтервал днів року 5001 непорожній");
 
   if mode == "structure" {
     writeln("YEAR_5001_STRUCTURE_BEGIN");
@@ -65,71 +65,71 @@ proc main() {
     const gateGapCount = nextYear.closeGateIndex - nextYear.openGateIndex;
 
     check(structure.cutletCount >= 6 && structure.cutletCount <= 17,
-          "cutlet count is within 6..17");
+          "Кількість котлет у межах 6..17");
     check(structure.cutletPartition.size == structure.cutletCount,
-          "cutlet partition count matches");
+          "Кількість частин розбиття на котлети збігається");
     check(structure.cutletNameIndices.size == structure.cutletCount,
-          "cutlet name count matches");
+          "Кількість назв котлет збігається");
     check(structure.cutlets.size == structure.cutletCount,
-          "materialized cutlet count matches");
+          "Кількість побудованих котлет збігається");
     check(structure.monthCount >= 3 && structure.monthCount <= 47,
-          "month count is within 3..47");
+          "Кількість місяців у межах 3..47");
     check(structure.monthLengths.size == structure.monthCount,
-          "month length count matches");
+          "Кількість довжин місяців збігається");
     check(structure.monthNameIndices.size == structure.monthCount,
-          "month name count matches");
+          "Кількість назв місяців збігається");
     check(structure.monthWeaving.size == yearLength,
-          "month weaving spans the entire year");
+          "Плетіння місяців охоплює весь рік");
 
     var monthLengthSum = 0;
     for length in structure.monthLengths {
-      check(length >= 4 && length <= 123, "month length is within 4..123");
+      check(length >= 4 && length <= 123, "Довжина місяця в межах 4..123");
       monthLengthSum += length;
     }
-    check(monthLengthSum == yearLength, "month lengths sum to year length");
+    check(monthLengthSum == yearLength, "Сума довжин місяців дорівнює довжині року");
 
     for monthId in 1..structure.monthCount {
       var occurrences = 0;
       for id in structure.monthWeaving do
         if id == monthId then occurrences += 1;
       check(occurrences == structure.monthLengths[monthId - 1],
-            "month weaving frequency matches month length");
+            "Кількість появ місяця у плетінні відповідає довжині місяця");
     }
 
     for id in structure.monthWeaving do
       check(id >= 1 && id <= structure.monthCount,
-            "month weaving ID is in range");
+            "Ідентифікатор місяця у плетінні в допустимих межах");
 
     var partitionSum = 0;
     for part in structure.cutletPartition {
-      check(part >= 1, "cutlet partition parts are positive");
+      check(part >= 1, "Розміри частин розбиття на котлети додатні");
       partitionSum += part;
     }
     check(partitionSum == gateGapCount,
-          "cutlet partition spans all year gate gaps");
+          "Розбиття на котлети охоплює всі проміжки між воротами року");
 
     for i in 0..<structure.cutletNameIndices.size {
       const nameIndex = structure.cutletNameIndices[i];
       check(nameIndex >= 1 && nameIndex <= 17,
-            "cutlet canonical name index is in range");
+            "Канонічний індекс назви котлети в допустимих межах");
       for j in 0..<i do
         check(nameIndex != structure.cutletNameIndices[j],
-              "cutlet canonical names are distinct");
+              "Канонічні назви котлет не повторюються");
     }
 
     for i in 0..<structure.monthNameIndices.size {
       const nameIndex = structure.monthNameIndices[i];
       check(nameIndex >= 1 && nameIndex <= 47,
-            "month canonical name index is in range");
+            "Канонічний індекс назви місяця в допустимих межах");
       for j in 0..<i do
         check(nameIndex != structure.monthNameIndices[j],
-              "month canonical names are distinct");
+              "Канонічні назви місяців не повторюються");
     }
 
     for gateIndex in nextYear.openGateIndex..<nextYear.closeGateIndex do
       check(selectionGates.ensureGateIndex(gateIndex) <
             selectionGates.ensureGateIndex(gateIndex + 1),
-            "year gate days strictly increase");
+            "Дні воріт року строго зростають");
 
     writeln("YEAR_5001_NUMBER=", nextYear.number);
     writeln("YEAR_5001_OPEN_INDEX=", nextYear.openGateIndex);
@@ -154,7 +154,7 @@ proc main() {
     writeln("YEAR_5001_STRUCTURE_FAILURES=", failures);
     try! stdout.flush();
 
-    if failures != 0 then halt("Stage37 structure checks failed.");
+    if failures != 0 then halt("Перевірки структури на Stage37 не пройдено.");
     writeln("YEAR_5001_STRUCTURE_RESULT=PASS");
     return;
   }
@@ -171,16 +171,16 @@ proc main() {
   apiTimer.stop();
 
   check(actual.yearNumber == nextYear.number,
-        "calendarDate resolves target to year 5001");
-  check(actual.cutletName != "", "calendarDate returns a cutlet name");
-  check(actual.monthName != "", "calendarDate returns a month name");
+        "calendarDate відносить цільовий день до року 5001");
+  check(actual.cutletName != "", "calendarDate повертає назву котлети");
+  check(actual.monthName != "", "calendarDate повертає назву місяця");
   check(actual.dayInCutlet >= new bigint(1),
-        "calendarDate cutlet day is positive");
+        "Номер дня котлети в calendarDate додатний");
   check(actual.dayInMonth >= 1,
-        "calendarDate month day is positive");
+        "Номер дня місяця в calendarDate додатний");
   if mode == "api-first" then
     check(actual.dayInCutlet == new bigint(1) && actual.dayInMonth == 1,
-          "first day of year starts at cutlet day one and month day one");
+          "У перший день року номер дня котлети й місяця дорівнює одиниці");
 
   writeln("YEAR_5001_API_MODE=", mode);
   writeln("YEAR_5001_API_ACTUAL_YEAR_NUMBER=", actual.yearNumber);
@@ -193,6 +193,6 @@ proc main() {
   writeln("YEAR_5001_API_FAILURES=", failures);
   try! stdout.flush();
 
-  if failures != 0 then halt("Stage37 calendarDate API checks failed.");
+  if failures != 0 then halt("Перевірки API calendarDate на Stage37 не пройдено.");
   writeln("YEAR_5001_API_RESULT=PASS");
 }

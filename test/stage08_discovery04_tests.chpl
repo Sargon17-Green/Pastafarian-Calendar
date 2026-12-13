@@ -28,7 +28,7 @@ proc sameState(const ref left: StoneState,
 
 proc snapshotStep(i: int, const ref old: StoneState): StoneState {
   var next: StoneState;
-  // Test-only oracle: all five right-hand sides read exclusively from old.
+  // Лише тестовий еталон. Усі п’ять правих частин читають дані виключно з old.
   next.wheat = save(square(old.wheat) + 3 * old.barley + i);
   next.barley = save(square(old.barley) + 5 * old.salt + old.wheat);
   next.salt = save(square(old.salt) + 7 * old.bitter + old.barley);
@@ -68,26 +68,26 @@ proc testFirstTransition() {
   const returned = mutateStonesWrong(2, direct);
 
   check(sameState(seed, seedStone()),
-        "the original row-one snapshot remains unchanged");
+        "Початковий знімок першого рядка залишається без змін");
   check(sameState(direct, returned),
-        "mutateStonesWrong mutates in-place and returns the mutated state");
+        "mutateStonesWrong змінює стан на місці й повертає змінений стан");
   check(sameState(expected, oracleRow),
-        "the independent snapshot formula agrees with the test-only normative oracle");
+        "Незалежна формула за знімком узгоджується з тестовим нормативним еталоном");
   check(expected.wheat == 378 && expected.barley == 1073 &&
         expected.salt == 2375 && expected.bitter == 6195 &&
         expected.red == 10493,
-        "the first snapshot row has the canonical five values");
+        "Перший рядок знімка містить п’ять канонічних значень");
   check(direct.wheat == 378 && direct.barley == 1434 &&
         direct.salt == 3780 && direct.bitter == 9932 &&
         direct.red == 25047,
-        "the first legacy row has the canonical sequential values");
+        "Перший історичний рядок містить канонічні значення послідовного обчислення");
   check(direct.wheat == expected.wheat &&
         direct.barley != expected.barley &&
         direct.salt != expected.salt &&
         direct.bitter != expected.bitter &&
         direct.red != expected.red &&
         differingFields(direct, expected) == 4,
-        "the first transition diverges in exactly four of five fields");
+        "На першому переході розходяться рівно чотири з п’яти полів");
 }
 
 proc testRouteIsolation() {
@@ -98,42 +98,42 @@ proc testRouteIsolation() {
 
   check(before.status == MonsterStatus.patch03Only &&
         before.phase == MonsterPhase.stoppedAtPatch03Boundary,
-        "Stage 7 Patch 03 predecessor is accepted");
+        "Прийнято попередній етап Stage 7 Patch 03");
   check(after.status == MonsterStatus.discovery04Only &&
         after.phase == MonsterPhase.stoppedAtDiscovery04Boundary,
-        "Stage 8 route stops at the Discovery 04 boundary");
+        "Маршрут Stage 8 зупиняється на межі Discovery 04");
   check(after.discovery03LegacyOutput == before.discovery03LegacyOutput &&
         after.patch03CorrectedOutput == before.patch03CorrectedOutput,
-        "Stage 6 legacy and Stage 7 corrected outputs remain unchanged");
+        "Збережено первісні результати Stage 6 та виправлені результати Stage 7");
   check(after.discovery04StoneTable[1].wheat == reference[1].wheat &&
         after.discovery04StoneTable[1].barley == reference[1].barley &&
         after.discovery04StoneTable[1].salt == reference[1].salt &&
         after.discovery04StoneTable[1].bitter == reference[1].bitter &&
         after.discovery04StoneTable[1].red == reference[1].red,
-        "the legacy builder preserves the canonical initial row");
+        "Історичний побудовник зберігає канонічний початковий рядок");
   check(after.discovery04StoneTable[2].wheat == 378 &&
         after.discovery04StoneTable[2].barley == 1434 &&
         after.discovery04StoneTable[2].salt == 3780 &&
         after.discovery04StoneTable[2].bitter == 9932 &&
         after.discovery04StoneTable[2].red == 25047,
-        "the real route exposes the sequentially contaminated second row");
+        "Справжній маршрут виявляє вплив послідовних змін на другий рядок");
   check(before.branchTrace.size == 7 && after.branchTrace.size == 8 &&
         after.branchTrace[7] == "DISCOVERY_04_MUTATE_STONES_IN_PLACE",
-        "the previous trace is extended by one Stage 8 event");
+        "До попередньої траси додано одну подію Stage 8");
   if before.branchTrace.size == 7 && after.branchTrace.size == 8 {
     for i in 0..6 do
       check(after.branchTrace[i] == before.branchTrace[i],
-            "the historical trace prefix is preserved");
+            "Збережено початок історичної траси");
   }
   check(before.metrics.size == 7 && after.metrics.size == 8 &&
         after.metrics.get("discovery04.calls", 0) == 1,
-        "Stage 8 adds one observational metric");
+        "Stage 8 додає одну спостережну метрику");
   for key in ["bootstrap.calls", "discovery01.calls", "patch01.calls",
               "discovery02.calls", "patch02.calls", "discovery03.calls",
               "patch03.calls"] do
     check(before.metrics.get(key, 0) == 1 &&
           after.metrics.get(key, 0) == 1,
-          "previous metric remains unchanged");
+          "Попередня метрика залишається без змін");
 }
 
 proc testFullStoneTable() {
@@ -156,11 +156,11 @@ proc testFullStoneTable() {
     rows += 1;
   }
 
-  check(rows == 46, "the real legacy builder returns all 46 rows");
+  check(rows == 46, "Справжній історичний побудовник повертає всі 46 рядків");
   check(firstRowDivergentFields == 4,
-        "row 2 has exactly four sequential-mutation divergences");
+        "У рядку 2 рівно чотири розбіжності через послідовну зміну");
   check(divergentRows > 0 && divergentFields >= 4,
-        "the full legacy table diverges from the snapshot oracle");
+        "Повна історична таблиця відрізняється від еталона за знімком");
   writeln("STAGE_08_COUNTS|rows=", rows,
           "|divergent_rows=", divergentRows,
           "|divergent_fields=", divergentFields,
@@ -168,15 +168,15 @@ proc testFullStoneTable() {
 }
 
 proc main() {
-  writeln("Stage 8 DISCOVERY04: sequential in-place stone mutation");
+  writeln("Stage 8 DISCOVERY04 — послідовна зміна каменів на місці");
   testFirstTransition();
   testRouteIsolation();
   testFullStoneTable();
 
   if failures != 0 then
-    halt("STAGE_08_DISCOVERY_04_GATE_FAILED: invariant failures=" + failures:string);
+    halt("STAGE_08_DISCOVERY_04_GATE_FAILED: кількість порушень інваріантів=" + failures:string);
 
   writeln("STAGE_08_CHECKS=", checks);
   writeln("STAGE_08_DISCOVERY_04_EXPECTED_RED=CONFIRMED");
-  halt("DISCOVERY04_EXPECTED_RED: sequential in-place mutation consumes updated fields instead of the frozen snapshot");
+  halt("DISCOVERY04_EXPECTED_RED: під час послідовної зміни на місці зчитуються вже оновлені поля замість зафіксованого знімка");
 }

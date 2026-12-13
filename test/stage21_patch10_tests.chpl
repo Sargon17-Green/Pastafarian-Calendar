@@ -26,13 +26,13 @@ proc main() {
     const actual = makePatch10Context(c, t);
 
     check(actual.status == MonsterStatus.patch10Only &&
-          actual.phase == MonsterPhase.stoppedAtPatch10Boundary, "patch10 boundary");
-    check(actual.patch07InputIndex == 1, "first real drop");
+          actual.phase == MonsterPhase.stoppedAtPatch10Boundary, "Межа Patch10");
+    check(actual.patch07InputIndex == 1, "Перша фактична крапля");
     check(prior.branchTrace.size == 20 && actual.branchTrace.size == 21 &&
-          actual.branchTrace[20] == "PATCH_10_SNAPSHOT_BOWL_UPDATE", "trace");
+          actual.branchTrace[20] == "PATCH_10_SNAPSHOT_BOWL_UPDATE", "Трасування");
     check(actual.metrics.size == prior.metrics.size + 2 &&
           actual.metrics.get("patch10.calls", 0) == 1 &&
-          actual.metrics.get("snapshotBowlUpdate.calls", 0) == 1, "metrics");
+          actual.metrics.get("snapshotBowlUpdate.calls", 0) == 1, "Метрики");
 
     const stone = prior.patch04StoneTable[1];
     const factors: [1..6] bigint =
@@ -58,12 +58,12 @@ proc main() {
             actual.patch09Pours[pos] == prior.patch09Pours[pos] &&
             actual.patch09BowlAlias[pos] == prior.patch09BowlAlias[pos] &&
             actual.discovery09Pours[pos] == prior.discovery09Pours[pos],
-            "prior context preserved");
+            "Збережено попередній контекст");
       check(discovery10Wrong == prior.discovery10WorkingBowls[id],
-            "Stage20 expected-red scar preserved");
-      check(patched == expectedSnapshot, "Patch10 snapshot result");
+            "Збережено очікувану розбіжність Stage20");
+      check(patched == expectedSnapshot, "Результат Patch10 за знімком");
 
-      if pos >= 4 then check(actual.patch09Pours[pos] == 0, "zero pours");
+      if pos >= 4 then check(actual.patch09Pours[pos] == 0, "Нульові доливання");
       if pos == 1 {
         if discovery10Wrong == expectedSnapshot then controls += 1;
       } else if pos == 2 || pos == 3 || pos == 6 {
@@ -79,7 +79,7 @@ proc main() {
   }
 
   check(controls == 6 && requiredRed == 18 && otherRed == 12,
-        "preserve Stage20 expected-red coverage");
+        "Збережено охоплення очікуваних розбіжностей Stage20");
   if failures != 0 then halt("STAGE_21_UNEXPECTED_FAILURE");
   writeln("STAGE_21_CHECKS=", checks);
   writeln("STAGE_21_PATCH10_GREEN=CONFIRMED");

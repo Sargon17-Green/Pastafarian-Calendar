@@ -22,7 +22,7 @@ proc main() {
       const stream = discovery13Ask(patched, q, seal);
       const legacy = discovery13Pick(stream, n);
       const actual = patch13Pick(stream, n);
-      if actual.accepted != stream.first || actual.rejected != 0 || actual.selected != legacy then halt("STAGE_27_UNEXPECTED_FAILURE natural");
+      if actual.accepted != stream.first || actual.rejected != 0 || actual.selected != legacy then halt("STAGE_27_UNEXPECTED_FAILURE природні випадки");
       if stream.step == 1 then positive += 1; else negative += 1;
       natural += 1;
       writeln("STAGE_27_NATURAL|", caseNumber, "|", q, "|", stream.first, "|", stream.step, "|", legacy, "|", actual.accepted, "|", actual.rejected, "|", actual.selected);
@@ -45,13 +45,13 @@ proc main() {
         } else count = k;
       }
       const expectedId = if k > 0 && step == 1 then 1 else 10;
-      if actual.accepted != expected || actual.rejected != count || actual.selected != expectedId then halt("STAGE_27_UNEXPECTED_FAILURE tail");
+      if actual.accepted != expected || actual.rejected != count || actual.selected != expectedId then halt("STAGE_27_UNEXPECTED_FAILURE хвіст");
       if actual.rejected > 0 then rejectedCases += 1;
       if legacy != actual.selected then mismatch += 1; else controls += 1;
       writeln("STAGE_27_TAIL|", step, "|", k, "|", stream.first, "|", legacy, "|", actual.accepted, "|", actual.rejected, "|", actual.selected);
     }
   }
-  // Additional exact boundary domains: N=1, N=M, N=M-1, and N=2, both directions.
+  // Додаткові точні граничні випадки N=1, N=M, N=M-1 і N=2 в обох напрямках.
   for domainIndex in 1..4 {
     var size = new bigint(1);
     if domainIndex == 2 then size = M;
@@ -65,6 +65,6 @@ proc main() {
       writeln("STAGE_27_DOMAIN|", domainIndex, "|", stream.step, "|", size, "|", stream.first, "|", actual.accepted, "|", actual.rejected, "|", actual.selected);
     }
   }
-  if natural != 36 || positive != 15 || negative != 21 || mismatch != 13 || controls != 3 || rejectedCases != 14 then halt("STAGE_27_UNEXPECTED_FAILURE coverage");
+  if natural != 36 || positive != 15 || negative != 21 || mismatch != 13 || controls != 3 || rejectedCases != 14 then halt("STAGE_27_UNEXPECTED_FAILURE охоплення");
   writeln("STAGE_27_PATCH13_GREEN=CONFIRMED");
 }

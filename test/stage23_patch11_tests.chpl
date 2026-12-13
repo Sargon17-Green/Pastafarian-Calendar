@@ -53,47 +53,47 @@ proc main() {
 
     check(actual.status == MonsterStatus.patch11Only &&
           actual.phase == MonsterPhase.stoppedAtPatch11Boundary,
-          "Patch11 boundary");
+          "Межа Patch11");
     check(actual.discovery11VisibleDropCount == 46 &&
           actual.patch11PostStirCount == 12,
-          "46 visible drops and 12 post-stirs");
+          "46 видимих крапель і 12 завершальних перемішувань");
     check(actual.branchTrace.size == 22 &&
           actual.branchTrace[20] == "PATCH_10_SNAPSHOT_BOWL_UPDATE" &&
           actual.branchTrace[21] == "PATCH_11_LATCH_ORDER_AT_DROP46_BEFORE_POSTSTIR12",
-          "Stage21 handoff and Patch11 trace");
+          "Передавання від Stage21 і трасування Patch11");
     check(actual.metrics.get("discovery11.calls", 0) == 1 &&
           actual.metrics.get("discovery11.visibleDrop.calls", 0) == 46 &&
           actual.metrics.get("discovery11.permutation.calls", 0) == 46 &&
           actual.metrics.get("discovery11.bowlUpdate.calls", 0) == 46,
-          "shared Discovery11 preparation metrics");
+          "Спільні метрики підготовки Discovery11");
     check(actual.metrics.get("patch11.calls", 0) == 1 &&
           actual.metrics.get("patch11.latch.write.calls", 0) == 1 &&
           actual.metrics.get("patch11.postStir.calls", 0) == 12 &&
           actual.metrics.get("patch11.query.calls", 0) == 6 &&
           actual.metrics.get("patch11.query.correct.calls", 0) == 6,
-          "Patch11 latch/query metrics");
+          "Метрики фіксації й запитів Patch11");
     check(actual.patch11LatchWriteCount == 1 &&
           actual.patch11PostStirCount == 12,
-          "one latch write before twelve post-stirs");
+          "Одна фіксація порядку перед дванадцятьма завершальними перемішуваннями");
     check(actual.discovery11VisibleDrops[1] == actual.patch07Value &&
           actual.discovery11Drop46Value == actual.discovery11VisibleDrops[46] &&
           actual.discovery11Drop46Rank0 ==
             regularMod(actual.discovery11Drop46Value - 1, 720),
-          "accepted first drop and normalized drop46 rank");
+          "Прийнята перша крапля й нормалізований ранг краплі 46");
     check(isPermutation(actual.discovery11OrderAtDrop46) &&
           isPermutation(actual.patch11OrderAt46Latch) &&
           isPermutation(actual.patch11PostStirFinalOrder) &&
           isPermutation(actual.patch11QueryOrder),
-          "drop46, latched, post-stir and query orders are permutations");
+          "Порядки краплі 46, фіксації, завершального перемішування й запиту є перестановками");
     check(actual.patch11SuccessorCorrectCount == 6 &&
           actual.patch11SuccessorMismatchCount == 0,
-          "all six query successors use the latch");
+          "Усі шість наступників у запитах визначено за зафіксованим порядком");
 
     writeln("STAGE_23_INPUT|", caseNumber, "|", c, "|", t, "|",
             actual.discovery11Drop46Value, "|", actual.discovery11Drop46Rank0);
 
     for i in 1..46 {
-      check(actual.discovery11VisibleDrops[i] > 0, "visible drop present");
+      check(actual.discovery11VisibleDrops[i] > 0, "Видима крапля наявна");
       writeln("STAGE_23_DROP|", caseNumber, "|", i, "|",
               actual.discovery11VisibleDrops[i]);
     }
@@ -102,12 +102,12 @@ proc main() {
       check(actual.patch11PostStirSavedSums[stir] > 0 &&
             actual.patch11PostStirOrderNumbers[stir] >= 1 &&
             actual.patch11PostStirOrderNumbers[stir] <= 720,
-            "post-stir saved sum and bounded order number");
+            "Збережена сума й допустимий номер порядку після завершального перемішування");
       var order: [1..6] int;
       for position in 1..6 {
         order[position] = actual.patch11PostStirOrders[stir, position];
       }
-      check(isPermutation(order), "post-stir order is a permutation");
+      check(isPermutation(order), "Порядок після завершального перемішування є перестановкою");
       writeln("STAGE_23_POSTSTIR|", caseNumber, "|", stir, "|",
               actual.patch11PostStirSavedSums[stir], "|",
               actual.patch11PostStirOrderNumbers[stir]);
@@ -122,10 +122,10 @@ proc main() {
       const queryId = actual.patch11QueryOrder[position];
       if latchId != drop46Id then latchMatchesDrop46 = false;
       if finalId != drop46Id then postStirOverwroteOrder = true;
-      check(latchId == drop46Id, "latched order is exact drop46 order");
-      check(queryId == latchId, "query order remains latched after post-stirs");
+      check(latchId == drop46Id, "Зафіксований порядок точно відтворює порядок краплі 46");
+      check(queryId == latchId, "Порядок запиту залишається зафіксованим після завершальних перемішувань");
       check(actual.patch11PostStirOrders[12, position] == finalId,
-            "final mutable order is post-stir 12");
+            "Остаточний змінний порядок відповідає 12-му завершальному перемішуванню");
       writeln("STAGE_23_LATCH|", caseNumber, "|", position, "|",
               drop46Id, "|", finalId, "|", latchId, "|", queryId);
     }
@@ -142,7 +142,7 @@ proc main() {
       const actualNext = nextInOrder(actual.patch11QueryOrder, queriedId);
       check(expectedNext >= 1 && expectedNext <= 6 &&
             actualNext >= 1 && actualNext <= 6,
-            "successor lookup resolves bowl ID");
+            "Пошук наступника визначає ідентифікатор чаші");
       if expectedNext == actualNext {
         successorCorrectTotal += 1;
       } else {
@@ -153,7 +153,7 @@ proc main() {
     }
 
     for bowlId in 1..6 {
-      check(actual.patch11FinalBowls[bowlId] > 0, "final bowl is positive");
+      check(actual.patch11FinalBowls[bowlId] > 0, "Кінцевий вміст чаші додатний");
       writeln("STAGE_23_FINAL_BOWL|", caseNumber, "|", bowlId, "|",
               actual.patch11FinalBowls[bowlId]);
     }
@@ -166,7 +166,7 @@ proc main() {
   check(latchWriteCases == 6 && orderPreservedCases == 6 &&
         postStirOverwriteCases == 6 && successorCorrectTotal == 36 &&
         successorMismatchTotal == 0,
-        "Patch11 full latch and successor coverage");
+        "Patch11 охоплює всі випадки фіксації порядку та вибору наступника");
   if failures != 0 {
     halt("STAGE_23_UNEXPECTED_FAILURE");
   }

@@ -47,7 +47,7 @@ proc testVisibleOnlyLegacyHelper() {
     const result = legacyPrior(store, 1, backs[caseNumber]);
     check(result.slot == slots[caseNumber] &&
           !result.hasValue && result.value == 0,
-          "raw visible-only helper повертає missing для nonpositive slot");
+          "Історична функція для видимих крапель повертає missing для недодатної позиції");
   }
 }
 
@@ -69,11 +69,11 @@ proc testDiscovery06ProductionAndExpectedRed() {
         context.legacyPriorProbeSlot == 1 &&
         context.legacyPriorProbeHasValue &&
         context.legacyPriorProbeValue == expectedHidden[1],
-        "production probe i=2/back=1 реально читає visible slot 1 з Patch05 hidden1");
+        "Виробнича проба i=2/back=1 справді читає видиму позицію 1 зі значенням hidden1 із Patch05");
   check(context.discovery06ExpectedRedCount == 3 &&
         context.discovery06MatchCount == 0 &&
         context.legacyPriorInvocationCount == 4,
-        "рівно три missing-history scar cases та один валідний production probe");
+        "Рівно три випадки відсутньої історії й одна допустима виробнича проба");
 
   const expectedBacks: [1..3] int = [1, 3, 7];
   const expectedSlots: [1..3] int = [0, -2, -6];
@@ -88,7 +88,7 @@ proc testDiscovery06ProductionAndExpectedRed() {
           context.discovery06MissingSlots[caseNumber] == slot &&
           !context.discovery06MissingHasValue[caseNumber] &&
           context.discovery06MissingValues[caseNumber] == 0,
-          "Discovery06 зберігає missing slot без hidden fallback");
+          "Discovery06 зберігає відсутню позицію без підстановки прихованої краплі");
     writeln("STAGE_12_MISSING|", caseNumber, "|1|",
             expectedBacks[caseNumber], "|", slot, "|",
             hasValueFlag, "|", context.discovery06MissingValues[caseNumber],
@@ -109,11 +109,11 @@ proc testDiscovery06ProductionAndExpectedRed() {
         context.legacyPriorSlot == -6 &&
         !context.legacyPriorHasValue &&
         context.legacyPriorValue == 0,
-        "останній invocation-owned legacyPrior scar збережено");
+        "Збережено слід останнього дефекту legacyPrior в межах конкретного виклику");
   check(context.metrics.get("discovery06.calls", 0) == 1 &&
         context.metrics.get("discovery06.productionProbe.calls", 0) == 1 &&
         context.metrics.get("legacyPrior.calls", 0) == 4,
-        "метрики Discovery06 відображають один production probe і чотири виклики");
+        "Метрики Discovery06 відображають одну виробничу пробу й чотири виклики");
 }
 
 proc testRouteIsolation() {
@@ -124,7 +124,7 @@ proc testRouteIsolation() {
 
   check(before.status == MonsterStatus.patch05Only &&
         after.status == MonsterStatus.discovery06Only,
-        "Stage11 Patch05 та Stage12 Discovery06 мають окремі status");
+        "Stage11 Patch05 та Stage12 Discovery06 мають окремі стани");
   check(before.branchTrace.size == 11 &&
         after.branchTrace.size == 12 &&
         after.branchTrace[11] == "DISCOVERY_06_VISIBLE_ONLY_LEGACY_PRIOR",
@@ -132,12 +132,12 @@ proc testRouteIsolation() {
   if before.branchTrace.size == 11 && after.branchTrace.size == 12 {
     for i in 0..10 {
       check(after.branchTrace[i] == before.branchTrace[i],
-            "історичний trace prefix Stage1–11 збережено");
+            "Збережено початок історичної траси Stage1–11");
     }
   }
 
   check(before.metrics.size == 11 && after.metrics.size == 14,
-        "Stage12 додає лише три нові metric keys");
+        "Stage12 додає лише три нові ключі метрик");
   for key in ["bootstrap.calls", "discovery01.calls", "patch01.calls",
               "discovery02.calls", "patch02.calls", "discovery03.calls",
               "patch03.calls", "discovery04.calls", "patch04.calls",
@@ -150,15 +150,15 @@ proc testRouteIsolation() {
   for k in 1..7 {
     check(hiddenByNearness(after.patch05HiddenStorage, k) ==
           hiddenByNearness(before.patch05HiddenStorage, k),
-          "corrected Patch05 hidden output не змінено");
+          "Виправлений результат Patch05 для прихованих крапель збережено");
     check(hiddenByNearness(after.discovery05HiddenStorage, k) ==
           hiddenByNearness(before.discovery05HiddenStorage, k),
-          "legacy Discovery05 scar не змінено");
+          "Збережено слід історичного дефекту Discovery05");
   }
 }
 
 proc main() {
-  writeln("Stage 12 DISCOVERY06: visible-only legacy prior history");
+  writeln("Stage 12 DISCOVERY06 — історичний пошук попередніх крапель лише серед видимих");
   testVisibleOnlyLegacyHelper();
   testDiscovery06ProductionAndExpectedRed();
   testRouteIsolation();
@@ -168,5 +168,5 @@ proc main() {
 
   writeln("STAGE_12_CHECKS=", checks);
   writeln("STAGE_12_DISCOVERY06_EXPECTED_RED=CONFIRMED");
-  halt("DISCOVERY06_EXPECTED_RED: legacyPrior cannot resolve nonpositive visible-history slots");
+  halt("DISCOVERY06_EXPECTED_RED: legacyPrior не знаходить позицій із недодатними номерами в історії видимих крапель");
 }

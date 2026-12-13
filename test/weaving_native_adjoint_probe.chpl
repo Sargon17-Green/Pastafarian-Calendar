@@ -1,12 +1,12 @@
-// Research only: sparse reverse-adjoint candidate counts, finite Native QA.
-// PC-BRANCH-CHAPEL-UKRAINIAN. No production or Stage6 claim.
+// Лише дослідження. Розріджений підрахунок кандидатів зворотним спряженим методом і скінченна нативна перевірка.
+// PC-BRANCH-CHAPEL-UKRAINIAN. Готовності виробничого коду чи прийняття етапу 6 не заявляємо.
 use BigInteger;
 use List;
 
 config const runMode = "finite";
 config const rankInput = "";
 config const rank0Input = "";
-// Research-only near-median probes; zero preserves the accepted median path.
+// Дослідні проби поблизу медіани. Нуль зберігає прийнятий медіанний шлях.
 config const rankDelta = 0;
 
 proc isCheckpoint(depth: int): bool {
@@ -75,16 +75,16 @@ proc weight(i: int, n: int, k: int, spec: GapSpec): bigint {
   }
   const start = max(i,q);
   if start > n then return new bigint(0);
-  // The lower-bound vector has support only at i, q, and n.
-  // Sum those at most three positions without allocating/scanning [0..n].
-  // Coincident positions use max, exactly as the original lower[] updates.
+  // Вектор нижніх меж може бути ненульовим лише в позиціях i, q та n.
+  // Підсумовуємо щонайбільше три позиції без виділення пам’яті чи обходу [0..n].
+  // За збігу позицій беремо максимум, як і в початкових оновленнях lower[].
   var required = spec.fixedSum;
   if i >= q {
     if i == n {
       if q == n then required += max(1, spec.tail);
       else required += 1;
     } else {
-      required += 2; // lower[i]=1 and lower[n]=1
+      required += 2; // lower[i]=1 і lower[n]=1
       if q == i && spec.tail > 1 then required += spec.tail - 1;
     }
   } else {
@@ -107,15 +107,15 @@ proc extendSpec(old: GapSpec, month: int, candidate: int): GapSpec {
   }
   return result;
 }
-// Exact T[i+1,p]=[p<=i]*weight(i), with trimmed sparse stored vectors.
+// Точна формула T[i+1,p]=[p<=i]*weight(i). Зберігаємо обрізані розріджені вектори.
 proc transfer(const ref previous: SparseVec, n: int, k: int,
               spec: GapSpec): SparseVec {
   var dense: [0..n+k] bigint;
   var cumulative = new bigint(0);
-  // In the empty-fixed-gap case, weight(i)=C(k-2+n-i,n-i) for i>=q.
-  // Advance adjacent coefficients by exact integer ratios instead of
-  // recomputing a full binomial product at every supported position.
-  // Keep the original path for short ranges, small k, and all other specs.
+  // Якщо фіксованих проміжків немає, то weight(i)=C(k-2+n-i,n-i) для i>=q.
+  // Переходимо між сусідніми коефіцієнтами за точними відношеннями цілих чисел.
+  // Так уникаємо повторного розрахунку всього біноміального добутку для кожної активної позиції.
+  // Для коротких діапазонів, малих k та решти умов зберігаємо початковий шлях.
   const firstActive = max(spec.q, previous.first);
   const useRecurrence = spec.fixedSum == 0 && spec.tail == 0 &&
                         k >= 8 && previous.values.size > 0 &&
@@ -139,14 +139,14 @@ proc transfer(const ref previous: SparseVec, n: int, k: int,
   }
   return pack(dense);
 }
-// The algebraic transpose (T^t v)[p]=sum_{i>=p} v[i+1]*weight(i).
+// Алгебричне транспонування (T^t v)[p]=sum_{i>=p} v[i+1]*weight(i).
 proc transpose(const ref after: SparseVec, n: int, k: int,
                spec: GapSpec): SparseVec {
   var dense: [0..n] bigint;
   var suffix = new bigint(0);
-  // Only indices overlapping the stored sparse vector can contribute.
-  // In the common empty-fixed-gap case, walk C(k-2+n-i,n-i) backwards
-  // using w(i-1)=w(i)*(k-1+n-i)/(n-i+1), with exact integer division.
+  // Внесок можливий лише за індексами, що належать збереженій частині розрідженого вектора.
+  // У типовому випадку без фіксованих проміжків обходимо C(k-2+n-i,n-i) у зворотному порядку
+  // за формулою w(i-1)=w(i)*(k-1+n-i)/(n-i+1) з точним цілочисловим діленням.
   const lowActive = max(spec.q, after.first-1);
   const highActive = min(n, after.first+after.values.size-2);
   const useRecurrence = spec.fixedSum == 0 && spec.tail == 0 &&
@@ -225,7 +225,7 @@ proc candidateBlocks(const ref lens: [?D] int,
     result[1] = dot(adjoint,states[1]);
   var partition = new bigint(0);
   for j in 1..m do partition += result[j];
-  if partition != total then halt("Reverse-adjoint candidate partition mismatch");
+  if partition != total then halt("Зворотний спряжений прохід дав інше розбиття кандидатів");
   return result;
 }
 proc take(c: int, const ref lens: [?D] int,
@@ -234,7 +234,7 @@ proc take(c: int, const ref lens: [?D] int,
           ref opened: int, ref closed: int, ref total: bigint,
           const ref ways: bigint) {
   if !eligible(c,lens,used,opened,closed) || ways <= 0 then
-    halt("Attempt to take an illegal or empty candidate");
+    halt("Спроба вибрати неприпустимого кандидата або порожню множину");
   for j in max(2,c)..D.high {
     specs[j] = extendSpec(specs[j],j,c);
     states[j] = transfer(states[j-1],sizes[j-1],lens[j],specs[j]);
@@ -243,7 +243,7 @@ proc take(c: int, const ref lens: [?D] int,
   if used[c] == 1 then opened += 1;
   if used[c] == lens[c] then closed += 1;
   total = ways;
-  if states[D.high].mass() != total then halt("Forward state and selected block differ");
+  if states[D.high].mass() != total then halt("Стан прямого проходу не узгоджується з вибраним блоком");
 }
 proc unrank(const ref lens: [?D] int, rank0: bigint): list(int) {
   const m = D.high;
@@ -253,7 +253,7 @@ proc unrank(const ref lens: [?D] int, rank0: bigint): list(int) {
   var used: [D] int;
   var opened = 0, closed = 0;
   var total = setup(lens,states,sizes,specs);
-  if rank0 < 0 || rank0 >= total then halt("Rank out of range");
+  if rank0 < 0 || rank0 >= total then halt("Ранг поза межами діапазону");
   var residual = rank0;
   var word = new list(int);
   for step in 1..sizes[m] {
@@ -269,9 +269,9 @@ proc unrank(const ref lens: [?D] int, rank0: bigint): list(int) {
         break;
       }
     }
-    if chosen == 0 then halt("Unrank selection failed");
+    if chosen == 0 then halt("Не вдалося зробити вибір під час відновлення за рангом");
   }
-  if residual != 0 || total != 1 then halt("Unrank terminal invariant failed");
+  if residual != 0 || total != 1 then halt("Порушено кінцевий інваріант відновлення за рангом");
   return word;
 }
 proc rankWord(const ref lens: [?D] int, const ref word: list(int)): bigint {
@@ -282,18 +282,18 @@ proc rankWord(const ref lens: [?D] int, const ref word: list(int)): bigint {
   var used: [D] int;
   var opened = 0, closed = 0;
   var total = setup(lens,states,sizes,specs);
-  if word.size != sizes[m] then halt("Rank word length mismatch");
+  if word.size != sizes[m] then halt("Під час визначення рангу не збігається довжина слова");
   var rank = new bigint(0);
   var step = 0;
   for c in word {
-    if c < 1 || c > m then halt("Rank word symbol outside family");
+    if c < 1 || c > m then halt("Під час визначення рангу знайдено символ поза родиною");
     const blocks = candidateBlocks(lens,states,sizes,specs,used,opened,closed,total);
     for earlier in 1..<c do rank += blocks[earlier];
     take(c,lens,states,sizes,specs,used,opened,closed,total,blocks[c]);
     step += 1;
     if isCheckpoint(step) then emitCheckpoint(step, total);
   }
-  if total != 1 then halt("Rank terminal invariant failed");
+  if total != 1 then halt("Порушено кінцевий інваріант визначення рангу");
   return rank;
 }
 proc csv(const ref seq: list(int)): string {
@@ -335,7 +335,7 @@ proc emitBlocks(const ref lens: [?D] int, const ref word: list(int)) {
     prefix.pushBack(c);
   }
 }
-// Research-only complete-word attempt; no Stage 6 or production claims.
+// Дослідна спроба побудувати повне слово. Виробничої готовності чи прийняття етапу 6 не заявляємо.
 proc runFullYear() {
   const lens: [1..45] int =
     [115,108,119,109,106,81,115,114,117,120,98,52,81,97,121,
@@ -343,7 +343,7 @@ proc runFullYear() {
      97,50,122,110,81,54,101,83,88,40,25,77,98,122,105];
   var days = 0;
   for k in lens do days += k;
-  if days != 4244 then halt("Full-year length lock mismatch");
+  if days != 4244 then halt("Довжина повного року відрізняється від зафіксованої");
   var specs: [1..45] GapSpec;
   var states: [1..45] SparseVec;
   var sizes: [1..45] int;
@@ -355,42 +355,42 @@ proc runFullYear() {
     writeln("NATIVE_MEDIAN_ROOT=",root);
   }
   if runMode == "selected-unrank" {
-    if rank0Input == "" then halt("Missing selected rank0Input");
+    if rank0Input == "" then halt("Немає вибраного значення rank0Input");
     const targetRank0 = new bigint(rank0Input);
-    if targetRank0 < 0 || targetRank0 >= root then halt("Selected rank out of range");
+    if targetRank0 < 0 || targetRank0 >= root then halt("Вибраний ранг поза межами діапазону");
     const word = unrank(lens,targetRank0);
     writeln("NATIVE_SELECTED_RANK0=",targetRank0);
     writeln("NATIVE_SELECTED_WORD=",csv(word));
     writeln("NATIVE_SELECTED_RESIDUAL=0");
     writeln("NATIVE_SELECTED_COMPLETE=1");
   } else if runMode == "selected-rank" {
-    if rank0Input == "" then halt("Missing expected selected rank0Input");
-    if rankInput == "" then halt("Missing selected rankInput witness");
+    if rank0Input == "" then halt("Відсутній очікуваний вхід rank0Input для вибраного випадку");
+    if rankInput == "" then halt("Немає контрольного слова rankInput для вибраного випадку");
     const expectedRank0 = new bigint(rank0Input);
-    if expectedRank0 < 0 || expectedRank0 >= root then halt("Expected selected rank out of range");
+    if expectedRank0 < 0 || expectedRank0 >= root then halt("Очікуваний вибраний ранг поза межами діапазону");
     var word = new list(int);
     for token in rankInput.split(",") {
-      if token == "" then halt("Empty selected rankInput field");
+      if token == "" then halt("Порожнє поле rankInput для вибраного випадку");
       word.pushBack(token:int);
     }
     const result = rankWord(lens,word);
     writeln("NATIVE_SELECTED_EXPECTED_RANK0=",expectedRank0);
     writeln("NATIVE_SELECTED_WORD=",csv(word));
     writeln("NATIVE_SELECTED_RESULT_RANK0=",result);
-    if result != expectedRank0 then halt("Selected reverse rank mismatch");
+    if result != expectedRank0 then halt("Зворотна перевірка вибраного рангу виявила розбіжність");
     writeln("NATIVE_SELECTED_COMPLETE=1");
   } else if runMode == "unrank" {
-    if rankDelta < -1 || rankDelta > 1 then halt("Unsupported research rankDelta");
+    if rankDelta < -1 || rankDelta > 1 then halt("Непідтримуване дослідне значення rankDelta");
     if rankDelta != 0 then writeln("NATIVE_NONMEDIAN_RANK_DELTA=",rankDelta);
     const word = unrank(lens,root / new bigint(2) + new bigint(rankDelta));
     writeln("NATIVE_MEDIAN_WORD=",csv(word));
     writeln("NATIVE_MEDIAN_RESIDUAL=0");
     writeln("NATIVE_MEDIAN_COMPLETE=1");
   } else if runMode == "rank" {
-    if rankInput == "" then halt("Missing rankInput witness");
+    if rankInput == "" then halt("Немає контрольного слова rankInput");
     var word = new list(int);
     for token in rankInput.split(",") {
-      if token == "" then halt("Empty rankInput field");
+      if token == "" then halt("Порожнє поле rankInput");
       word.pushBack(token:int);
     }
     const result = rankWord(lens,word);
@@ -398,7 +398,7 @@ proc runFullYear() {
     writeln("NATIVE_MEDIAN_RESULT_RANK=",result);
     writeln("NATIVE_MEDIAN_COMPLETE=1");
   } else {
-    halt("Unknown research runMode");
+    halt("Невідомий дослідний режим runMode");
   }
 }
 proc main() {
@@ -428,7 +428,7 @@ proc main() {
       families += 1;
       for r in 0..<(root:int) {
         const word = unrank(lens,new bigint(r));
-        if rankWord(lens,word) != new bigint(r) then halt("Finite roundtrip failed");
+        if rankWord(lens,word) != new bigint(r) then halt("Не вдалося виконати зворотне перетворення для скінченної родини");
         writeln("NATIVE_ADJOINT_WORD=",csvInt(lens),";",r,";",csv(word));
         emitBlocks(lens,word);
         words += 1;

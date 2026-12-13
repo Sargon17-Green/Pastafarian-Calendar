@@ -80,7 +80,7 @@ proc testProductionRoute() {
     const caseDescription = "delta=" + delta:string;
     check(ctx.discovery02Input == day &&
           ctx.discovery02LegacyOutput == oldDayTag(day),
-          "реальний виклик старого day-tag: " + caseDescription);
+          "Фактичний виклик старої мітки дня — " + caseDescription);
     check(ctx.status == MonsterStatus.discovery02Only &&
           ctx.phase == MonsterPhase.stoppedAtDiscovery02Boundary,
           "зупинка рівно на межі Discovery 02: " + caseDescription);

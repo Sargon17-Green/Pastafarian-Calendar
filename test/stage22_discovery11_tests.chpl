@@ -51,35 +51,35 @@ proc main() {
 
     check(actual.status == MonsterStatus.discovery11Only &&
           actual.phase == MonsterPhase.stoppedAtDiscovery11Boundary,
-          "Discovery11 boundary");
+          "Межа Discovery11");
     check(actual.discovery11VisibleDropCount == 46 &&
-          actual.discovery11PostStirCount == 12, "46 drops and 12 post-stirs");
+          actual.discovery11PostStirCount == 12, "46 крапель і 12 завершальних перемішувань");
     check(actual.branchTrace.size == 22 &&
           actual.branchTrace[20] == "PATCH_10_SNAPSHOT_BOWL_UPDATE" &&
           actual.branchTrace[21] == "DISCOVERY_11_ORDER_46_OVERWRITTEN_BY_POSTSTIR12",
-          "Stage21 handoff and Discovery11 trace");
+          "Передавання від Stage21 і трасування Discovery11");
     check(actual.metrics.get("discovery11.calls", 0) == 1 &&
           actual.metrics.get("discovery11.visibleDrop.calls", 0) == 46 &&
           actual.metrics.get("discovery11.permutation.calls", 0) == 46 &&
           actual.metrics.get("discovery11.bowlUpdate.calls", 0) == 46 &&
           actual.metrics.get("discovery11.postStir.calls", 0) == 12 &&
           actual.metrics.get("discovery11.overwriteDetected.calls", 0) == 1,
-          "Discovery11 metrics");
+          "Метрики Discovery11");
     check(actual.discovery11VisibleDrops[1] == actual.patch07Value,
-          "reuse accepted Stage21 first drop");
+          "Повторно використано прийняту першу краплю Stage21");
     check(actual.discovery11Drop46Value == actual.discovery11VisibleDrops[46] &&
           actual.discovery11Drop46Rank0 ==
             regularMod(actual.discovery11Drop46Value - 1, 720),
-          "drop46 normalized rank");
+          "Нормалізований ранг краплі 46");
     check(isPermutation(actual.discovery11OrderAtDrop46) &&
           isPermutation(actual.discovery11OverwrittenOrder),
-          "both orders are permutations");
+          "Обидва порядки є перестановками");
 
     writeln("STAGE_22_INPUT|", caseNumber, "|", c, "|", t, "|",
             actual.discovery11Drop46Value, "|", actual.discovery11Drop46Rank0);
 
     for i in 1..46 {
-      check(actual.discovery11VisibleDrops[i] > 0, "visible drop present");
+      check(actual.discovery11VisibleDrops[i] > 0, "Видима крапля наявна");
       writeln("STAGE_22_DROP|", caseNumber, "|", i, "|",
               actual.discovery11VisibleDrops[i]);
     }
@@ -88,11 +88,11 @@ proc main() {
       check(actual.discovery11PostStirSavedSums[stir] > 0 &&
             actual.discovery11PostStirOrderNumbers[stir] >= 1 &&
             actual.discovery11PostStirOrderNumbers[stir] <= 720,
-            "post-stir saved sum and bounded order number");
+            "Збережена сума й допустимий номер порядку після завершального перемішування");
       var order: [1..6] int;
       for position in 1..6 do
         order[position] = actual.discovery11PostStirOrders[stir, position];
-      check(isPermutation(order), "post-stir order is a permutation");
+      check(isPermutation(order), "Порядок після завершального перемішування є перестановкою");
       writeln("STAGE_22_POSTSTIR|", caseNumber, "|", stir, "|",
               actual.discovery11PostStirSavedSums[stir], "|",
               actual.discovery11PostStirOrderNumbers[stir]);
@@ -106,9 +106,9 @@ proc main() {
         orderDiffers = true;
       }
       check(actual.discovery11PostStirOrders[12, position] == overwritten,
-            "final mutable order is post-stir 12");
+            "Остаточний змінний порядок відповідає 12-му завершальному перемішуванню");
       check(actual.discovery11QueryOrder[position] == overwritten,
-            "query order uses overwritten post-stir 12");
+            "Запит використовує порядок після перезапису 12-м завершальним перемішуванням");
       writeln("STAGE_22_ORDER|", caseNumber, "|", position, "|",
               at46, "|", overwritten);
     }
@@ -121,7 +121,7 @@ proc main() {
       const overwrittenNext = nextInOrder(actual.discovery11QueryOrder, queriedId);
       check(correctNext >= 1 && correctNext <= 6 &&
             overwrittenNext >= 1 && overwrittenNext <= 6,
-            "successor lookup resolves bowl ID");
+            "Пошук наступника визначає ідентифікатор чаші");
       if correctNext == overwrittenNext {
         successorControls += 1;
       } else {
@@ -132,20 +132,20 @@ proc main() {
     }
 
     for bowlId in 1..6 {
-      check(actual.discovery11FinalBowls[bowlId] > 0, "final bowl is positive");
+      check(actual.discovery11FinalBowls[bowlId] > 0, "Кінцевий вміст чаші додатний");
       writeln("STAGE_22_FINAL_BOWL|", caseNumber, "|", bowlId, "|",
               actual.discovery11FinalBowls[bowlId]);
     }
   }
 
-  check(overwrittenCases == 6, "drop46 order overwritten in all six cases");
+  check(overwrittenCases == 6, "Порядок краплі 46 перезаписано в усіх шести випадках");
   writeln("STAGE_22_COVERAGE|order_overwritten=", overwrittenCases,
           "/6|successor_mismatch=", successorMismatches,
           "/36|controls=", successorControls, "/36");
   check(successorMismatches == 30 && successorControls == 6,
-        "expected-red successor coverage");
+        "Охоплення очікуваних розбіжностей вибору наступника");
   check(successorMismatches == 36 - successorControls,
-        "successor mismatch/control partition");
+        "Розподіл розбіжностей вибору наступника й контрольних збігів");
   if failures != 0 {
     halt("STAGE_22_UNEXPECTED_FAILURE");
   }

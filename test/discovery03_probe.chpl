@@ -1,5 +1,5 @@
-// DISCOVERY 03: bounded, independent research only. This is NOT Stage 6 acceptance.
-// No expected-red is asserted without a real, reproduced mismatch.
+// DISCOVERY 03. Лише обмежене незалежне дослідження. Прийняття етапу 6 не засвідчує.
+// Очікувану відмову фіксуємо тільки за реально відтвореної розбіжності.
 use BigInteger;
 use Map;
 use List;
@@ -23,9 +23,9 @@ proc check(condition: bool, description: string) {
   }
 }
 
-// Direct exhaustive enumeration: never call the implementation's counter
-// to generate expected triples. Positive compositions are lexicographically
-// ordered by their first, then second part.
+// Прямий повний перебір. Не викликаємо лічильник перевірюваної реалізації,
+// щоб сформувати очікувані трійки. Додатні впорядковані розбиття впорядковуємо лексикографічно
+// за першою, потім за другою частиною.
 proc probeCutletCompositions(total: int, requiredBoundary: int) {
   var tested: CutletPartitionCounter;
   tested.totalGaps = total;
@@ -57,7 +57,7 @@ proc probeCutletCompositions(total: int, requiredBoundary: int) {
         ", B=" + requiredBoundary:string);
 }
 
-// Independent exhaustive two-slot bounded compositions.
+// Незалежний повний перебір обмежених упорядкованих розбиттів на дві частини.
 proc probeBoundedCompositions(total: int, lower: int, upper: int) {
   var tested: BoundedCompositionCounter;
   tested.totalValue = total;
@@ -79,10 +79,10 @@ proc probeBoundedCompositions(total: int, lower: int, upper: int) {
         "Місяці: незалежна потужність");
 }
 
-// For two months of length 4, first opening forces position 0 to month 1,
-// and first closing forces position 7 to month 2. Any three of positions
-// 1..6 are the other month-1 positions: C(6,3)=20 legal weavings.
-// This uses enumeration of positions, not the tested DP recurrence.
+// Для двох місяців по 4 дні перше відкриття закріплює позицію 0 за місяцем 1,
+// а перше закриття закріплює позицію 7 за місяцем 2. Для місяця 1 обираємо ще три
+// з позицій 1..6. Отже, маємо C(6,3)=20 допустимих плетінь.
+// Для цього перебираємо позиції без використання перевірюваної рекурентної формули.
 proc probeWeaving() {
   var lengths = new list(int);
   lengths.pushBack(4);
@@ -132,7 +132,7 @@ proc probeWeaving() {
         "Плетиво: всі і тільки допустимі перестановки");
 }
 
-// Previously documented scars serve ONLY as controls, not as new witnesses.
+// Раніше задокументовані сліди дефектів слугують ЛИШЕ для контролю. Новими свідченнями їх не вважаємо.
 proc probeHistoricalControls() {
   for multiplier in -2..2 {
     const raw = new bigint(multiplier) * M;
@@ -153,10 +153,10 @@ proc probeHistoricalControls() {
 }
 
 
-// A distinct family from the two-month C(6,3) fixture: three months of
-// four days. Generate every 4+4+4 word lexicographically, then filter
-// complete words by their opening and closing positions. This never invokes
-// the implementation's legalMove or dynamic-programming state.
+// Окрема родина, відмінна від двомісячного прикладу C(6,3). Беремо три місяці
+// по чотири дні. Генеруємо кожне слово 4+4+4 в лексикографічному порядку, потім відбираємо
+// повні слова за позиціями відкриття й закриття. Для цього не використовуємо
+// ані процедури legalMove цієї реалізації, ані стану її динамічного розрахунку.
 proc enumerateTripletWeavings(ref positions: [0..11] int,
                               step: int, used1: int, used2: int, used3: int,
                               ref oracle: list(string)) {
@@ -215,9 +215,9 @@ proc probeThreeMonthWeaving() {
 }
 
 
-// Separate asymmetrical month family 2+3+4: direct full-word enumeration.
-// Do not derive the oracle from WeavingCounter.legalMove/countState/unrank1.
-// The distinct first/last occurrence orders define validity.
+// Окрема асиметрична родина місяців 2+3+4. Безпосередньо перебираємо всі повні слова.
+// Не виводити еталон із методів WeavingCounter.legalMove/countState/unrank1.
+// Допустимість визначають порядки перших та останніх появ різних місяців.
 proc enumerateUnequalTriplets(ref positions: [0..8] int,
                               step: int, used1: int, used2: int, used3: int,
                               ref candidateCount: int,
@@ -287,12 +287,12 @@ proc probeUnequalThreeMonthWeaving() {
 }
 
 
-// Four distinct months, two days each. All 8!/(2!)^4=2520
-// multiset words are enumerated directly. A word is legal only when
-// the first and last occurrences both follow month order 1,2,3,4.
-// With two occurrences per month, the independent legal count is
+// Чотири різні місяці по два дні. Безпосередньо перебираємо всі 8!/(2!)^4=2520
+// слів мультимножини. Слово допустиме лише тоді, коли
+// перші й останні появи місяців відбуваються в порядку 1,2,3,4.
+// За двох появ кожного місяця незалежний підрахунок допустимих слів дає
 // Catalan(4) = binomial(8,4) - binomial(8,3) = 14.
-// No WeavingCounter transitions are consulted while generating the oracle.
+// Для побудови еталона не використовуємо переходів WeavingCounter.
 proc enumerateFourShortMonthWeavings(ref positions: [0..7] int,
                                      step: int,
                                      used1: int, used2: int,
@@ -373,9 +373,9 @@ proc probeFourShortMonthWeavings() {
 
 
 
-// Independent asymmetrical four-month family 2+2+3+3. The oracle is
-// assembled by complete lexicographic word enumeration, then an independent
-// first/last-occurrence filter. Production DP transitions are not consulted.
+// Незалежна асиметрична чотиримісячна родина 2+2+3+3. Еталон будуємо
+// повним лексикографічним перебором слів із подальшим незалежним
+// відбором за першими й останніми появами. Виробничих динамічних переходів не використовуємо.
 proc enumerateFourUnequalMonthWeavings(ref positions: [0..9] int,
                                        step: int,
                                        used1: int, used2: int,
@@ -457,10 +457,10 @@ proc probeFourUnequalMonthWeavings() {
 }
 
 
-// Independent four-month bridge shape 2+3+3+2. Complete words are generated
-// lexicographically by residual multiplicities; legality is calculated only
-// from first/last occurrences in each finished word. The tested DP engine is
-// never used to construct the expected ordered oracle.
+// Незалежна чотиримісячна родина 2+3+3+2. Повні слова будуємо
+// у лексикографічному порядку за залишковими кратностями. Допустимість визначаємо лише
+// за першими й останніми появами у завершеному слові. Під час побудови впорядкованого
+// еталонного переліку не використовуємо перевірюваного механізму динамічного програмування.
 proc enumerateFourBridgeMonthWeavings(ref positions: [0..9] int,
                                       step: int,
                                       used1: int, used2: int,
@@ -542,9 +542,9 @@ proc probeFourBridgeMonthWeavings() {
 }
 
 
-// Four-month inward-heavy family 3+2+3+2. The expected list comes from
-// lexicographic multiset enumeration and final-word opening/closing checks,
-// without querying the production DP counter or its legalMove transitions.
+// Чотиримісячна родина 3+2+3+2. Очікуваний перелік отримуємо
+// лексикографічним перебором мультимножини та перевіркою відкриттів і закриттів у готових словах,
+// без звернення до виробничого динамічного лічильника чи його переходів legalMove.
 proc enumerateFourInnerMonthWeavings(ref positions: [0..9] int,
                                      step: int,
                                      used1: int, used2: int,
@@ -628,10 +628,10 @@ proc probeFourInnerMonthWeavings() {
 
 
 
-// New asymmetrical, longer four-month family: lengths 2+3+4+2.
-// Expected ranks come from full lexicographic multiset-word enumeration;
-// each *completed* word is independently filtered by first/last occurrence
-// positions. No production WeavingCounter recurrence builds this oracle.
+// Нова довша асиметрична чотиримісячна родина з довжинами 2+3+4+2.
+// Очікувані ранги отримуємо повним лексикографічним перебором слів мультимножини.
+// Кожне *завершене* слово незалежно перевіряємо за позиціями перших
+// та останніх появ. Виробнича рекурентна формула WeavingCounter не бере участі в побудові еталона.
 proc enumerateFourExpandedMonthWeavings(ref positions: [0..10] int,
                                         step: int,
                                         used1: int, used2: int,
@@ -712,10 +712,10 @@ proc probeFourExpandedMonthWeavings() {
   }
 }
 
-// Independent fifth-month dimension: five months of length two.
-// Generate complete words in lexical order from remaining multiplicities,
-// filter by increasing first/last occurrence only after completion. The
-// expected oracle never invokes production DP transitions or unrank1.
+// Окремо додаємо п’ятий вимір. Беремо п’ять місяців по два дні.
+// Будуємо повні слова в лексикографічному порядку за залишковими кратностями.
+// Лише після завершення відбираємо слова за зростанням перших і останніх появ. Очікуваний
+// еталон не викликає виробничих переходів динамічного програмування чи unrank1.
 proc enumerateFiveShortMonthWeavings(ref positions: [0..9] int,
                                      step: int,
                                      ref used: [1..5] int,
@@ -782,10 +782,10 @@ proc probeFiveShortMonthWeavings() {
 }
 
 
-// Five months with asymmetric lengths 2+2+2+2+3 (11 positions).
-// Independent reference: enumerate complete multiset words lexicographically,
-// then filter by first/last occurrence order. This never uses production DP
-// transitions to build the expected ordered words.
+// П’ять місяців неоднакової довжини 2+2+2+2+3 (11 позицій).
+// Незалежний еталон. Перебираємо повні слова мультимножини в лексикографічному порядку,
+// потім відбираємо їх за порядком перших і останніх появ. Виробничі динамічні
+// переходи не використовуємо для побудови очікуваної послідовності слів.
 proc enumerateFiveUnequalMonthWeavings(ref positions: [0..10] int,
                                        step: int,
                                        ref used: [1..5] int,
@@ -854,11 +854,11 @@ proc probeFiveUnequalMonthWeavings() {
 }
 
 
-// Independent fifth-month probe with the three-day month in position 4:
-// lengths 2+2+2+3+2 (11 positions). The reference recursively enumerates
-// *complete* multiset words in lexicographic order, then checks the order
-// of first and last appearances. No production DP transitions, cached
-// counts, or unrank calls construct the expected oracle.
+// Незалежна п’ятимісячна проба з триденним місяцем на четвертій позиції.
+// Довжини 2+2+2+3+2 (11 позицій). Еталон рекурсивно перебирає
+// усі *повні* слова мультимножини в лексикографічному порядку, а потім звіряє порядок
+// перших та останніх появ. Не використовуємо виробничі переходи динамічного програмування,
+// значення з кешу чи відновлення за рангом для побудови еталона.
 proc enumerateFiveMiddleUnequalMonthWeavings(ref positions: [0..10] int,
                                              step: int,
                                              ref used: [1..5] int,
@@ -926,10 +926,10 @@ proc probeFiveMiddleUnequalMonthWeavings() {
 }
 
 
-// Independent five-month family with the three-day month in position 3:
-// lengths 2+2+3+2+2 (11 positions). Generate every complete multiset word
-// lexicographically, then filter by first/last occurrence order. The oracle
-// never consults production DP transitions, cached counts, or unrank calls.
+// Незалежна п’ятимісячна родина з триденним місяцем на третій позиції.
+// Довжини 2+2+3+2+2 (11 позицій). Генеруємо кожне повне слово мультимножини
+// в лексикографічному порядку, далі відбираємо за порядком перших і останніх появ. Еталон
+// не використовує виробничих динамічних переходів, кешованих кількостей чи відновлення за рангом.
 proc enumerateFiveInnerUnequalMonthWeavings(ref positions: [0..10] int,
                                             step: int,
                                             ref used: [1..5] int,
@@ -1001,7 +1001,7 @@ proc probeFiveInnerUnequalMonthWeavings() {
 // (1+x+x^2)^4: 1,4,10,16,19,16,10,4,1 (суми 8..16).
 // Прямий лексикографічний перебір не використовує DP для еталону.
 // 81 порівняння рангів + 11 потужностей = 92 нові твердження.
-// Очікувано 2610 загалом; не Native PASS і не історичний Legacy witness.
+// Очікуємо загалом 2610. Успіху нативної перевірки й історичного дефекту не засвідчує.
 proc probeFourSlotBoundedCompositions() {
   for total in 7..17 {
     var tested: BoundedCompositionCounter;
@@ -1147,7 +1147,7 @@ proc probeFiveCutletPartitions() {
 // Коефіцієнти (1+x+x^2)^6 для сум 12..24:
 // 1,6,21,50,90,126,141,126,90,50,21,6,1.
 // 729 рангів + 15 потужностей = 744 твердження; очікувано 5811 загалом.
-// Дослідження: не Native PASS, не історичний свідок і не Stage 6.
+// Дослідження не засвідчує успіху нативної перевірки, історичного дефекту чи прийняття етапу 6.
 proc probeSixSlotBoundedCompositions() {
   for total in 11..25 {
     var tested: BoundedCompositionCounter;
@@ -1186,7 +1186,7 @@ proc probeSixSlotBoundedCompositions() {
 // Повні лексикографічні списки звірено також прямим перебором кортежів.
 // C(N-1,5) без межі, C(N-2,4) з межею; нуль при N<6.
 // 45 родин, 1260 рангів, 1305 тверджень; очікувано 7116 загалом.
-// Дослідження, не історичний Legacy witness і не приймання Stage 6.
+// Лише дослідження. Історичного свідчення дефекту й прийняття етапу 6 не засвідчує.
 proc probeSixCutletPartitions() {
   for total in 5..10 {
     for boundary in -1..(total-1) {
@@ -1324,7 +1324,7 @@ proc probeSevenCutletPartitions() {
 // не рекурсія DP. Коефіцієнти (1+x+x^2)^5 для зміщених сум:
 // 1,5,15,30,45,51,45,30,15,5,1.
 // 486 рангів + 36 потужностей = 522 твердження; разом 10141.
-// Збереження одного memo між конфігураціями перевіряє ізоляцію ключів.
+// Збереження одного кешу між конфігураціями перевіряє ізоляцію ключів.
 // Дослідження, не історичний свідок і не приймання Stage 6.
 proc probeShiftedBoundedCache() {
   var tested: BoundedCompositionCounter;
@@ -1361,10 +1361,10 @@ proc probeShiftedBoundedCache() {
 }
 
 
-// Same-instance CutletPartitionCounter reconfiguration across multiple axes.
-// The oracle scans every divider mask in descending order, filters exactly
-// slots-1 internal dividers and the required boundary, then derives parts.
-// One memo is retained through A->B->C->D->E->A; no cache clear is allowed.
+// Переналаштовуємо той самий екземпляр CutletPartitionCounter за кількома параметрами.
+// Еталон перебирає всі маски роздільників у спадному порядку, відбирає рівно
+// slots-1 внутрішніх роздільників і потрібну межу, а тоді відновлює частини.
+// Зберігаємо одну таблицю результатів протягом A->B->C->D->E->A. Кеш очищати заборонено.
 proc probeCutletCacheCase(ref tested: CutletPartitionCounter,
                           total: int, slots: int, boundary: int,
                           expectedCount: int, caseName: string) {
@@ -1415,7 +1415,7 @@ proc probeCutletCacheReconfiguration() {
   probeCutletCacheCase(tested, 9, 4, 2, 21, "C 9/4/2");
   probeCutletCacheCase(tested, 10, 4, 4, 28, "D 10/4/4");
   probeCutletCacheCase(tested, 9, 5, 4, 35, "E 9/5/4");
-  probeCutletCacheCase(tested, 9, 4, -1, 56, "A restored");
+  probeCutletCacheCase(tested, 9, 4, -1, 56, "Відновлено A");
 }
 
 proc main() {
@@ -1449,6 +1449,6 @@ proc main() {
   probeHistoricalControls();
   writeln("DISCOVERY03_PROBE_CHECKS=", checks);
   writeln("DISCOVERY03_PROBE_FAILURES=", failures);
-  if failures != 0 then halt("Дослідний оракул знайшов розбіжність; потрібна перевірка, а не автоматичне expected-red.");
+  if failures != 0 then halt("Дослідний еталон виявив розбіжність. Для підтвердження очікуваної помилки потрібна перевірка.");
   writeln("DISCOVERY03_PROBE_RESULT=NO_WITNESS_IN_TESTED_FAMILIES");
 }

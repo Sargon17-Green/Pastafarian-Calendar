@@ -52,10 +52,10 @@ proc testLegacyUnrankValidDomain() {
 
   check(first.hasOrder && !first.outOfRange &&
         sameOrder(first.order, normativeFirst),
-        "rank0=0 תואם לתמורה הלקסיקוגרפית הראשונה");
+        "Ранг rank0=0 відповідає першій лексикографічній перестановці");
   check(last.hasOrder && !last.outOfRange &&
         sameOrder(last.order, normativeLast),
-        "rank0=719 תואם לתמורה הלקסיקוגרפית האחרונה");
+        "Ранг rank0=719 відповідає останній лексикографічній перестановці");
 }
 
 proc testDiscovery08RawRankRoute() {
@@ -68,42 +68,42 @@ proc testDiscovery08RawRankRoute() {
     check(before.status == MonsterStatus.patch07Only &&
           after.status == MonsterStatus.discovery08Only &&
           after.phase == MonsterPhase.stoppedAtDiscovery08Boundary,
-          "Discovery08 נכנס דרך Patch07 ועוצר בגבול עצמאי");
+          "Discovery08 починається з Patch07 і зупиняється на власній межі");
     check(after.discovery08DropValue == before.patch07Value &&
           after.discovery08RawRank0 == after.discovery08DropValue - 1,
-          "הקריאה ההיסטורית מעבירה dropValue-1 ללא נרמול");
+          "Історичний виклик передає dropValue-1 без нормалізації");
     check(after.discovery08RawRank0 > 719 &&
           after.discovery08OutOfRange &&
           !after.discovery08HasOrder,
-          "ה-rank הגולמי מחוץ לתחום 0..719 ואין סדר קערות");
+          "Ненормалізований ранг поза межами 0..719, порядок чаш відсутній");
     check(after.patch07VisibleDropHasValue &&
           after.patch07GrindsCompleted == 11 &&
           after.patch07Value == before.patch07Value,
-          "תוצאת Stage15 הירוקה נשמרת ללא שינוי");
+          "Збережено без змін успішний результат Stage15");
     check(!after.discovery07VisibleDropHasValue &&
           after.discovery07GrindsCompleted == 10 &&
           after.discovery07MissingGrindIndex == 11 &&
           after.discovery07PartialValue == before.discovery07PartialValue,
-          "ראיית expected-red של Stage14 נשמרת");
+          "Доказ очікуваної розбіжності Stage14 збережено");
     check(after.discovery06ExpectedRedCount == 3 &&
           after.discovery06MatchCount == 0 &&
           after.discovery06MissingSlots[1] == 0 &&
           after.discovery06MissingSlots[2] == -2 &&
           after.discovery06MissingSlots[3] == -6,
-          "צלקת Stage12 נשמרת");
+          "Збережено слід дефекту Stage12");
     check(after.patch06HiddenMappingCount == before.patch06HiddenMappingCount &&
           after.patch06PositiveReadCount == before.patch06PositiveReadCount &&
           after.legacyPriorInvocationCount == before.legacyPriorInvocationCount,
-          "מיפוי Stage13 וקריאות LegacyPrior נשמרים");
+          "Збережено зіставлення Stage13 і виклики LegacyPrior");
     check(before.branchTrace.size == 15 &&
           after.branchTrace.size == 16 &&
           after.branchTrace[15] == "DISCOVERY_08_RAW_DROP_MINUS_ONE_RANK",
-          "נוספה רק נקודת trace אחת עבור Discovery08");
+          "Для Discovery08 додано лише одну точку трасування");
     check(before.metrics.size == 20 &&
           after.metrics.size == 22 &&
           after.metrics.get("discovery08.calls", 0) == 1 &&
           after.metrics.get("legacyPermutationUnrank0.calls", 0) == 1,
-          "נוספו רק שתי מדידות Discovery08");
+          "Додано лише два вимірювання Discovery08");
 
     var outOfRangeFlag = 0;
     var hasOrderFlag = 0;
@@ -116,7 +116,7 @@ proc testDiscovery08RawRankRoute() {
 }
 
 proc main() {
-  writeln("Stage 16 DISCOVERY08: raw drop-1 sent to zero-based permutation unranker");
+  writeln("Stage 16 DISCOVERY08 — відновлення перестановки за ненормалізованим рангом drop-1 із відліком від нуля");
   testLegacyUnrankValidDomain();
   testDiscovery08RawRankRoute();
 
@@ -125,5 +125,5 @@ proc main() {
 
   writeln("STAGE_16_CHECKS=", checks);
   writeln("STAGE_16_DISCOVERY08_EXPECTED_RED=CONFIRMED");
-  halt("DISCOVERY08_EXPECTED_RED: raw drop-1 rank is outside 0..719");
+  halt("DISCOVERY08_EXPECTED_RED: ненормалізований ранг drop-1 поза межами 0..719");
 }

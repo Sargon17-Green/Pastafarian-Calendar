@@ -1,0 +1,47 @@
+name: Chapel — перевірка локалізованих тестів етапу 55
+on:
+  push:
+    branches:
+      - 'qa/chapel-ukrainian-stage55-language-20261213'
+    paths:
+      - '.github/workflows/chapel-stage55-text.yml'
+      - 'test/run_stage55_text.sh'
+permissions:
+  contents: read
+jobs:
+  text:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Встановити точну версію Chapel 2.10.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/chapel-text-setup"
+          exec > >(tee "$RUNNER_TEMP/chapel-text-setup/install.log") 2>&1
+          package=chapel-2.10.0-1.ubuntu24.amd64.deb
+          curl --fail --location --silent --show-error --retry 3 --max-time 300 "https://github.com/chapel-lang/chapel/releases/download/2.10.0/$package" -o "$RUNNER_TEMP/$package"
+          printf '%s  %s\n' 8e2c0179f553bbb86eb3b5a064ca16253ea00f939e1371cb5502e35861aba30f "$RUNNER_TEMP/$package" | sha256sum -c -
+          sudo timeout --kill-after=10s 300s apt-get update -qq
+          sudo timeout --kill-after=10s 1800s apt-get install -y "$RUNNER_TEMP/$package"
+          rm -- "$RUNNER_TEMP/$package"
+      - name: Перевірити 33 файли компілятором Chapel без генерації коду
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash test/run_stage55_text.sh 2>&1 | tee "$RUNNER_TEMP/chapel-text.log"
+          grep -Fxq 'STAGE55_TEXT_CHAPEL=PASS|files=33' "$RUNNER_TEMP/chapel-text.log"
+      - name: Зберегти журнали й коди завершення
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage55-text
+          path: |
+            ${{ runner.temp }}/chapel-text.log
+            ${{ runner.temp }}/chapel-text/
+            ${{ runner.temp }}/chapel-text-setup/
+          if-no-files-found: error
+          retention-days: 30

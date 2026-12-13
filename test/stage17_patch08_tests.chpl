@@ -64,56 +64,56 @@ proc testPatch08Normalization() {
     check(before.status == MonsterStatus.discovery08Only &&
           after.status == MonsterStatus.patch08Only &&
           after.phase == MonsterPhase.stoppedAtPatch08Boundary,
-          "Patch08 נכנס דרך Discovery08 ועוצר בגבול עצמאי");
+          "Patch08 починається з Discovery08 і зупиняється на власній межі");
     check(after.patch08DropValue == before.discovery08DropValue &&
           after.patch08DropValue == after.patch07Value,
-          "Patch08 משתמש באותו ערך טיפה מאושר");
+          "Patch08 використовує те саме прийняте значення краплі");
     check(after.patch08OneBasedOrderNumber == expectedOneBased &&
           after.patch08OneBasedOrderNumber >= 1 &&
           after.patch08OneBasedOrderNumber <= 720,
-          "השלב הראשון ממיר למספר סדר חד-מבוססי 1..720");
+          "Перший крок дає порядковий номер у межах 1..720 з відліком від одиниці");
     check(after.patch08LegacyRank0 == expectedRank0 &&
           after.patch08LegacyRank0 >= 0 &&
           after.patch08LegacyRank0 <= 719,
-          "השלב השני ממיר למיקום אפס-מבוססי תקין");
+          "Другий крок дає допустиму позицію з відліком від нуля");
     check(after.patch08HasOrder && !after.patch08OutOfRange &&
           isPermutation(after.patch08Order),
-          "oldPermutationUnrank0 מחזיר תמורה תקינה לאחר הנרמול");
+          "oldPermutationUnrank0 повертає допустиму перестановку після нормалізації");
     check(sameOrder(after.patch08Order, expectedOrder),
-          "סדר הקערות תואם ל-oracle הנורמטיבי");
+          "Порядок чаш відповідає нормативному еталону");
     check(after.discovery08RawRank0 == after.discovery08DropValue - 1 &&
           after.discovery08RawRank0 > 719 &&
           after.discovery08OutOfRange &&
           !after.discovery08HasOrder,
-          "ראיית ה-expected-red של Stage16 נשמרת");
+          "Доказ очікуваної розбіжності Stage16 збережено");
     check(after.patch07VisibleDropHasValue &&
           after.patch07GrindsCompleted == 11 &&
           after.patch07Value == before.patch07Value,
-          "תוצאת Stage15 נשמרת");
+          "Збережено результат Stage15");
     check(!after.discovery07VisibleDropHasValue &&
           after.discovery07GrindsCompleted == 10 &&
           after.discovery07MissingGrindIndex == 11 &&
           after.discovery07PartialValue == before.discovery07PartialValue,
-          "ראיית Stage14 נשמרת");
+          "Доказ Stage14 збережено");
     check(after.discovery06ExpectedRedCount == 3 &&
           after.discovery06MatchCount == 0 &&
           after.discovery06MissingSlots[1] == 0 &&
           after.discovery06MissingSlots[2] == -2 &&
           after.discovery06MissingSlots[3] == -6,
-          "צלקת Stage12 נשמרת");
+          "Збережено слід дефекту Stage12");
     check(after.patch06HiddenMappingCount == before.patch06HiddenMappingCount &&
           after.patch06PositiveReadCount == before.patch06PositiveReadCount &&
           after.legacyPriorInvocationCount == before.legacyPriorInvocationCount,
-          "מיפוי Stage13 וקריאות LegacyPrior נשמרים");
+          "Збережено зіставлення Stage13 і виклики LegacyPrior");
     check(before.branchTrace.size == 16 &&
           after.branchTrace.size == 17 &&
           after.branchTrace[16] == "PATCH_08_ONE_BASED_RANK_NORMALIZATION",
-          "נוספה רק נקודת trace אחת עבור Patch08");
+          "Для Patch08 додано лише одну точку трасування");
     check(before.metrics.size == 22 &&
           after.metrics.size == 24 &&
           after.metrics.get("patch08.calls", 0) == 1 &&
           after.metrics.get("patch08PermutationOrder.calls", 0) == 1,
-          "נוספו רק שתי מדידות Patch08");
+          "Додано лише два вимірювання Patch08");
 
     var hasOrderFlag = 0;
     var outOfRangeFlag = 0;
@@ -131,7 +131,7 @@ proc testPatch08Normalization() {
 }
 
 proc main() {
-  writeln("Stage 17 PATCH08: explicit one-based modulo normalization");
+  writeln("Stage 17 PATCH08 — явна нормалізація за модулем із відліком від одиниці");
   testPatch08Normalization();
   if failures != 0 then halt("STAGE_17_PATCH08_FAILED: кількість помилок=" + failures:string);
   writeln("STAGE_17_CHECKS=", checks);

@@ -21,8 +21,8 @@ proc main() {
   const expectedYear = gates.year5000(calculationDay);
   const firstDay = expectedYear.openGateDay + 1;
 
-  // Independent diagnostic gate instance: preserve the API's original cache state.
-  // This isolates target-year lookup from the expensive full structure build.
+  // Окремий діагностичний екземпляр воріт зберігає початковий стан кешу API.
+  // Так відокремлюємо пошук цільового року від витратної побудови повної структури.
   {
     var diagnosticGates: GateOracle;
     const diagnosticAnchor = diagnosticGates.year5000(calculationDay);
@@ -37,13 +37,13 @@ proc main() {
     check(diagnosticAnchor.number == expectedYear.number &&
           diagnosticAnchor.openGateDay == expectedYear.openGateDay &&
           diagnosticAnchor.closeGateDay == expectedYear.closeGateDay,
-          "diagnostic anchor equals original anchor");
+          "Діагностичний якір збігається з початковим");
     check(resolved.number == expectedYear.number &&
           resolved.openGateDay == expectedYear.openGateDay &&
           resolved.closeGateDay == expectedYear.closeGateDay,
-          "isolated target-year lookup equals year5000 boundaries");
+          "Окремий пошук цільового року дає межі year5000");
     try! stdout.flush();
-    if failures != 0 then halt("Isolated target-year diagnostic failed.");
+    if failures != 0 then halt("Не пройдено окрему перевірку цільового року.");
   }
 
   writeln("YEAR_BOUNDARY_CALENDAR_DATE_API_BEGIN");
@@ -64,18 +64,18 @@ proc main() {
   writeln("YEAR_BOUNDARY_API_ACTUAL_DAY_IN_MONTH=", actual.dayInMonth);
 
   check(actual.yearNumber == expectedYear.number,
-        "calendarDate resolves the same year as year5000");
+        "calendarDate визначає той самий рік, що й year5000");
   check(actual.dayInCutlet == 1,
-        "first day of year starts at cutlet day one");
+        "У перший день року номер дня котлети дорівнює одиниці");
   check(actual.dayInMonth == 1,
-        "first day of year starts at month day one");
+        "У перший день року номер дня місяця дорівнює одиниці");
   check(actual.cutletName != "",
-        "calendarDate returns a nonempty Ukrainian cutlet name");
+        "calendarDate повертає непорожню українську назву котлети");
   check(actual.monthName != "",
-        "calendarDate returns a nonempty Ukrainian month name");
+        "calendarDate повертає непорожню українську назву місяця");
 
   writeln("YEAR_BOUNDARY_API_CHECKS=", checks);
   writeln("YEAR_BOUNDARY_API_FAILURES=", failures);
-  if failures != 0 then halt("Checked calendarDate API probe failed.");
+  if failures != 0 then halt("Не пройдено перевірку API calendarDate з увімкненим контролем.");
   writeln("YEAR_BOUNDARY_CALENDAR_DATE_API_RESULT=PASS");
 }

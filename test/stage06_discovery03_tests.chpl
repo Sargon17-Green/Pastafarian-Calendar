@@ -41,7 +41,7 @@ proc testPreviousRoutes() {
         bootstrap.branchTrace.size == 1 &&
         bootstrap.metrics.size == 1 &&
         !bootstrap.metrics.contains("discovery03.calls"),
-        "Bootstrap נשאר מבודד");
+        "Bootstrap залишається ізольованим");
 
   const discovery01 = makeDiscovery01Context(f, f, M);
   check(discovery01.status == MonsterStatus.discoveryOnly &&
@@ -49,7 +49,7 @@ proc testPreviousRoutes() {
         discovery01.branchTrace.size == 2 &&
         discovery01.metrics.size == 2 &&
         !discovery01.metrics.contains("discovery03.calls"),
-        "Discovery 01 והצלקת הישנה נשמרים");
+        "Збережено Discovery 01 і слід попереднього дефекту");
 
   const patch01 = makePatch01Context(f, f, M);
   check(patch01.status == MonsterStatus.patch01Only &&
@@ -58,7 +58,7 @@ proc testPreviousRoutes() {
         patch01.branchTrace.size == 3 &&
         patch01.metrics.size == 3 &&
         !patch01.metrics.contains("discovery03.calls"),
-        "Patch 01 נשאר ללא שינוי");
+        "Patch 01 залишається без змін");
 
   const discovery02 = makeDiscovery02Context(f, f, f);
   check(discovery02.status == MonsterStatus.discovery02Only &&
@@ -67,7 +67,7 @@ proc testPreviousRoutes() {
         discovery02.branchTrace.size == 4 &&
         discovery02.metrics.size == 4 &&
         !discovery02.metrics.contains("discovery03.calls"),
-        "Discovery 02 שומר את התג הזוגי ההיסטורי");
+        "Discovery 02 зберігає історичну парну мітку");
 
   const patch02 = makePatch02Context(f, f, f);
   check(patch02.status == MonsterStatus.patch02Only &&
@@ -77,7 +77,7 @@ proc testPreviousRoutes() {
         patch02.branchTrace.size == 5 &&
         patch02.metrics.size == 5 &&
         !patch02.metrics.contains("discovery03.calls"),
-        "Patch 02 נשאר מבודד ושומר על תיקון התג");
+        "Patch 02 залишається ізольованим і зберігає виправлення мітки");
 }
 
 proc testPair(const ref calculationDay: bigint,
@@ -92,36 +92,36 @@ proc testPair(const ref calculationDay: bigint,
 
   check(ctx.status == MonsterStatus.discovery03Only &&
         ctx.phase == MonsterPhase.stoppedAtDiscovery03Boundary,
-        "המסלול נעצר בגבול Discovery 03");
+        "Маршрут зупиняється на межі Discovery 03");
   check(ctx.discovery03CalculationPatch02Verified &&
         ctx.discovery03TargetPatch02Verified,
-        "שני התגים התקבלו משני הקשרי Patch 02 אמיתיים");
+        "Обидві мітки отримано з двох справжніх контекстів Patch 02");
   check(targetContext.status == MonsterStatus.patch02Only &&
         targetContext.phase == MonsterPhase.stoppedAtPatch02Boundary &&
         targetContext.branchTrace.size == 5 &&
         targetContext.metrics.size == 5 &&
         targetContext.metrics.get("patch02.calls", 0) == 1 &&
         !targetContext.metrics.contains("discovery03.calls"),
-        "תצפית נפרדת על מסלול Patch 02 של יום היעד");
+        "Окреме спостереження маршруту Patch 02 для цільового дня");
   check(targetContext.branchTrace[0] == "BOOTSTRAP_DISPATCH" &&
         targetContext.branchTrace[1] == "DISCOVERY_01_OLD_REMAINDER" &&
         targetContext.branchTrace[2] == "PATCH_01_LIFT_ZERO" &&
         targetContext.branchTrace[3] == "DISCOVERY_02_OLD_DAY_TAG" &&
         targetContext.branchTrace[4] == "PATCH_02_RESTORE_ODD_DAY_TAG" &&
         ctx.discovery03TargetTag == targetContext.patch02CorrectedOutput,
-        "עקבות היעד נשארים תצפיתיים ואינם מתערבבים במסלול החישוב");
+        "Трасування цільового дня є суто спостережним і відокремлене від обчислень");
   check(ctx.discovery03CalculationTag == expectedCalculationTag &&
         ctx.discovery03TargetTag == expectedTargetTag,
-        "תגי Patch 02 תואמים לחוזה העצמאי");
+        "Мітки Patch 02 відповідають незалежному контракту");
   check(ctx.discovery03LegacyOutput == expectedLegacy &&
         ctx.discovery03LegacyOutput ==
           absoluteDifference(ctx.discovery03CalculationTag,
                              ctx.discovery03TargetTag),
-        "oldDistance מחושב כהפרש מוחלט בין התגים");
+        "oldDistance обчислено як модуль різниці міток");
   check(ctx.discovery02Input == calculationDay &&
         ctx.discovery02LegacyOutput == oldDayTag(calculationDay) &&
         ctx.patch02CorrectedOutput == expectedCalculationTag,
-        "מסלול החישוב שומר את צלקות Discovery 02 ו-Patch 02");
+        "Маршрут обчислення зберігає сліди Discovery 02 і Patch 02");
   check(ctx.branchTrace.size == 6 &&
         ctx.branchTrace[0] == "BOOTSTRAP_DISPATCH" &&
         ctx.branchTrace[1] == "DISCOVERY_01_OLD_REMAINDER" &&
@@ -129,7 +129,7 @@ proc testPair(const ref calculationDay: bigint,
         ctx.branchTrace[3] == "DISCOVERY_02_OLD_DAY_TAG" &&
         ctx.branchTrace[4] == "PATCH_02_RESTORE_ODD_DAY_TAG" &&
         ctx.branchTrace[5] == "DISCOVERY_03_OLD_DISTANCE",
-        "העקבות הקודמים נשמרים ונוסף רק שלב 6");
+        "Збережено попереднє трасування, додано тільки етап 6");
   check(ctx.metrics.get("bootstrap.calls", 0) == 1 &&
         ctx.metrics.get("discovery01.calls", 0) == 1 &&
         ctx.metrics.get("patch01.calls", 0) == 1 &&
@@ -137,7 +137,7 @@ proc testPair(const ref calculationDay: bigint,
         ctx.metrics.get("patch02.calls", 0) == 1 &&
         ctx.metrics.get("discovery03.calls", 0) == 1 &&
         ctx.metrics.size == 6,
-        "מדדים מבודדים: קריאה אחת לכל שכבה");
+        "Ізольовані метрики дають один виклик на кожний шар");
 
   cases += 1;
   if ctx.discovery03LegacyOutput != chronological then
@@ -156,7 +156,7 @@ proc pairDays(const ref calculationDay: bigint,
 }
 
 proc main() {
-  writeln("Stage 6 DISCOVERY03: historical distance regression");
+  writeln("Stage 6 DISCOVERY03 — регресійна перевірка історичного обчислення відстані");
   testPreviousRoutes();
 
   const f = FOUNDATION_DAY;
@@ -180,10 +180,10 @@ proc main() {
           "|divergences=", divergences, "|controls=", controls);
 
   if failures != 0 then
-    halt("STAGE_06_DISCOVERY_03_GATE_FAILED: invariant failures=" + failures:string);
+    halt("STAGE_06_DISCOVERY_03_GATE_FAILED: кількість порушень інваріантів=" + failures:string);
   if cases != 42 || divergences != 26 || controls != 16 then
-    halt("STAGE_06_DISCOVERY_03_GATE_FAILED: unexpected differential counts");
+    halt("STAGE_06_DISCOVERY_03_GATE_FAILED: неочікувані лічильники диференціальної перевірки");
 
   writeln("STAGE_06_DISCOVERY_03_EXPECTED_RED=CONFIRMED");
-  halt("DISCOVERY03_EXPECTED_RED: oldDistance(abs(Patch02 tags)) differs from abs(t-c)+1 in 26/42 directed cases");
+  halt("DISCOVERY03_EXPECTED_RED: значення oldDistance для модулів міток Patch02 відрізняється від abs(t-c)+1 у 26/42 спрямованих випадках");
 }

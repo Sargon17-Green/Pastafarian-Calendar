@@ -1,0 +1,445 @@
+{
+  "project": "PC-BRANCH-CHAPEL-UKRAINIAN",
+  "base": "765503bcdc4d4d4194c410be8424ef55a45d362f",
+  "qa": "33ece4fd2e82da2e53d0085dab8b9748999d2314",
+  "tree": "6740668194d39ae7af738097ae4ef56e5ea03b34",
+  "parent": "573b6e3a7cc59adab4645d5fdda702edbf640b33",
+  "src": "a535a98e5a9b19c06aa2eb81f4895d849e9b6c96",
+  "run": 49098752237,
+  "attempt": 1,
+  "jobs": {
+    "language-static": {
+      "job": 151031769007,
+      "steps": 6,
+      "artifact": 16669706576,
+      "bytes": 1924,
+      "sha256": "2eb471051cd4659f2656a5b2abf90c78f54cd43110d86ed514a3405cc93dae9a",
+      "markers": [
+        "STAGE55_LANGUAGE_STATIC=PASS|modules=19|comments=63|diagnostics=53"
+      ],
+      "crc": 1,
+      "report": [
+        "MODULE|src/MonsterBootstrap.chpl|8ba2657d32b22030c79674932b4a0797ca1a52bb2f1b903549f1b2c51ec036f5|bb62fa26fb0027c153749e9e9b234d4e6e64e6c2b223776f2723f8956c01ff8e",
+        "MODULE|src/LegacyDistance.chpl|2f59e13664d8d95cdd6a4291e162460be6e6817c67d7c2f60052e0a35394bf6a|6aa993ba21a8a8f4194c19221a3ab8acf1cd5c85afe78c964ead06370af0b5a8",
+        "MODULE|src/LegacyHiddenDrops.chpl|00a2aaa09f95a7620b7d41f6600b013faad4cd6c4758374d29a747b5ae4a592f|a9dc7e00f1bdbcf01666ceee1d78a87197b217a1e6d36a81ce3043a8a5e02e0b",
+        "MODULE|src/LegacyPermutationOrder.chpl|cfdc3501299d4d59ea83e3e9661da4691af64afa853c6769b05a97e342d7d6e6|6ec58955dd334def4877935bd22fb0f5f5c06bece89531a5da04968038b510cf",
+        "MODULE|src/LegacyPostStir12.chpl|0a75705a724f4114f1ca7f5a03b8aa431f511cb243b0f798ea4cea07606bfb71|0c48786660847baa93f200c41a2e5e241b21b912d3b01f65d02c3629c52eed66",
+        "MODULE|src/LegacyPrior.chpl|594b19cfa45b65a68d8544c6628d1fad34f302e9599a0f85d122b241f0d2452d|bdabe65384972e1ce5d80682a8dab754efcb1d4a979898e872676bedd758f07a",
+        "MODULE|src/LegacyStoneMutation.chpl|b58ddc1e1387138a8c8888ed5f67c9f5f49e68c7584003f41b7147f9ab2cbc3d|018526409b602451b9293e7ad8be97d537c7254080bdb71516b7e3d6d82b9247",
+        "MODULE|src/LegacyVisibleDrop.chpl|9b9e592fe154b7cee02926a6bda4adcb445fb64be04e1aef93988f9312e8165b|8465bb7301674888ed2535b5a0ef00e92ad016ed081375f3114d10cf895f90f6",
+        "MODULE|src/NormativeOracle.chpl|0b448af85f9d15f023884fe01cce8e68d10a19929ae8fcfab1e6a6d96f06c250|d68e0af8b9cd3bedb1837af0900dbf0a018bdaf3ddc5297718b582f1511f1bd3",
+        "MODULE|src/Discovery12FixedSuccessor.chpl|28afa0640701abaa3bb23404fd7a997551a4cc79d6c4cb5ef8db5d7b14004592|13529a7084495d3384c72ee56093b8b12dce32e98e777aef7fbf6060653aa509",
+        "MODULE|src/Discovery13BiasedSelector.chpl|ab0411247dba99cd99e6ec28ca5e8b6d0e9c708344e41c1b514fa7b1e734cd9e|e4409102428b6f79b191c3767710fe7f0a1141bb1d968ec6ca2dbacdcaab66af",
+        "MODULE|src/Discovery14LegacyWideSelector.chpl|f1cb3ae0aee7b1d449b2b35781d9affc13e73e3972a45560b5d83e09a3d325b9|1d222d380e4026399ca1ab45e7d467b1c72c8d29bcd14c522a8f39364b31559e",
+        "MODULE|src/Patch04Adapter.chpl|76f76ee80d812ee9940d136b733503c559f3e4020716bb8a3ab1140dcb8355ef|35c483e9d560029a8e06f57988d2091fef032c8a73713ee746dcd87b740f58ca",
+        "MODULE|src/Patch05Adapter.chpl|d7c46d3348d92c123c4d8509a859d78d14ae6541fce5dc197cf0f29ac5b4b467|26f78ff87898e22b9874ce77b5cc3df485dd788435db89621bc32298c2959d30",
+        "MODULE|src/Patch06Adapter.chpl|71d2c435e7748cf4ceb6bbdf4232219d34a5728f33670f36b4b98ba73f1013a3|4a49274a937509ce3117f1c0c7f10871d1356dfa6db8ca4b816d8aa78c02f3d8",
+        "MODULE|src/Patch07Adapter.chpl|24fcf6c121e3f6ff4dd9419107b445d1ceed71ba617c6fa6d760d19757ec48c7|06db1b26ac134e52bcd036e12c1d24bfbffc9c0a75a5d2afd5cadc503c1eb638",
+        "MODULE|src/Patch09BowlAlias.chpl|207e37b0435a98119ebdd683096e7b3b04de19be01f9ce895e42f824c07aaac6|fa68ae875ca0255898929a84e44ebc57d3bb1a64e2ae4b1ad56bce97ae5d3e78",
+        "MODULE|src/Patch12LatchedSuccessor.chpl|0b087efaeb759bcd1dc8751c278cf4085365be50b435ef2660b42c8d49c2e25f|05cd63436acb61067f788a57623f6a9e992447a2c4d8d367a774cd56085447da",
+        "MODULE|src/Patch13UnbiasedSelector.chpl|de7c988d0a91727b1acf857700ca95088a2a4c4a117fb09198aefefc6c9b12d4|e34210c0e57dd7ad8269511aa1a0251535c0614d6283428db6b7322c2b72012a",
+        "RETAINED_MACHINE_TOKEN|Invalid small selector input|stage28",
+        "STAGE55_LANGUAGE_STATIC=PASS|modules=19|comments=63|diagnostics=53"
+      ]
+    },
+    "stage28": {
+      "job": 151031822224,
+      "steps": 7,
+      "artifact": 16670425038,
+      "bytes": 11367,
+      "sha256": "215dfe672437bf5450ab7692fb2b3055f9749a31da925b9cdd321379e4d7e47f",
+      "markers": [
+        "STAGE_28_NATIVE_GATE=PASS_EXPECTED_RED"
+      ],
+      "crc": 13,
+      "manifest": 10,
+      "files": {
+        "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compiler.txt": "a6a27e318b611ac42ceca80dc488c2fea998590c90962f8f64c04dd525ab8d13",
+        "differential.log": "7bfe1b76ddad68af66657b741194af224e843902cc326142868457f6a417d51e",
+        "language-static.log": "be4aeddef8bcd0138e3a8ffc7c49a6415fa4a55f2e0af3c491923280ed5e3207",
+        "native.log": "8723da9ec29d795f3d9e36d628b2bd459635c2d2aecd0d09ba658930cd62962b",
+        "runner.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "source.txt": "5c4241b0bcca53da080d874e86b2f2a5420a65f8436bdb734ee755527d0fbe6f",
+        "untracked-inputs.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "verify.log": "daec5ee5b4b09f9f7032394b64862baeb69e18a50e52a6b45c5c985321330bfc",
+        "worktree-status.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exits": {
+        "runner.exit": 0
+      },
+      "rejections": [
+        "STAGE_28_WIDE_REJECTION|1|1|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|1|2|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|1|3|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|1|4|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|1|5|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|1|6|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|2|1|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|2|2|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|2|3|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|2|4|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|2|5|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|2|6|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|3|1|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|3|2|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|3|3|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|3|4|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|3|5|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|3|6|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|4|1|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|4|2|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|4|3|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|4|4|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|4|5|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|4|6|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|5|1|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|5|2|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|5|3|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|5|4|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|5|5|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|5|6|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|6|1|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|6|2|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|6|3|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|6|4|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|6|5|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT",
+        "STAGE_28_WIDE_REJECTION|6|6|exit=1|reason=INVALID_SMALL_SELECTOR_INPUT"
+      ],
+      "summary": [
+        "STAGE_28_WIDE_ORACLE|natural=36/36|positive=15|negative=21|rank=M+1:15,2:21|places=2|space=M^2|M2_edges=10/10",
+        "STAGE_28_DIFFERENTIAL_RESULT=PASS_EXPECTED_RED"
+      ]
+    },
+    "year5001": {
+      "job": 151031822226,
+      "steps": 7,
+      "artifact": 16669484764,
+      "bytes": 18591,
+      "sha256": "986c4407792cd12c060f1ee8afeea75723b4e25681fccd41026e7625199b78a1",
+      "markers": [
+        "STAGE_37_API-FIRST_DIFFERENTIAL=PASS|target=-15053458|fields=5",
+        "STAGE_37_API-LAST_DIFFERENTIAL=PASS|target=-15047892|fields=5",
+        "STAGE_37_STRUCTURE_ORACLE=PASS|gates=11|cutlets=8|months=46|days=5567",
+        "STAGE_37_CALENDAR_DATE_DIFFERENTIAL=PASS|targets=2|fields=10",
+        "STAGE_37_NATIVE_GATE=PASS"
+      ],
+      "crc": 28,
+      "manifest": 25,
+      "files": {
+        "api-first.log": "25b1ec05191473befad2fed5622453987bfaa8b6b066d8036fb0b07cce024278",
+        "api-first.log.os-time": "7258ae13ee2e85df57831281dedf6a9372fb583b2f0b744bd51806ff4910d566",
+        "api-first.log.resource.json": "41ab79372a7b271550c3d4631483c4bb5c2de2ec9ce28a9ee2cd3ce022093416",
+        "api-first.resource-gate.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "api-first.resource-gate.log": "bb1ea8375178822dd20c38fbc3a8c80915b1c88b1ffe056115672eb536fff38d",
+        "api-last.log": "142201ec5b289488cfb478c40ad9f27b184971b8d2a937fda919aa2e2ac5798b",
+        "api-last.log.os-time": "b5cb5de35b227156fb9916751d02f1fcdc3bc9e7797f4469e0e3bbaeccd0c2ca",
+        "api-last.log.resource.json": "13474b40babcd02855f08279d0289524bae5243d88fc90d92ec354135b035fd5",
+        "api-last.resource-gate.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "api-last.resource-gate.log": "3d29d7ef82d675d257c60d5cbefe5d601f0a2a681c63bfbabcc6b7529c4599e3",
+        "compile.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compiler.txt": "a6a27e318b611ac42ceca80dc488c2fea998590c90962f8f64c04dd525ab8d13",
+        "differential.log": "23ee20a8fb5d2c160e03c807f95cec582571bbb92ce33f432a393eed572d5450",
+        "language-static.log": "be4aeddef8bcd0138e3a8ffc7c49a6415fa4a55f2e0af3c491923280ed5e3207",
+        "lineage.txt": "936d491e42df750e518ec896ad467117f636d80ee863ab7cd5b3fe641c7790b3",
+        "runner.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "source.txt": "74807bf382ed2757b0aa4d3284e1522703c5314764d4033ffd865f5fc140db44",
+        "structure.log": "658eed3eb259c0b9b22b7bcaabfbec3537a536b06e822b5886c44acef16c1c57",
+        "structure.log.os-time": "f0cc96054b67fbbc594e7a7d8645c23d1e130186b0c5259eaa013c9e796883f0",
+        "structure.log.resource.json": "b346f5ee78badda5a89e3060b4857479c0ca12929a6493a1357114f9009b306c",
+        "structure.resource-gate.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "structure.resource-gate.log": "949ae4bdffe6c43fba8895954bfadbe626ce4e274afcc652d9ef4bf96dc3dd22",
+        "verify.log": "cab09c39055c1394c56366c7716e77768f3682daf59b3e256592713adeb1aaca",
+        "worktree-status.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exits": {
+        "api-first.resource-gate.exit": 0,
+        "api-last.resource-gate.exit": 0,
+        "compile.exit": 0,
+        "runner.exit": 0,
+        "structure.resource-gate.exit": 0
+      },
+      "measures": {
+        "structure": [
+          89.25034979899996,
+          381204
+        ],
+        "api-first": [
+          89.19024686399996,
+          381260
+        ],
+        "api-last": [
+          89.065419335,
+          381256
+        ]
+      }
+    },
+    "audit": {
+      "job": 151031822228,
+      "steps": 7,
+      "artifact": 16669738515,
+      "bytes": 133601,
+      "sha256": "772da32bb96e24b13ed2c3b5b3e99db2ac5062513ccbefb4bbc1259444ef6f26",
+      "markers": [
+        "STAGE_55_AUDIT_DIFFERENTIAL=PASS|dates=15|fields=75|years=5001|names=64|locales=2",
+        "STAGE_55_AUDIT_NATIVE_GATE=PASS"
+      ],
+      "crc": 21,
+      "manifest": 18,
+      "files": {
+        "audit.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "cases.log": "b317151c26abdce99137eb0a7c49f237c2014330ffface92ccbc2c809cc40f9b",
+        "catalog-c.log": "02afa66fa46beeaa398818afbb99cb578d18e7dba9d01f7742b5a8dffe3887ed",
+        "catalog-utf.log": "02afa66fa46beeaa398818afbb99cb578d18e7dba9d01f7742b5a8dffe3887ed",
+        "compile.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compiler.txt": "a6a27e318b611ac42ceca80dc488c2fea998590c90962f8f64c04dd525ab8d13",
+        "differential.log": "676a40abeeb6c6544796efb534cae0cc196fb5e5cbe1bd3537b185607c7a1543",
+        "errors.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "expected-years.log": "2cbf0f58233e082973cd503b7cfd526e7d8b2a121ae4821de92f3f7846503496",
+        "language-static.log": "be4aeddef8bcd0138e3a8ffc7c49a6415fa4a55f2e0af3c491923280ed5e3207",
+        "native.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "native.log": "2bae464c8fc9291cc3631caa7cb793c1832d612fbb342e96a49106435686b174",
+        "runner.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "selftest.log": "4660397f3d79285f2927c9aad4a2583b35050f3081040f459c7aa9d9c23961e1",
+        "source.txt": "74807bf382ed2757b0aa4d3284e1522703c5314764d4033ffd865f5fc140db44",
+        "verify.log": "272c1343132f1ecb5b52acf6faddc04d05df351e91a974c61b84be041fac4b39",
+        "walk.log": "2cbf0f58233e082973cd503b7cfd526e7d8b2a121ae4821de92f3f7846503496"
+      },
+      "exits": {
+        "audit.exit": 0,
+        "compile.exit": 0,
+        "native.exit": 0,
+        "runner.exit": 0
+      },
+      "cases": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          5
+        ],
+        [
+          4,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          0
+        ],
+        [
+          101,
+          0,
+          72
+        ],
+        [
+          5,
+          0,
+          3
+        ],
+        [
+          5,
+          0,
+          4
+        ],
+        [
+          5,
+          0,
+          3
+        ],
+        [
+          5,
+          0,
+          4
+        ],
+        [
+          5,
+          0,
+          3
+        ],
+        [
+          5,
+          0,
+          4
+        ],
+        [
+          5,
+          0,
+          4
+        ],
+        [
+          5,
+          0,
+          3
+        ],
+        [
+          5,
+          0,
+          4
+        ],
+        [
+          5,
+          0,
+          3
+        ],
+        [
+          5,
+          0,
+          4
+        ],
+        [
+          5,
+          0,
+          3
+        ],
+        [
+          5,
+          0,
+          4
+        ],
+        [
+          5,
+          0,
+          4
+        ],
+        [
+          5,
+          0,
+          3
+        ],
+        [
+          5,
+          0,
+          4
+        ],
+        [
+          5,
+          0,
+          4
+        ],
+        [
+          5,
+          0,
+          3
+        ],
+        [
+          5,
+          0,
+          4
+        ],
+        [
+          5,
+          0,
+          4
+        ],
+        [
+          102,
+          0,
+          75
+        ],
+        [
+          103,
+          0,
+          71
+        ]
+      ],
+      "native": [
+        "PRIMITIVES|PASS",
+        "STRUCTURE|PASS",
+        "DATE|1|-15055671|-15055671|5000|скорпіон|503|криниця|56",
+        "DATE|2|-15055671|-15057703|4999|Аккад|433|зачинені двері|121",
+        "DATE|3|-15055671|-15053458|5001|скупчення|1|Вавилон|1",
+        "DATE|4|-15055670|-15055672|5000|скорпіон|502|ладан|106",
+        "DATE|5|-15055672|-15055670|5000|Аккад|1|криниця|15",
+        "DATE|6|-15055671|-15055672|5000|скорпіон|502|зачинені двері|21",
+        "DATE|7|-15055671|-15055670|5000|сміх|1|жаба|38",
+        "DATE|8|-15055671|-15057702|5000|Аккад|1|верблюд|1",
+        "DATE|9|-15055671|-15053459|5000|річка|218|радість|105",
+        "DATE|10|-15055671|-15057704|4999|Аккад|432|льон|119",
+        "DATE|11|-15055671|-15047892|5001|ріг|737|груша|123",
+        "RELIABILITY|PASS",
+        "CUTLET|1|бронза",
+        "CUTLET|2|лисиця",
+        "CUTLET|3|нирка",
+        "CUTLET|4|Лагаш",
+        "CUTLET|5|думка",
+        "CUTLET|6|чотири частини з дев’яти",
+        "CUTLET|7|Палґураш",
+        "CUTLET|8|смикавець",
+        "CUTLET|9|скупчення",
+        "CUTLET|10|скорпіон",
+        "CUTLET|11|попіл",
+        "CUTLET|12|пшениця",
+        "CUTLET|13|річка",
+        "CUTLET|14|сміх",
+        "CUTLET|15|Аккад",
+        "CUTLET|16|ріг",
+        "CUTLET|17|порожній глек",
+        "MONTH|1|глина",
+        "MONTH|2|гранат",
+        "MONTH|3|лікоть",
+        "MONTH|4|заздрість",
+        "MONTH|5|Еріду",
+        "MONTH|6|зубна паста",
+        "MONTH|7|три частини з п’яти",
+        "MONTH|8|Каршумав",
+        "MONTH|9|леопард",
+        "MONTH|10|олово",
+        "MONTH|11|туман",
+        "MONTH|12|ладан",
+        "MONTH|13|веретено",
+        "MONTH|14|ребро",
+        "MONTH|15|ріжкове дерево",
+        "MONTH|16|Урук",
+        "MONTH|17|сором",
+        "MONTH|18|верблюд",
+        "MONTH|19|мідь",
+        "MONTH|20|криниця",
+        "MONTH|21|жовток",
+        "MONTH|22|зірка",
+        "MONTH|23|мед",
+        "MONTH|24|селезінка",
+        "MONTH|25|вапняк",
+        "MONTH|26|радість",
+        "MONTH|27|інжир",
+        "MONTH|28|Ніневія",
+        "MONTH|29|жаба",
+        "MONTH|30|бітум",
+        "MONTH|31|лампа",
+        "MONTH|32|зачинені двері",
+        "MONTH|33|кунжут",
+        "MONTH|34|потилиця",
+        "MONTH|35|срібло",
+        "MONTH|36|Сузи",
+        "MONTH|37|буря",
+        "MONTH|38|віслюк",
+        "MONTH|39|борошно",
+        "MONTH|40|жалкування",
+        "MONTH|41|Вавилон",
+        "MONTH|42|язик",
+        "MONTH|43|льон",
+        "MONTH|44|сіль",
+        "MONTH|45|груша",
+        "MONTH|46|лук",
+        "MONTH|47|пісок",
+        "DATE|99|-15055671|-15055671|5000|скорпіон|503|криниця|56",
+        "DATE|101|-15055671|-36373688|1|лисиця|838|вапняк|123",
+        "DATE|102|-15055671|-36378305|0|бронза|1284|гранат|117",
+        "DATE|103|-15055671|-36383648|-1|лисиця|81|вапняк|67",
+        "STAGE_55_AUDIT_GREEN"
+      ]
+    }
+  }
+}

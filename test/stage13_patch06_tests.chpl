@@ -69,16 +69,16 @@ proc testPriorPatchHelperBranches() {
 
   check(p1.hasValue && p1.slot == 1 && p1.value == 101 &&
         p1.sourceKind == 1 && p1.hiddenIndex == 0,
-        "positive slot 1 delegates to raw LegacyPrior");
+        "Додатну позицію 1 передано безпосередньо до LegacyPrior");
   check(p3.hasValue && p3.slot == 3 && p3.value == 303 &&
         p3.sourceKind == 1 && p3.hiddenIndex == 0,
-        "positive slot 3 delegates to raw LegacyPrior");
+        "Додатну позицію 3 передано безпосередньо до LegacyPrior");
   check(p43.hasValue && p43.slot == 43 && p43.value == 4343 &&
         p43.sourceKind == 1 && p43.hiddenIndex == 0,
-        "positive slot 43 delegates to raw LegacyPrior");
+        "Додатну позицію 43 передано безпосередньо до LegacyPrior");
   check(p45.hasValue && p45.slot == 45 && p45.value == 4545 &&
         p45.sourceKind == 1 && p45.hiddenIndex == 0,
-        "positive slot 45 delegates to raw LegacyPrior");
+        "Додатну позицію 45 передано безпосередньо до LegacyPrior");
 
   writeln("STAGE_13_HELPER_VALID|2|1|", p1.slot, "|", p1.value, "|", p1.sourceKind);
   writeln("STAGE_13_HELPER_VALID|4|1|", p3.slot, "|", p3.value, "|", p3.sourceKind);
@@ -90,7 +90,7 @@ proc testPriorPatchHelperBranches() {
     check(result.hasValue && result.slot == 1-k &&
           result.hiddenIndex == k && result.sourceKind == 2 &&
           result.value == k * 1000,
-          "nonpositive slot maps to hiddenK=1-slot");
+          "Для недодатної позиції маємо hiddenK=1-slot");
     writeln("STAGE_13_HELPER_HIDDEN|", k, "|",
             result.slot, "|", result.hiddenIndex, "|",
             result.value, "|", result.sourceKind);
@@ -99,7 +99,7 @@ proc testPriorPatchHelperBranches() {
   const stillMissing = legacyPrior(store, 1, 1);
   check(!stillMissing.hasValue && stillMissing.slot == 0 &&
         stillMissing.value == 0,
-        "raw Stage12 LegacyPrior scar remains unchanged");
+        "Збережено слід дефекту початкового LegacyPrior на Stage12");
 }
 
 proc testPatch06ProductionRoute() {
@@ -119,18 +119,18 @@ proc testPatch06ProductionRoute() {
           "Patch06 зберігає нормативні WorkCounts");
     check(context.patch06HiddenMappingCount == 7 &&
           context.patch06PositiveReadCount == 1,
-          "Patch06 виконує сім hidden mappings та один positive read");
+          "Patch06 зіставляє сім прихованих позицій і читає одну додатну");
     check(context.patch06PositiveProbeHasValue &&
           context.patch06PositiveProbeSlot == 1 &&
           context.patch06PositiveProbeSourceKind == 1 &&
           context.patch06PositiveProbeValue == context.discovery06DropStore[1] &&
           context.patch06PositiveProbeValue == expectedHidden[1],
-          "positive slot продовжує використовувати LegacyPrior без зміни семантики");
+          "Для додатної позиції збережено зміст звернення до LegacyPrior");
 
     check(context.discovery06ExpectedRedCount == 3 &&
           context.discovery06MatchCount == 0 &&
           context.legacyPriorInvocationCount == 5,
-          "Stage12 expected-red scar збережено, один додатковий raw positive call");
+          "Збережено очікувану розбіжність Stage12 та один додатковий прямий виклик із додатним індексом");
 
     for k in 1..7 {
       check(context.patch06MappedHasValue[k] &&
@@ -138,7 +138,7 @@ proc testPatch06ProductionRoute() {
             context.patch06MappedHiddenIndexes[k] == k &&
             context.patch06MappedSourceKinds[k] == 2 &&
             context.patch06MappedValues[k] == expectedHidden[k],
-            "Patch06 maps slot 1-k to normative hidden drop k");
+            "Patch06 відображає позицію 1-k на нормативну приховану краплю k");
       writeln("STAGE_13_MAPPED|", caseNumber, "|",
               k, "|", context.patch06MappedValues[k]);
     }
@@ -161,7 +161,7 @@ proc testRouteIsolation() {
 
   check(before.status == MonsterStatus.discovery06Only &&
         after.status == MonsterStatus.patch06Only,
-        "Stage12 Discovery06 та Stage13 Patch06 мають окремі status");
+        "Stage12 Discovery06 та Stage13 Patch06 мають окремі стани");
   check(before.branchTrace.size == 12 &&
         after.branchTrace.size == 13 &&
         after.branchTrace[12] == "PATCH_06_MAP_NONPOSITIVE_PRIORS_TO_HIDDEN",
@@ -169,7 +169,7 @@ proc testRouteIsolation() {
   if before.branchTrace.size == 12 && after.branchTrace.size == 13 {
     for i in 0..11 {
       check(after.branchTrace[i] == before.branchTrace[i],
-            "історичний trace prefix Stage1–12 збережено");
+            "Збережено початок історичної траси Stage1–12");
     }
   }
 
@@ -177,7 +177,7 @@ proc testRouteIsolation() {
         after.metrics.get("patch06.calls", 0) == 1 &&
         after.metrics.get("priorPatch.calls", 0) == 8 &&
         after.metrics.get("legacyPrior.calls", 0) == 5,
-        "Patch06 додає лише власні метрики та один raw positive read");
+        "Patch06 додає лише власні метрики й одне пряме читання додатної позиції");
 
   check(after.discovery06DropStore[1] == before.discovery06DropStore[1] &&
         after.discovery06MissingSlots[1] == before.discovery06MissingSlots[1] &&
@@ -185,29 +185,29 @@ proc testRouteIsolation() {
         after.discovery06MissingSlots[3] == before.discovery06MissingSlots[3] &&
         after.discovery06ExpectedRedCount == 3 &&
         after.discovery06MatchCount == 0,
-        "Stage12 visible-only history scar не змінено");
+        "Збережено слід дефекту Stage12 в історії лише видимих крапель");
 
   for k in 1..7 {
     check(hiddenByNearness(after.patch05HiddenStorage, k) ==
           hiddenByNearness(before.patch05HiddenStorage, k),
-          "Stage11 corrected hidden values не змінено");
+          "Збережено виправлені значення прихованих крапель Stage11");
     check(hiddenByNearness(after.discovery05HiddenStorage, k) ==
           hiddenByNearness(before.discovery05HiddenStorage, k),
-          "Stage10 legacy hidden scar не змінено");
+          "Збережено слід історичного дефекту прихованих крапель Stage10");
   }
 
   for i in 1..46 {
     check(sameState(after.discovery04StoneTable[i],
                     before.discovery04StoneTable[i]),
-          "Stage8 historical stone table не змінено");
+          "Історичну таблицю каменів Stage8 збережено");
     check(sameState(after.patch04StoneTable[i],
                     before.patch04StoneTable[i]),
-          "Stage9 corrected stone table не змінено");
+          "Виправлену таблицю каменів Stage9 збережено");
   }
 }
 
 proc main() {
-  writeln("Stage 13 PATCH06: map nonpositive prior slots to hidden history");
+  writeln("Stage 13 PATCH06 — відображення недодатних позицій на історію прихованих крапель");
   testPriorPatchHelperBranches();
   testPatch06ProductionRoute();
   testRouteIsolation();

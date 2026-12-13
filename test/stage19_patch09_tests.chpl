@@ -73,35 +73,35 @@ proc testPatch09PositionAliases() {
           discovery.phase == MonsterPhase.stoppedAtDiscovery09Boundary &&
           patched.status == MonsterStatus.patch09Only &&
           patched.phase == MonsterPhase.stoppedAtPatch09Boundary,
-          "Stage19 נכנס דרך Discovery09 ועוצר בגבול Patch09");
+          "Stage19 починається з Discovery09 і зупиняється на межі Patch09");
     check(i == 1 && patched.patch08HasOrder && !patched.patch08OutOfRange &&
           patched.patch08LegacyRank0 >= 0 && patched.patch08LegacyRank0 <= 719 &&
           sameOrder(patched.patch08Order, expectedOrder),
-          "Patch09 מקבל את סדר Patch08 התקין עבור הטיפה הראשונה");
+          "Patch09 отримує правильний порядок Patch08 для першої краплі");
     check(sameBigintArray(patched.discovery09Pours, discovery.discovery09Pours),
-          "צלקת Stage18 של הקערות הקבועות נשמרת ללא שינוי");
+          "Збережено без змін слід дефекту фіксованих чаш Stage18");
     check(sameBigintArray(patched.discovery09OldBowls, expectedBowls),
-          "תכולת שש הקערות תואמת ל-oracle הנורמטיבי");
+          "Вміст шести чаш відповідає нормативному еталону");
 
     check(discovery.branchTrace.size == 18 &&
           patched.branchTrace.size == 19 &&
           patched.branchTrace[18] == "PATCH_09_POSITION_TO_BOWL_ALIAS",
-          "נוספה רק נקודת trace אחת עבור Patch09");
+          "Для Patch09 додано лише одну точку трасування");
     check(discovery.metrics.size == 26 &&
           patched.metrics.size == 28 &&
           patched.metrics.get("patch09.calls", 0) == 1 &&
           patched.metrics.get("bowlAlias.calls", 0) == 1,
-          "נוספו רק שתי מדידות Patch09");
+          "Додано лише два вимірювання Patch09");
 
     writeln("STAGE_19_PATCH_INPUT|", caseNumber, "|", c, "|", t, "|",
             drop, "|", patched.patch08LegacyRank0);
     for pos in 1..6 {
       const id = expectedOrder[pos];
       const alias = patched.patch09BowlAlias[pos];
-      check(alias == id, "מיפוי alias[position] שווה ל-order[position]");
+      check(alias == id, "Значення alias[position] дорівнює order[position]");
       aliasChecks += 1;
       check(patched.discovery09OldBowls[id] == expectedBowls[id],
-            "קריאת alias מפנה לתכולת הקערה בעלת המזהה הנכון");
+            "Звернення за псевдонімом дає вміст чаші з правильним ідентифікатором");
 
       if pos <= 3 {
         const factor = stones[i].value(pos);
@@ -110,15 +110,15 @@ proc testPatch09PositionAliases() {
         const expected = save(square(drop) + factor * expectedBowls[id] +
                               coefficients[pos] * i);
         check(discovery.discovery09Pours[pos] == legacy,
-              "מסלול Stage18 עדיין קורא קערה קבועה");
+              "Маршрут Stage18 досі читає фіксовану чашу");
         check(patched.patch09Pours[pos] == expected,
-              "Patch09 קורא את הקערה לפי alias ולא לפי מזהה קבוע");
+              "Patch09 читає чашу за псевдонімом замість фіксованого ідентифікатора");
         if legacy != expected then legacyDivergences += 1;
         else legacyAgreements += 1;
         activeChecks += 1;
       } else {
         check(patched.patch09Pours[pos] == 0,
-              "מיקומים 4–6 נשארים ללא מזיגה");
+              "Позиції 4–6 залишаються без доливання");
         zeroChecks += 1;
       }
 
@@ -128,15 +128,15 @@ proc testPatch09PositionAliases() {
     }
   }
 
-  check(aliasChecks == 36, "כל 36 מיפויי alias אומתו");
+  check(aliasChecks == 36, "Перевірено всі 36 зіставлень псевдонімів");
   check(activeChecks == 18 && zeroChecks == 18,
-        "18 מזיגות פעילות ו-18 מיקומים אפס אומתו");
+        "Перевірено 18 доливань і 18 позицій без доливання");
   check(legacyDivergences == 13 && legacyAgreements == 5,
-        "צלקת Stage18 נשמרת: 13 סטיות ו-5 מקרי התאמה");
+        "Збережено слід дефекту Stage18 із 13 розбіжностями та 5 збігами");
 }
 
 proc main() {
-  writeln("Stage 19 PATCH09: bowl position aliases");
+  writeln("Stage 19 PATCH09 — псевдоніми позицій чаш");
   testPatch09PositionAliases();
   if failures != 0 then
     halt("STAGE_19_PATCH09_FAILED: кількість помилок=" + failures:string);
