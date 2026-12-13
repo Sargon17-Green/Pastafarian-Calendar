@@ -8,6 +8,7 @@ load 'src/stage06_distanta_veche.ijs'
 load 'src/stage07_distanta_patch.ijs'
 load 'src/stage08_pietre_vechi.ijs'
 load 'src/stage09_pietre_patch.ijs'
+load 'src/stage10_ascunse_vechi.ijs'
 
 NB. Calea publică folosește învelișul SAVE peste dispecerul istoric.
 NB. Data calendaristica completa nu este inca integrata.
@@ -22,6 +23,7 @@ calendarDateSpaghettiBootstrap=: 4 : 0
   distanta=. (monsterContextCalculationDay ctx) calendarDistantaSpaghete monsterContextTargetDay ctx
   ctx=. ctx , <distanta
   ctx=. ctx , < calendarTabelPietreSpaghete ''
+  ctx=. ctx , < calendarAscunseSpaghete ctx
   ctx=. MONSTER_STATUS_NOT_INTEGRATED monsterContextSetStatus ctx
   ctx
 )
