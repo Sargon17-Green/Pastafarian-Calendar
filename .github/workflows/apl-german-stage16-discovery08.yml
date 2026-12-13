@@ -1,0 +1,94 @@
+name: APL Stufe 16 – DISCOVERY08 und vorherige Regressionen
+on:
+  push:
+    branches:
+      - 'qa/apl-de-stage16-discovery08-native-20261213'
+permissions:
+  contents: read
+concurrency:
+  group: apl-de-stage16-discovery08
+  cancel-in-progress: false
+jobs:
+  native:
+    if: github.run_attempt == 1
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prüfe den genauen QA-Umfang
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if((git rev-parse HEAD) -cne $env:GITHUB_SHA -or (git show -s --format=%P HEAD) -cne '9c1af9e309cfbf8f9ae274f580fcb7813dbf1fc1'){throw 'QA_SHA'}
+          $expected=@('.github/workflows/apl-german-stage16-discovery08.yml','qa/nars-interface/STAGE16_DISCOVERY08_20261213.md','qa/nars-interface/begrenzt_stage16.ps1','qa/nars-interface/pruefe_stage16.py','qa/nars-interface/import_stage16.py')
+          $changed=@(git diff --name-only HEAD^ HEAD | Sort-Object)
+          if($LASTEXITCODE -ne 0 -or $changed.Count -ne $expected.Count -or @($changed | Where-Object {$_ -cnotin $expected}).Count -ne 0){throw 'QA_UMFANG'}
+          if((git rev-parse 'refs/remotes/origin/qa/apl-de-stage16-discovery08-quelle-20261213') -cne '7bd8a92f1f068b82d6963ee045a1217a0c032264'){throw 'QUELLKANDIDAT'}
+          if((git rev-parse 'refs/remotes/origin/APL+Deutsch') -cne 'c553c5c152e6d28b4bbd51906a49e3c66e24f56a'){throw 'OFFIZIELLE_BASIS'}
+          python -m py_compile 'qa/nars-interface/import_stage16.py' 'qa/nars-interface/pruefe_stage16.py'
+          if($LASTEXITCODE -ne 0){throw 'PYTHON_SYNTAX'}
+      - name: Prüfe das offizielle NARS-Installationsprogramm
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $ProgressPreference='SilentlyContinue'
+          $uri='https://www.nars2000.org/download/binaries/w64/NARS2000-0.5.14.11.exe'
+          $installer='pinned_release/verified_release/NARS2000-0.5.14.11.exe'
+          New-Item -ItemType Directory -Force 'pinned_release/verified_release','stage16_belege','font_bootstrap_evidence' | Out-Null
+          $downloaded=$false
+          for($attempt=1;$attempt -le 4;$attempt++){
+            try {
+              Invoke-WebRequest -Uri $uri -OutFile $installer -MaximumRedirection 3 -TimeoutSec 90
+              if((Get-Item -LiteralPath $installer).Length -ne 9430788 -or (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant() -cne '28e8d1dbcea13360a271e704196b5680f0c3e9461cfc38daa41b96dba202f11b'){throw 'INSTALLERSPERRE'}
+              $downloaded=$true
+              break
+            } catch {
+              Remove-Item -LiteralPath $installer -Force -ErrorAction SilentlyContinue
+              if($attempt -eq 4){throw}
+              Start-Sleep -Seconds (3*$attempt)
+            }
+          }
+          if(-not $downloaded){throw 'INSTALLER_NICHT_VERFUEGBAR'}
+      - name: Stelle die gesperrte Laufzeit bereit
+        shell: pwsh
+        run: ./qa/nars-interface/bootstrap_exact_nars.ps1 -Evidence font_bootstrap_evidence -Runtime verified_runtime
+      - name: Prüfe die PowerShell-Syntax
+        shell: pwsh
+        run: |
+          $tokens=$null
+          $errors=$null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'qa/nars-interface/begrenzt_stage16.ps1').Path,[ref]$tokens,[ref]$errors) | Out-Null
+          if($errors.Count -gt 0){$errors | Format-List | Out-String | Write-Output; throw 'POWERSHELL_SYNTAX'}
+      - name: Führe die vorherigen Tests und DISCOVERY08 einmal aus
+        shell: pwsh
+        run: ./qa/nars-interface/begrenzt_stage16.ps1 -Runtime verified_runtime -Evidence stage16_belege
+      - name: Prüfe die echten Rohmarken unabhängig
+        shell: pwsh
+        run: |
+          python 'qa/nars-interface/pruefe_stage16.py' stage16_belege $env:GITHUB_SHA
+          if($LASTEXITCODE -ne 0){throw 'NATIVE_KANDIDAT_NICHT_BESTAETIGT'}
+      - name: Sichere die Belege
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force stage16_belege,font_bootstrap_evidence | Out-Null
+          Get-ChildItem stage16_belege,font_bootstrap_evidence -File -Recurse | Sort-Object FullName | ForEach-Object {
+            $h=(Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$h  $($_.FullName)"
+          } | Set-Content -Encoding utf8 stage16_belege.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apl-de-stage16-discovery08
+          path: |
+            stage16_belege/
+            font_bootstrap_evidence/
+            stage16_belege.sha256
+          if-no-files-found: error
+          retention-days: 21
