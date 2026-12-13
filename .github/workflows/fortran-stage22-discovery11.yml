@@ -129,9 +129,12 @@ jobs:
               test "$(git rev-parse HEAD:test/STAGE23_PATCH11_ACCEPTANCE.md)" = 'ab4bbc42e04afb2a1ca4daac89afff86f0b24ad6'
               git merge-base --is-ancestor 68077a48e3db4c541c4dd9156b877907ef09aeee HEAD
               git diff --exit-code 68077a48e3db4c541c4dd9156b877907ef09aeee HEAD -- src/patch11_order46_latch.f90 test/stage23_patch11.f90 test/stage23_patch11_exhaustive.f90 test/stage23_patch11_oracle.py test/STAGE23_PATCH11_CONTRACT.md
-            elif grep -Fxq 'CURRENT_STAGE=26' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
-              if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
-                if grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
+            elif grep -Fxq 'CURRENT_STAGE=26' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=29' DEVELOPMENT_STAGE.md; then
+              if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=29' DEVELOPMENT_STAGE.md; then
+                if grep -Fxq 'CURRENT_STAGE=29' DEVELOPMENT_STAGE.md; then
+                  test "$(git rev-parse HEAD:test/stage29_lifecycle.sh)" = 'd9e4abb28c2280b235b902c2076d7b53b1534868'
+                  bash test/stage29_lifecycle.sh
+                elif grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
                   test "$(git rev-parse HEAD:test/stage28_lifecycle.sh)" = 'a577169f5eef77e1acefd12c43649736766aa0be'
                   bash test/stage28_lifecycle.sh
                 else
@@ -146,8 +149,8 @@ jobs:
                 grep -Fxq 'CURRENT_DISCOVERY=13' DEVELOPMENT_STAGE.md
               fi
               if grep -Fxq 'CANONICAL_STAGE26_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md; then
-                if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
-                  if grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
+                if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=29' DEVELOPMENT_STAGE.md; then
+                  if grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=29' DEVELOPMENT_STAGE.md; then
                     grep -Fxq 'LAST_COMPLETED_STAGE=28' DEVELOPMENT_STAGE.md
                   else
                     grep -Fxq 'LAST_COMPLETED_STAGE=27' DEVELOPMENT_STAGE.md
@@ -155,8 +158,10 @@ jobs:
                 else
                   grep -Fxq 'LAST_COMPLETED_STAGE=26' DEVELOPMENT_STAGE.md
                 fi
-                if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
-                  if grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
+                if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=29' DEVELOPMENT_STAGE.md; then
+                  if grep -Fxq 'CURRENT_STAGE=29' DEVELOPMENT_STAGE.md; then
+                    grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH14_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+                  elif grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
                     grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY14_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
                   else
                     grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH13_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
