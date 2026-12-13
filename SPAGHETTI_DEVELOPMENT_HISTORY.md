@@ -371,3 +371,7 @@ Der historische Rührer überschreibt einen Schüsselinhalt, bevor alle Nachbarn
 Die Reihenfolge eines Tropfens enthält jede Kennung genau einmal. Deshalb hat die Rechnung nach sechs Schritten alle ursprünglichen Werte in `pending` ersetzt. Die beiden Nachbarwerte in der Summe und im Produkt stammen in jedem Schritt aus demselben Vorzustand. Keine zuvor gerührte Schüssel kann so die Berechnung der nächsten beeinflussen.
 
 Die unveränderte Gleichheitsprüfung der Stufe 20 läuft für alle 46 Tropfen ohne Fehlerfang im aktiven Weg. Die neue Probe prüft je 276 Inhalte aus den Einzelversuchen und der fortgesetzten Folge. Der vollständige Produktionsaufruf und die unabhängige Referenz liefern zusätzliche Vergleiche für die Endzustände und die Reihenfolge des letzten Tropfens.
+
+### Ergebnis der nativen Prüfung
+
+Bei allen 46 Tropfen stimmen sowohl die 276 einzeln geprüften Schüsselinhalte als auch die 276 fortgesetzten Werte mit der Referenz überein. Die historische Folge bleibt vollständig reproduzierbar. [Prüfbericht der Stufe 21](audit_evidence/STAGE21_PATCH10_20261213.md).

@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 20 von 55](audit_evidence/STAGE20_DISCOVERY10_20261213.md) ist abgenommen. Stufe 21 berechnet alle sechs Schüsselinhalte aus einer gemeinsamen Sicherung und übernimmt sie erst nach dem letzten Rührschritt. Die native Prüfung und die Abnahme von PATCH10 stehen aus.
+[Stufe 21 von 55](audit_evidence/STAGE21_PATCH10_20261213.md) ist abgenommen. Bei allen 46 Tropfen stimmen sowohl die 276 einzeln geprüften Schüsselinhalte als auch die 276 fortgesetzten Werte mit der Referenz überein. Die historische Folge bleibt vollständig reproduzierbar.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
