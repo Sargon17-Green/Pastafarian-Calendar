@@ -5,7 +5,7 @@
 - Project ID: `PC-BRANCH-SYSTEMVERILOG-KALAALLISUT`.
 - Branch: `SystemVerilog+Kalaallisut`.
 - Misissuinermi aallaaviusoq HEAD: `babf2fa1aae885336ff41db810a59fd28c79e4d2`.
-- Spreadsheet-imi `ענפים!A5` aamma `יומן המש продолж`-mi `A7` project ID-mut naapertuupput; `G5=Piareerpoq`; `F5`-imi key-it 12 aamma Signed64 misissorneqarnissaat allassimapput.
+- Spreadsheet-imi branch-row A5 aamma continuation-journal A7 project ID-mut naapertuupput; G5-imi Piareerpoq allassimavoq; F5-imi key-it 12 aamma Signed64 misissorneqarnissaat allassimapput.
 - §AA canonical README-mi, commit `56bc4173aae4975ded019ef5ab5a36249f1424df`, naapertorlugu isumalinnik taaguutinik kalaallisut oqaatsinik imaluunniit oqaaseqatigiinnik nalinginnaasunik atuisoqassaaq. Proper names, place names, invented names aamma isumaqanngitsumik nipilersuutit fixed, documented source-language transliteration rule atorlugu allanneqassapput.
 - Inunnik imaluunniit suliffeqarfinnik saaffiginnittoqanngilaq. Witness, queue, catalog freeze, production RTL, ASIC imaluunniit Stage2 allanngortinneqanngillat.
 
