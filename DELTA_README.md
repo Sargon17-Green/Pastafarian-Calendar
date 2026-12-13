@@ -1,66 +1,68 @@
-# SQL + தமிழ் — canonical saved-sum audit delta
+# SQL + தமிழ் — நியமச் சேமிக்கப்பட்ட கூட்டுத்தொகைத் தணிக்கையின் மாற்றத் தொகுப்பு
 
-Repository: `Sargon17-Green/Pastafarian-Calendar`  
-Branch: `SQL+தமிழ்`  
-Expected HEAD: `81d9dca5cf025aacda5b719392ee8f95d890d46b`  
-Observed HEAD: `81d9dca5cf025aacda5b719392ee8f95d890d46b`
+களஞ்சியம்: `Sargon17-Green/Pastafarian-Calendar`  
+கிளை: `SQL+தமிழ்`  
+எதிர்பார்த்த அப்போதைய HEAD: `81d9dca5cf025aacda5b719392ee8f95d890d46b`  
+கண்ட அப்போதைய HEAD: `81d9dca5cf025aacda5b719392ee8f95d890d46b`
 
-## Result
+இது முந்தைய ஆவணத்தின் தமிழ் மொழிபெயர்ப்பு; புதிய இயக்கத்தின் அறிக்கை அல்ல. [முந்தைய உரை](https://github.com/Sargon17-Green/Pastafarian-Calendar/blob/f1f984bf2d499cf3e46cc36bdd6234d6f6171eb2/DELTA_README.md) மாற்றமின்றி Git வரலாற்றில் உள்ளது.
 
-The branch's only complete Stage-1 calendar/Sauce implementation is the isolated test oracle in `sql/test/10_normative_reference.sql`. Its `pastafari_sql_tamil_test.post_stir_round` already implements the canonical **saved-sum** rule:
+## முடிவு
+
+அப்போது முதல் கட்டத்தின் முழுமையான நாள்காட்டி மற்றும் சாறு செயலாக்கம் `sql/test/10_normative_reference.sql` கோப்பின் தனிமைப்படுத்தப்பட்ட சோதனை ஒப்புநிலை மட்டுமே. அதன் `pastafari_sql_tamil_test.post_stir_round` ஏற்கெனவே நியமச் சேமிக்கப்பட்ட கூட்டுத்தொகை விதியைச் செயல்படுத்துகிறது:
 
 - `s = SAVE(sum(oldBowls) + 149*stir)`;
-- the permutation is selected from that same `s`;
-- the additive term inside every bowl's `u` is that same `s`;
-- all six new bowl values read only from the same input `p_bowls` snapshot and are aggregated/committed together.
+- அதே `s` இலிருந்து வரிசைமாற்றம் தேர்ந்தெடுக்கப்படுகிறது;
+- ஒவ்வொரு கிண்ணத்தின் `u` கணக்கிலும் கூட்டப்படும் உறுப்பு அதே `s`;
+- ஆறு புதிய கிண்ணங்களும் ஒரே உள்ளீட்டு `p_bowls` நிலையை மட்டுமே வாசிக்கின்றன; ஒன்றாகத் தொகுக்கப்பட்டு உறுதி செய்யப்படுகின்றன.
 
-The Stage-1 production entry point in `sql/02_monster_bootstrap.sql` is intentionally still a bootstrap that returns no calendar result, so there is no separate production/fast/browser/generated Sauce path in this branch to correct.
+முதல் கட்டத்தின் முதன்மை நுழைவாயில் `sql/02_monster_bootstrap.sql` திட்டமிட்டபடி நாள்காட்டி விடை தராத தொடக்க அமைப்பாகவே இருந்தது. எனவே திருத்த வேண்டிய தனி முதன்மை, விரைவுப் பாதை, உலாவி அல்லது உருவாக்கப்பட்ட சாறு வழி இல்லை.
 
-No current-facing branch document inspected described `K½`, `raw bowl sum`, `rawBowlSum`, or an equivalent raw-sum detour as canonical. Existing Stage-1 execution reports were therefore retained unchanged.
+அப்போது ஆய்வு செய்யப்பட்ட நடைமுறை ஆவணங்களில் எதுவும் `K½`, `raw bowl sum`, `rawBowlSum` அல்லது அதற்கு இணையான சேமிக்காத கூட்டுத்தொகை மாற்றுப்பாதையை நியமமானதாக விவரிக்கவில்லை. முந்தைய முதல் கட்ட இயக்க அறிக்கைகள் மாற்றப்படவில்லை.
 
-## Why this delta contains one new test
+## மாற்றத் தொகுப்பில் ஒரு புதிய சோதனை மட்டும் ஏன்?
 
-Although the implementation was already canonical, the existing test suite did not contain the explicitly requested saved-sum-vs-raw-sum discriminator. This delta adds only:
+செயலாக்கம் ஏற்கெனவே நியமமானதாக இருந்தாலும், சேமித்த கூட்டுத்தொகைக்கும் சேமிக்காத கூட்டுத்தொகைக்கும் இடையிலான வேறுபாட்டை வெளிப்படுத்தக் கோரிய சோதனை முந்தைய தொகுப்பில் இல்லை. சேர்க்கப்பட்டது:
 
 - `sql/test/25_saved_sum_discriminator.sql`
 
-It does **not** change implementation semantics, stages, vectors, caches, reports, or historical artifacts.
+செயலாக்கப் பொருள், கட்டங்கள், தரவுத் தொகுப்புகள், நினைவகங்கள், அறிக்கைகள் அல்லது வரலாற்றுச் சான்றுகள் மாற்றப்படவில்லை.
 
-## Discriminator witness
+## வேறுபாட்டுச் சான்று
 
-For `oldBowls = [1,2,3,4,5,6]` and `stir = 1`:
+`oldBowls = [1,2,3,4,5,6]`, `stir = 1` எனில்:
 
-- raw `S = 21`;
-- canonical `R = SAVE(S + 149) = 170`;
-- permutation rank `170` gives `[2,4,1,3,6,5]`;
-- for fixed Bowl 1: position `3`, previous Bowl `4`, next Bowl `3`;
-- canonical intermediate `u = 208`;
-- raw-sum-mutant intermediate `u = 59`;
-- canonical new bowls: `[43348,43821,49771,36114,57684,55801]`;
-- raw-sum mutant: `[3565,3740,5518,1695,8365,7674]`.
+- சேமிக்காத கூட்டுத்தொகை `S = 21`;
+- நியம மதிப்பு `R = SAVE(S + 149) = 170`;
+- வரிசைமாற்றத் தரவரிசை `170` தருவது `[2,4,1,3,6,5]`;
+- நிலையான கிண்ணம் 1: இடம் `3`, முந்தைய கிண்ணம் `4`, அடுத்த கிண்ணம் `3`;
+- நியம இடைநிலை `u = 208`;
+- சேமிக்காத கூட்டுத்தொகை மாற்றுப்பாதையின் இடைநிலை `u = 59`;
+- நியமப் புதிய கிண்ணங்கள்: `[43348,43821,49771,36114,57684,55801]`;
+- சேமிக்காத கூட்டுத்தொகை மாற்றுப்பாதை: `[3565,3740,5518,1695,8365,7674]`.
 
-The new SQL test reconstructs both calculations from one immutable old-bowl array, asserts the intermediate difference, and requires the real `post_stir_round` to equal the saved-sum result and differ from the mutant.
+புதிய SQL சோதனை இரண்டு கணக்குகளையும் மாறாத ஒரே பழைய கிண்ண வரிசையிலிருந்து மீளமைத்து, இடைநிலை வேறுபாட்டை உறுதிப்படுத்துகிறது; உண்மையான `post_stir_round` விடை சேமித்த கூட்டுத்தொகை விடையுடன் பொருந்தவும் மாற்றுப்பாதையிலிருந்து வேறுபடவும் வேண்டும்.
 
-## Audit performed
+## மேற்கொண்ட தணிக்கை
 
-The current Scroll was re-read before branch inspection. The branch HEAD was revalidated through GitHub and matched the expected SHA exactly. The complete branch tree was inspected for applicable implementation, test, report, cache, generator, browser/API, and documentation surfaces. In this Stage-1 branch there are no browser bundles, generated/obfuscated artifacts, service-worker caches, API routes, semantic cache formats, or production Sauce implementations beyond the isolated SQL oracle.
+கிளை ஆய்வுக்கு முன் அப்போதைய நியமச் சுருள் மீண்டும் வாசிக்கப்பட்டது. GitHub மூலம் HEAD மீண்டும் சரிபார்க்கப்பட்டு எதிர்பார்த்த SHA உடன் பொருந்தியது. முழுக் கிளை மரம் செயலாக்கம், சோதனை, அறிக்கை, நினைவகம், உருவாக்கி, உலாவி மற்றும் இடைமுகம், ஆவணம் ஆகியவற்றுக்காக ஆய்வு செய்யப்பட்டது. அப்போதைய முதல் கட்டக் கிளையில் தனிமைப்படுத்தப்பட்ட SQL ஒப்புநிலையைத் தவிர உலாவித் தொகுப்புகள், உருவாக்கப்பட்ட அல்லது மறைக்கப்பட்ட விளைபொருள்கள், சேவைப் பணியாளர் நினைவகங்கள், இடைமுக வழிகள், பொருள்சார் நினைவக வடிவங்கள் அல்லது முதன்மைச் சாறு செயலாக்கங்கள் இல்லை.
 
-Static source inspection covered the normative oracle, bootstrap production files, Stage-1 regular/heavy/isolation tests, architecture/history/current README, source-language catalog, and stored PostgreSQL test reports/logs. No reachable raw-sum implementation was found.
+நிலையான மூல ஆய்வில் நியம ஒப்புநிலை, தொடக்க அமைப்புக் கோப்புகள், முதல் கட்ட இயல்பான மற்றும் கனரகச் சோதனைகள், தனிமைப்படுத்தல் சோதனைகள், கட்டமைப்பு, வரலாறு, அப்போதைய README, மூல மொழிப் பெயர் நூல், சேமிக்கப்பட்ட PostgreSQL அறிக்கைகள் மற்றும் பதிவுகள் இடம்பெற்றன. அடையக்கூடிய சேமிக்காத கூட்டுத்தொகை செயலாக்கம் காணப்படவில்லை.
 
-An independent integer-arithmetic discriminator was executed in Python in the packaging environment and passed with the exact witness values above.
+சுயாதீன முழு எண் கணக்கீட்டு வேறுபாட்டுச் சோதனை Python தொகுப்பாக்கச் சூழலில் இயக்கப்பட்டு மேலுள்ள துல்லிய மதிப்புகளுடன் வெற்றி பெற்றது.
 
-## Native execution status
+## அப்போதைய இயல்பு இயக்க நிலை
 
-`psql`/PostgreSQL is not installed in the current packaging environment. Therefore the new SQL discriminator was **prepared but not executed natively here**. The repository's stored prior PostgreSQL 17.6 results (59/59 PASS at the base HEAD) were inspected but are not claimed as execution of this new test.
+அப்போதைய தொகுப்பாக்கச் சூழலில் `psql` அல்லது PostgreSQL நிறுவப்படவில்லை. எனவே புதிய SQL வேறுபாட்டுச் சோதனை தயாரிக்கப்பட்டது; அங்கு இயல்பாக இயக்கப்படவில்லை. அடிப்படை HEAD இல் சேமிக்கப்பட்ட PostgreSQL 17.6 முடிவுகள் (59/59 வெற்றி) ஆய்வு செய்யப்பட்டன; அவை புதிய சோதனை இயக்கமாகக் கூறப்படவில்லை.
 
-To execute the new discriminator after loading the existing oracle:
+இருந்த ஒப்புநிலையை ஏற்றிய பின் புதிய வேறுபாட்டுச் சோதனையை இயக்க:
 
-```text
+```sh
 psql -X -v ON_ERROR_STOP=1 -f sql/test/25_saved_sum_discriminator.sql
 ```
 
-It must report `assertion_count = 7`; any raw-sum implementation will fail the table CHECK during insertion.
+`assertion_count = 7` என வர வேண்டும்; சேமிக்காத கூட்டுத்தொகை செயலாக்கம் செருகலின்போது அட்டவணையின் CHECK நிபந்தனையில் தோல்வியடையும்.
 
-## Regeneration / deletion status
+## மறுஉருவாக்கம் மற்றும் நீக்குதல்
 
-No derived vectors, corpora, checkpoints, hashes, generated artifacts, caches, or service-worker epochs required regeneration because the branch was already saved-sum canonical. No deletions are required. No `HANDOFF_*` file is included.
+அப்போதே நியமச் சேமித்த கூட்டுத்தொகைச் செயலாக்கம் இருந்ததால், வழிவந்த தரவுகள், தொகுப்புகள், நிலைக் குறிகள், ஹாஷ்கள், உருவாக்கப்பட்ட விளைபொருள்கள், நினைவகங்கள், சேவைப் பணியாளர் காலக் குறிகள் ஆகியவற்றை மறுஉருவாக்க வேண்டியதில்லை. நீக்குதல் தேவையில்லை. `HANDOFF_*` கோப்பு சேர்க்கப்படவில்லை.
