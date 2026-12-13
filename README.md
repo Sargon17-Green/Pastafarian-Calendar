@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-Kandidat für Stufe 5 von 55 (PATCH 02) auf Basis der [abgenommenen Stufe 4](audit_evidence/STAGE04_DISCOVERY02_20261213.md). Der aktive Weg erhöht die Tageszahl ab dem Gründungstag um eins. Die native Prüfung und die Abnahme stehen aus.
+[Stufe 5 von 55](audit_evidence/STAGE05_PATCH02_20261213.md) ist abgenommen. Der aktive Tageszähler und die Referenz lieferten jeweils 4, 2, 1, 3, 5. Der alte Zähler blieb bei 4, 2, 0, 2, 4. Alle fünf Vergleiche, zehn zusätzliche Tagesfälle bis zum Abstand 10³⁰ und die bisherigen Regressionen bestanden.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 

@@ -77,3 +77,7 @@ Die Tageszahlen für die fünf Tage um den Gründungstag waren im Altweg 4, 2, 0
 Für einen positiven Abstand d gibt der Altweg vor und nach F jeweils 2d zurück. Vor F stimmt das bereits. Nach F ergibt der Zuschlag die verlangte ungerade Tageszahl 2d+1. Am Gründungstag wird aus 0 durch den ersten Schritt 1, sodass die zweite Prüfung den korrekten Wert behält.
 
 Die fünf Gleichheitsprüfungen der Stufe 4 laufen direkt ohne Fehlerfang. Die Zusatzsuite vergleicht für die fünf Abstände 3, 15055670, 15055671, 15055672 und 10³⁰ jeweils beide Seiten gegen feste Werte und gegen die unabhängige Referenz. Auf der späteren Seite liegen dabei auch die Tage −1, 0 und 1.
+
+### Ergebnis der nativen Prüfung
+
+Der aktive Tageszähler und die Referenz lieferten jeweils 4, 2, 1, 3, 5. Der alte Zähler blieb bei 4, 2, 0, 2, 4. Alle fünf Vergleiche, zehn zusätzliche Tagesfälle bis zum Abstand 10³⁰ und die bisherigen Regressionen bestanden. [Prüfbericht der Stufe 5](audit_evidence/STAGE05_PATCH02_20261213.md).
