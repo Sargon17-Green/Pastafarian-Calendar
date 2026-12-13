@@ -2,6 +2,7 @@
 # يشغّل برنامجاً واحداً. لا ينفذ اختبارات متسلسلة ولا يقرر القبول.
 set -euo pipefail
 export LC_ALL=C.UTF-8
+root=$(cd "$(dirname "$0")/.." && pwd)
 exe=$(realpath -- "${1:?يلزم مسار المفسر المثبت}")
 dir=${2:?يلزم مجلد التجميع}
 name=${3:?يلزم اسم البرنامج}
@@ -10,12 +11,18 @@ input=/dev/null
 if [[ $# -eq 5 ]]; then input=$(realpath -- "$5"); fi
 [[ $out =~ ^[a-z][a-z0-9_]*$ ]]
 case "$name" in
-  year|crossing|full|segment|connected) limit=600 ;;
+  year|crossing|full|segment|verified_year|verified_fields) limit=600 ;;
   isolation|depth|fixed_isolation|catalog|old_shell|fixed_shell|small|io|roundtrip|proof) limit=60 ;;
   *) exit 96 ;;
 esac
 printf '%s  %s\n' a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f "$exe" | sha256sum -c -
+case "$name" in
+  verified_year|verified_fields)
+    (cd "$root" && sha256sum -c qa/false_foundation_inputs.sha256 && sha256sum -c evidence/false_foundation_gaps_20261213.sha256)
+    cmp "$input" "$root/evidence/false_foundation_gaps_20261213.in" ;;
+esac
 cd -- "$dir"
+cmp programs.sha256 "$root/qa/false_foundation_programs.sha256"
 sha256sum -c programs.sha256
 set -C
 ulimit -v 2097152

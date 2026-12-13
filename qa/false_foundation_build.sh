@@ -60,7 +60,16 @@ cp "$g/io.false" "$out/io.false"
 cat "$out/preloaded" "$g/gap_proof.false" "$g/drain.false" > "$out/proof.false"
 {
   cat "$out/preloaded"
-  sed -n '148,163p' "$t"
+  sed -n '148,155p' "$t"
+  cat "$g/year_detail.false"
+  sed -n '156p' "$t"
   cat "$g/drain.false"
-} > "$out/connected.false"
+} > "$out/verified_year.false"
+{
+  cat "$out/preloaded"
+  sed -n '157,162p' "$t"
+  cat "$g/fields.false"
+  sed -n '163p' "$t"
+  cat "$g/drain.false"
+} > "$out/verified_fields.false"
 (cd "$out" && sha256sum *.false > programs.sha256)
