@@ -32,6 +32,25 @@
   z←stand
 ∇
 
-∇ z←MonsterPostStir12 anfang
-  z←LegacyPostStir12 anfang
+⍝ PATCH11. Der alte Rundenschritt ersetzt sein Ordnungsfeld und bleibt für die Berechnung erhalten.
+⍝ Die Ausgabe braucht dagegen die Reihenfolge von Tropfen 46. Vor dem Nachrühren wird sie
+⍝ einmal in ihrer ursprünglichen Reihenfolge kopiert. Danach nimmt jede Ausgabe ihre Reihenfolge aus dieser Sicherung.
+∇ z←PostStirWithOrderLatch anfang;ordnung;orderAt46Latch;stand;spur;runde;schritt;postStirOrderDiagnostic;ausgabe
+  ordnung←⊃anfang[2]
+  orderAt46Latch←ordnung[⍳6]
+  stand←anfang
+  spur←12 20⍴0x
+  :For runde :In ⍳12
+      schritt←runde LegacyPostStirStep stand
+      stand←schritt[1 2]
+      postStirOrderDiagnostic←⊃schritt[5]
+      ausgabe←(⊂⊃stand[1]),(⊂orderAt46Latch)
+      spur[runde;]←(⊃schritt[3]),(⊃schritt[4]),postStirOrderDiagnostic,(⊃ausgabe[1]),(⊃ausgabe[2])
+  :EndFor
+  z←ausgabe,⊂spur
+∇
+
+∇ z←MonsterPostStir12 anfang;ergebnis
+  ergebnis←PostStirWithOrderLatch anfang
+  z←ergebnis[1 2]
 ∇

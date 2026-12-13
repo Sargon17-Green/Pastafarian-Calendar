@@ -395,3 +395,17 @@ Für jede Runde prüft die Probe die Rührfolge und die sechs neuen Inhalte. Ans
 ### Ergebnis der nativen Prüfung
 
 Alle 72 Schüsselinhalte stimmen. Die historische Ausgabe überschreibt die Reihenfolge von Tropfen 46 in allen zwölf Runden. 62 der 72 Kennungen stehen dadurch an der falschen Position. [Prüfbericht der Stufe 22](audit_evidence/STAGE22_DISCOVERY11_20261213.md).
+
+## Stufe 23 — PATCH 11
+
+### Was umgangen wird
+
+Der alte Rundenschritt ersetzt die zuvor eingetragene Reihenfolge durch die neue Rührfolge. `LegacyPostStir12` verwendet weiterhin dieses Feld für die historische Ausgabe. Im aktiven Weg kopiert `PostStirWithOrderLatch` vor der ersten Nachrührrunde die sechs Kennungen von Tropfen 46 in `orderAt46Latch`. Diese lokale Sicherung wird nur einmal beschrieben.
+
+Jede Runde ruft den unveränderten `LegacyPostStirStep` auf. Die Rührfolge bleibt als `postStirOrderDiagnostic` sichtbar. In der Ausgabe stehen die neuen Schüsselinhalte und die gesicherte Reihenfolge. Der Aufruf zeichnet beide Felder zusammen mit den Rechenwerten der Runde auf. `MonsterPostStir12` gibt weiterhin genau die beiden Ergebnisfelder zurück.
+
+### Warum der Umweg gleichwertig ist
+
+Für das Nachrühren bestimmen die bisherigen Inhalte und die Rundennummer den gespeicherten A1-Wert. Aus diesem Wert folgen Rang und Rührfolge. Die Eingangsreihenfolge von Tropfen 46 wird für diese Rechnung nicht gebraucht. Deshalb kann die Ausgabe während aller zwölf Runden auf die unveränderte Sicherung zugreifen.
+
+Die Probe vergleicht alle zwölf Diagnosezeilen der Produktion mit der unabhängigen Referenz. Bei gleichem Ausgangs- und Zieltag am Gründungstag soll jede Runde die Folge 4, 5, 2, 3, 6, 1 ausgeben. Zwei zusätzliche Aufrufe mit denselben Schüsseln und verschiedenen Eingangsfolgen prüfen die Trennung der Ausgaben. Gezielte Änderungen an der Eingabe und an ausgelesenen Ergebnis- und Diagnosewerten prüfen, ob die übrigen Werte erhalten bleiben.

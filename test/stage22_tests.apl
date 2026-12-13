@@ -22,7 +22,7 @@
 ∇
 
 ⍝ Spalten je Runde. A1-Wert, Rang, Rührfolge, sechs Inhalte, ausgegebene und verlangte Reihenfolge.
-∇ z←Stage22PostStirProbe;grund;werte;steine;ablage;tropfen;start;anfang;ref;sichtbar;paar;alt;erwartet;stand;runde;schritt;soll;gespeichert;rang;folge;schalen;erhalten;treffer;ec;gesamt;ziel
+∇ z←Stage22PostStirProbe;grund;werte;steine;ablage;tropfen;start;anfang;ref;sichtbar;paar;alt;erwartet;stand;runde;schritt;soll;gespeichert;rang;folge;schalen;erhalten;treffer;ec;gesamt;ziel;aktiv
   grund←¯15055671x
   werte←grund PatchedCounts grund
   steine←GetStoneTableThroughLegacyBuilder
@@ -68,12 +68,15 @@
   AssertEqual (⊂491 671 438 116 200 69 231 127 384 526 500 116) (⊂z[;2]) (⊂'Alle zwölf Ränge stimmen mit den festen Vorgaben überein')
   AssertEqual (⊂10) (⊂treffer) (⊂'Nur zehn der 72 ausgegebenen Kennungen stimmen an ihrer Position')
   AssertEqual (⊂1 6 5 2 4 3) (⊂erhalten) (⊂'Am Ende steht die Folge der zwölften Runde im Ausgabefeld')
-  gesamt←MonsterPostStir12 anfang
+  gesamt←LegacyPostStir12 anfang
   ziel←grund Sauce grund
-  AssertEqual (⊂schalen) (⊂⊃gesamt[1]) (⊂'Der vollständige Aufruf erreicht die sechs einzeln berechneten Inhalte')
+  AssertEqual (⊂schalen) (⊂⊃gesamt[1]) (⊂'Der historische Aufruf erreicht die sechs einzeln berechneten Inhalte')
   AssertEqual (⊂⊃ziel[1]) (⊂⊃gesamt[1]) (⊂'Alle sechs Endinhalte stimmen mit der vollständigen Referenz überein')
   AssertEqual (⊂erwartet) (⊂⊃ziel[2]) (⊂'Die Referenz behält die Folge von Tropfen 46')
-  AssertEqual (⊂erhalten) (⊂⊃gesamt[2]) (⊂'Der vollständige Aufruf liefert die letzte Nachrührordnung')
+  AssertEqual (⊂erhalten) (⊂⊃gesamt[2]) (⊂'Der historische Aufruf liefert die letzte Nachrührordnung')
+  aktiv←MonsterPostStir12 anfang
+  AssertEqual (⊂schalen) (⊂⊃aktiv[1]) (⊂'Der Flicken lässt die sechs Endinhalte unverändert')
+  erwartet Stage22OrderRegression (⊃aktiv[2])
   :If ~((anfang[1]≡paar[1])∧(anfang[2]≡paar[2]))
       ⎕ERROR 'Der Eingang des Nachrührens wurde verändert.'
   :EndIf
@@ -83,5 +86,5 @@
   RunStage21Tests
   befund←Stage22PostStirProbe
   AssertEqual (⊂12 26) (⊂⍴befund) (⊂'Alle zwölf Nachrührrunden liegen mit ihren Rechenwerten und Ordnungen vor')
-  ⎕←'DISCOVERY11: 72 SCHUESSELINHALTE RICHTIG UND 62 KENNUNGEN ABWEICHEND'
+  ⎕←'DISCOVERY11: 62 HISTORISCHE ABWEICHUNGEN UND RICHTIGE AKTIVE AUSGABE'
 ∇
