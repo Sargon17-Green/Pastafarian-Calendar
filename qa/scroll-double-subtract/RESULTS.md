@@ -1,5 +1,7 @@
 # Rezilta odit QA izole
 
+> **Mizajou 13 desanm 2026.** [Odit aktyèl la](ODIT_P02_20261213.md) konfime tèks orijinal la, distenge antre negatif ak soustraksyon epi esplike poukisa limit 16 MiB ansyen egzekisyon an poko verifye. Nou konsève rapò ki te la anvan an anba a.
+
 ## Eta
 
 - Modèl Python endepandan: **PASS**, 5,159 ka.

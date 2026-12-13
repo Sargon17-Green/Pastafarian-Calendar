@@ -1,0 +1,47 @@
+{
+  "P02_aksepte": false,
+  "analiz": {
+    "negatif": 2,
+    "pozitif": 1,
+    "sha256": "d1878880573789aaef3c492f8057a274f870a54c9cf62de082d06b8fcf12f14a",
+    "vesyon": 503
+  },
+  "antre_sha256": "fdc02fe86ee0a9062e5e0e7c0a42699195ba26a8b89b8e5f1f69114ef8ef4624",
+  "blob_anvan_apre": 8,
+  "chenn_Lua_egzekite": false,
+  "ka": 322,
+  "kontwol_negatif": 14,
+  "limit_eritye": {
+    "AS": [
+      536870912,
+      536870912
+    ],
+    "CORE": [
+      0,
+      0
+    ],
+    "CPU": [
+      30,
+      30
+    ],
+    "FSIZE": [
+      16777216,
+      16777216
+    ]
+  },
+  "liy": 28911,
+  "miray_maks_s": 60,
+  "okte": 3175599,
+  "okte_stderr": 0,
+  "sik": {
+    "distribisyon": 4160,
+    "ka": 178880
+  },
+  "soti": 0,
+  "total_istorik": {
+    "ka": 5159,
+    "ranje": 17825844,
+    "soustraksyon": 8915729
+  },
+  "tras_sha256": "45990ea4de6a26adae7b7e2a925f18b59c58243cb25592adf0d8273decba8e32"
+}

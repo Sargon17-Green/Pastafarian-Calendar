@@ -1,0 +1,113 @@
+{
+  "apel": {
+    "answerAt": {
+      "legacy_biased_choice.lua": [
+        41,
+        56,
+        57,
+        59,
+        91
+      ],
+      "short_choice_patch.lua": [
+        69,
+        86,
+        90,
+        102
+      ],
+      "spaghetti.lua": [
+        445
+      ],
+      "wide_choice_patch.lua": [
+        81
+      ]
+    },
+    "mod": {
+      "bigint.lua": [
+        301
+      ],
+      "legacy_biased_choice.lua": [
+        43
+      ],
+      "legacy_permutation.lua": [
+        54
+      ],
+      "legacy_save.lua": [
+        10
+      ],
+      "short_choice_patch.lua": [
+        46,
+        105
+      ],
+      "wide_choice_patch.lua": [
+        97,
+        102,
+        117,
+        120
+      ]
+    },
+    "oldRemainder": {
+      "legacy_save.lua": [
+        22
+      ],
+      "save_patch.lua": [
+        11
+      ]
+    },
+    "savePatch": {
+      "grind_patch.lua": [
+        101,
+        112
+      ],
+      "legacy_aliased_stir.lua": [
+        100
+      ],
+      "legacy_biased_choice.lua": [
+        35
+      ],
+      "legacy_fixed_pours.lua": [
+        58,
+        95
+      ],
+      "legacy_grinds.lua": [
+        88,
+        102
+      ],
+      "legacy_hidden.lua": [
+        66,
+        69
+      ],
+      "legacy_stones.lua": [
+        30,
+        32,
+        34,
+        36,
+        38
+      ],
+      "pour_patch.lua": [
+        95
+      ],
+      "save_patch.lua": [
+        29
+      ],
+      "stir_patch.lua": [
+        96
+      ],
+      "stone_patch.lua": [
+        11,
+        13,
+        15,
+        17,
+        19
+      ]
+    }
+  },
+  "fichye": 58,
+  "okte": 297931,
+  "pyebwa": "893df97aacb9a4f86e6761f2df851a72f58c84cc",
+  "total": {
+    "answerAt": 11,
+    "mod": 10,
+    "oldRemainder": 2,
+    "savePatch": 23
+  }
+}

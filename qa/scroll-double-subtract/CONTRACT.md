@@ -1,5 +1,7 @@
 # Kontra QA — rès pa doubman ak soustraksyon desandan
 
+> **Mizajou 13 desanm 2026.** [Odit aktyèl la](ODIT_P02_20261213.md) konfime tèks orijinal la, distenge antre negatif ak soustraksyon epi esplike poukisa limit 16 MiB ansyen egzekisyon an poko verifye. Nou konsève rapò ki te la anvan an anba a.
+
 ## Sous ak limit lekti
 
 Checkpoint aktyèl branch lan dekri pwosedi Sizyèm Tablo a kòm konstriksyon miltip \(M,2M,4M,\ldots\), epi soustraksyon yo soti nan pi gwo miltip pou rive nan pi piti a. Paj Blogspot angle ak paj orijinal la pa t aksesib nan zouti lekti ki disponib yo pandan odit sa a. Se poutèt sa dokiman sa a pa pretann li te verifye mo-pa-mo tèks Woulo a; li formalize sèlman règ ki deja transkri nan checkpoint la.
