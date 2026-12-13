@@ -1,4 +1,4 @@
-name: MATLAB Post55 PATCH24 — test QA rozszerzenia kursora według rzeczywistej rangi — sekcja 51
+name: MATLAB Post55 PATCH24 — test QA rozszerzenia kursora według rzeczywistej rangi — sekcja 52 i kontrola do pozycji 4244
 on:
   push:
     branches:
@@ -27,7 +27,7 @@ jobs:
           ref: 341927541dccc940bfc5e2b4073c21c647261278
           path: source
 
-      - name: Zablokuj źródło i odzyskaj zaakceptowany kursor 257 kroków
+      - name: Zablokuj źródło i odzyskaj zaakceptowany kursor 263 kroków
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -46,48 +46,48 @@ jobs:
           git -C source rev-parse HEAD > evidence/source.sha
           git -C qa rev-parse HEAD > evidence/qa.sha
           api=https://api.github.com/repos/Sargon17-Green/Pastafarian-Calendar/actions
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/49103506134" -o prior/previous-native-run.json
-          jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="d27081ebca3a10d37e65906384f66ede7fa201c2" and .head_branch=="MATLAB+Polski"' prior/previous-native-run.json >/dev/null
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/49103506094" -o prior/previous-native-names-lock.json
-          jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="d27081ebca3a10d37e65906384f66ede7fa201c2" and .head_branch=="MATLAB+Polski"' prior/previous-native-names-lock.json >/dev/null
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/jobs/151046760057" -o prior/previous-native-job.json
-          jq -e '.run_id==49103506134 and .status=="completed" and .conclusion=="success" and any(.steps[]; .number==9 and .conclusion=="success") and any(.steps[]; .number==11 and .conclusion=="success")' prior/previous-native-job.json >/dev/null
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/49103506134/artifacts" -o prior/previous-native-artifacts.json
-          jq -e 'any(.artifacts[]; .id==16672290153 and .digest=="sha256:cd7240aef57e89c6a34e636699069cf56acc6df9ded724a60d2497b24470baba" and .size_in_bytes==867754)' prior/previous-native-artifacts.json >/dev/null
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/artifacts/16672290153/zip" -o extension.zip
-          test "$(stat -c%s extension.zip)" = 867754
-          echo 'cd7240aef57e89c6a34e636699069cf56acc6df9ded724a60d2497b24470baba  extension.zip' | sha256sum -c -
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/49103800234" -o prior/previous-native-run.json
+          jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="3da8b4a5e497db43b392ccdca573caf85398d62e" and .head_branch=="MATLAB+Polski"' prior/previous-native-run.json >/dev/null
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/49103800186" -o prior/previous-native-names-lock.json
+          jq -e '.status=="completed" and .conclusion=="success" and .head_sha=="3da8b4a5e497db43b392ccdca573caf85398d62e" and .head_branch=="MATLAB+Polski"' prior/previous-native-names-lock.json >/dev/null
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/jobs/151047688108" -o prior/previous-native-job.json
+          jq -e '.run_id==49103800234 and .status=="completed" and .conclusion=="success" and any(.steps[]; .number==9 and .conclusion=="success") and any(.steps[]; .number==11 and .conclusion=="success")' prior/previous-native-job.json >/dev/null
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/runs/49103800234/artifacts" -o prior/previous-native-artifacts.json
+          jq -e 'any(.artifacts[]; .id==16672096565 and .digest=="sha256:b94345b1ec85d656d1f091dc655aa2787bb4d4414229dbdcd5d86bb1c4fc6500" and .size_in_bytes==866279)' prior/previous-native-artifacts.json >/dev/null
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$api/artifacts/16672096565/zip" -o extension.zip
+          test "$(stat -c%s extension.zip)" = 866279
+          echo 'b94345b1ec85d656d1f091dc655aa2787bb4d4414229dbdcd5d86bb1c4fc6500  extension.zip' | sha256sum -c -
           unzip -t extension.zip
           unzip -q extension.zip -d prior
           test "$(cat prior/source.sha)" = 341927541dccc940bfc5e2b4073c21c647261278
-          test "$(cat prior/qa.sha)" = d27081ebca3a10d37e65906384f66ede7fa201c2
+          test "$(cat prior/qa.sha)" = 3da8b4a5e497db43b392ccdca573caf85398d62e
           grep -Fx "SMALL_GEOMETRY_DIFFERENTIAL 6651" prior/extension/verify.log
-          grep -Fx "SPRAWDZONE_BLOKI 270 KONTROLE_ADJOINT 2" prior/extension/verify.log
-          grep -F "INCREMENTAL_CURSOR_EXTENSION_NATIVE_PASS [21, 10, 7, 45, 34, 26]" prior/extension/verify.log
+          grep -Fx "SPRAWDZONE_BLOKI 270 KONTROLE_ADJOINT 6" prior/extension/verify.log
+          grep -F "INCREMENTAL_CURSOR_EXTENSION_NATIVE_PASS [34, 13, 16, 20, 4, 8]" prior/extension/verify.log
           python3 - <<'PY'
           import json
           from pathlib import Path
           p=Path('prior/extension')
           previous_input=json.loads((p/'cursor-input.json').read_text())
           rows=json.loads((p/'result.json').read_text())
-          assert len(previous_input['priorPrefix'])==251 and previous_input['maxSteps']==6
-          assert previous_input['previousRunId']==49096564435
-          assert previous_input['previousArtifactId']==16668459650
-          assert previous_input['previousArtifactSha256']=='3c4d3e5ca5061352cb00b942f3943ae616428254e12546cdf27c3ec33dc2635e'
-          expected=[21,10,7,45,34,26]
+          assert len(previous_input['priorPrefix'])==257 and previous_input['maxSteps']==6
+          assert previous_input['previousRunId']==49103506134
+          assert previous_input['previousArtifactId']==16672290153
+          assert previous_input['previousArtifactSha256']=='cd7240aef57e89c6a34e636699069cf56acc6df9ded724a60d2497b24470baba'
+          expected=[34,13,16,20,4,8]
           assert len(rows)==len(expected)==previous_input['maxSteps']
           for i,row in enumerate(rows,1):
               prefix=row['prefix'] if isinstance(row['prefix'],list) else [row['prefix']]
               assert prefix==expected[:i]
           last=rows[-1]
-          assert last['opened']==45 and last['closed']==0 and sum(last['remaining'])==3987
+          assert last['opened']==45 and last['closed']==0 and sum(last['remaining'])==3981
           assert len(last['remaining'])==45 and last['rank'].isdigit() and last['count'].isdigit()
           assert 0<int(last['rank'])<=int(last['count'])
-          print('PREVIOUS_SECTION_50_ARTIFACT_OK')
+          print('PREVIOUS_SECTION_51_ARTIFACT_OK')
           PY
           echo SOURCE_AND_QA_LOCKS_OK
 
-      - name: Przygotuj dokładne wejście kursora z zaakceptowanego dowodu 257 kroków
+      - name: Przygotuj dokładne wejście kursora z zaakceptowanego dowodu 263 kroków
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -97,21 +97,21 @@ jobs:
           base=Path('prior/extension')
           prior_input=json.loads((base/'cursor-input.json').read_text())
           rows=json.loads((base/'result.json').read_text())
-          assert len(prior_input['priorPrefix'])==251 and prior_input['maxSteps']==6
-          assert prior_input['previousRunId']==49096564435 and prior_input['previousArtifactId']==16668459650
-          assert prior_input['previousArtifactSha256']=='3c4d3e5ca5061352cb00b942f3943ae616428254e12546cdf27c3ec33dc2635e'
-          assert prior_input['previousHeadSha']=='bced1d2de9394754b08a11527956010e95002af8'
-          assert prior_input['previousNativeRunId']==49096564435 and prior_input['previousNativeJobId']==151024825705
-          assert prior_input['previousNativeArtifactId']==16668459650 and prior_input['previousNativeHeadSha']=='bced1d2de9394754b08a11527956010e95002af8'
-          expected_extension=[21,10,7,45,34,26]
+          assert len(prior_input['priorPrefix'])==257 and prior_input['maxSteps']==6
+          assert prior_input['previousRunId']==49103506134 and prior_input['previousArtifactId']==16672290153
+          assert prior_input['previousArtifactSha256']=='cd7240aef57e89c6a34e636699069cf56acc6df9ded724a60d2497b24470baba'
+          assert prior_input['previousHeadSha']=='d27081ebca3a10d37e65906384f66ede7fa201c2'
+          assert prior_input['previousNativeRunId']==49103506134 and prior_input['previousNativeJobId']==151046760057
+          assert prior_input['previousNativeArtifactId']==16672290153 and prior_input['previousNativeHeadSha']=='d27081ebca3a10d37e65906384f66ede7fa201c2'
+          expected_extension=[34,13,16,20,4,8]
           assert len(rows)==len(expected_extension)==prior_input['maxSteps']
           for i,row in enumerate(rows,1):
               prefix=row['prefix'] if isinstance(row['prefix'],list) else [row['prefix']]
               assert prefix==expected_extension[:i]
           last=rows[-1]
           prior_prefix=prior_input['priorPrefix']+expected_extension
-          assert len(prior_prefix)==257
-          assert last['opened']==45 and last['closed']==0 and sum(last['remaining'])==3987
+          assert len(prior_prefix)==263
+          assert last['opened']==45 and last['closed']==0 and sum(last['remaining'])==3981
           assert len(last['remaining'])==45
           assert all(0<=r<=m for r,m in zip(last['remaining'],prior_input['originalLengths']))
           assert last['rank'].isdigit() and last['count'].isdigit()
@@ -121,14 +121,14 @@ jobs:
                 'openedUpTo':last['opened'],'closedUpTo':last['closed'],
                 'rank':last['rank'],'expectedCount':last['count'],
                 'priorPrefix':prior_prefix,'maxSteps':6,
-                'previousRunId':49103506134,'previousArtifactId':16672290153,
-                'previousArtifactSha256':'cd7240aef57e89c6a34e636699069cf56acc6df9ded724a60d2497b24470baba',
-                'previousHeadSha':'d27081ebca3a10d37e65906384f66ede7fa201c2',
-                'previousNativeRunId':49103506134,'previousNativeJobId':151046760057,
-                'previousNativeArtifactId':16672290153,
-                'previousNativeHeadSha':'d27081ebca3a10d37e65906384f66ede7fa201c2'}
+                'previousRunId':49103800234,'previousArtifactId':16672096565,
+                'previousArtifactSha256':'b94345b1ec85d656d1f091dc655aa2787bb4d4414229dbdcd5d86bb1c4fc6500',
+                'previousHeadSha':'3da8b4a5e497db43b392ccdca573caf85398d62e',
+                'previousNativeRunId':49103800234,'previousNativeJobId':151047688108,
+                'previousNativeArtifactId':16672096565,
+                'previousNativeHeadSha':'3da8b4a5e497db43b392ccdca573caf85398d62e'}
           Path('evidence/extension/cursor-input.json').write_text(json.dumps(data,separators=(',',':')))
-          print('ODZYSKANO_ZAAKCEPTOWANY_KURSOR_257_KROKOW',data['priorPrefix'],
+          print('ODZYSKANO_ZAAKCEPTOWANY_KURSOR_263_KROKOW',data['priorPrefix'],
                 'rankDigits',len(data['rank']),'countDigits',len(data['expectedCount']))
           PY
       - name: Przygotuj sterownik rozszerzenia kursora MATLAB
@@ -183,6 +183,7 @@ jobs:
               f=fopen(fullfile(out,'result.json'),'w'); assert(f>0); fprintf(f,'%s',jsonencode(rows)); fclose(f);
               fprintf('INCREMENTAL_STEP %d reused=%d built=%d elapsed=%.6f\n',step,reused,built,rows(step).seconds);
           end
+          domknij(base,out,L,R,o,c,rank,expected);
           f=fopen(fullfile(out,'elapsed.txt'),'w'); assert(f>0); fprintf(f,'%.9f\n',toc(timer)); fclose(f);
           end
           function [B,total,reused,built]=blocks(R,c)
@@ -207,6 +208,99 @@ jobs:
               [v,rem]=numerator.floorDivMod(pastafari.BigInt(i)); assert(rem.iszero());
           end
           end
+          function domknij(base,out,L,R,o,c,rank,expected)
+          % Niezależne przejście QA od zweryfikowanego lokalnie kroku 269.
+          % Wśród pierwszych j pozostałych miesięcy udział j jest równy
+          % (R(j)-1)/(S(j)-1), bo ostatnią pozycję zajmuje j. Reszta masy
+          % dzieli się rekurencyjnie między miesiące wcześniejsze.
+          % Słowa 32-bitowe od najmniej znaczącego. Dla S<=3975 iloczyny
+          % z przeniesieniem i dzielne częściowe są mniejsze niż 2^44.
+          K=numel(L); W=670; N=sum(R);
+          assert(N==3975 && o==45 && c==0 && K==45);
+          assert(pastafari.countWholeWeavingSuffixByEndpoints(R,o,c)==expected);
+          F=slowa(expected,W); A=slowa(rank,W); one=zeros(W,1); one(1)=1;
+          piece=zeros(1,N); legal=0; kontrola=0; prawa=0;
+          fid=fopen(fullfile(base,'przejscia.bin'),'w','ieee-le'); assert(fid>0);
+          for t=1:N
+              if any(t==[1 1001 2001 3001 N-107])
+                  if t==N-107, width=108; else, width=16; end
+                  prawa=t+width-1;
+                  [wzorzec,stan]=pastafari.unrankGeneralWeaveSuffixChunkAdjoint(L,R,o,c,liczba(A),width);
+                  assert(stan.stepsComputed==width && isequal(slowa(stan.initialCount,W),F));
+                  kontrola=kontrola+width;
+              end
+              first=c+1; S=cumsum(R); B=zeros(W,K); left=F;
+              assert(first<=K && S(end)==N-t+1 && all(R(first:K)>0));
+              for j=K:-1:first+1
+                  if R(j)>1
+                      B(:,j)=skala(left,R(j)-1,S(j)-1);
+                      left=odejmij(left,B(:,j));
+                  end
+              end
+              B(:,first)=left;
+              valid=(R>1); valid(first)=true;
+              assert(isequal(any(B,1),valid)); legal=legal+nnz(valid);
+              chosen=0;
+              for j=find(valid)
+                  v=B(:,j); h=find(A~=v,1,'last');
+                  if isempty(h) || A(h)<v(h)
+                      chosen=j; break
+                  end
+                  A=odejmij(A,v);
+              end
+              assert(chosen>0 && any(A)); piece(t)=chosen;
+              R(chosen)=R(chosen)-1; c=c+double(R(chosen)==0);
+              parent=F; F=B(:,chosen);
+              if t==prawa
+                  assert(isequal(piece(t-width+1:t),wzorzec) && isequal(R,stan.remaining));
+                  assert(stan.openedUpTo==o && stan.closedUpTo==c && stan.done==(t==N));
+                  assert(isequal(slowa(stan.rank,W),A) && isequal(slowa(stan.count,W),F));
+              end
+              assert(fwrite(fid,[t chosen o c R],'uint32')==K+4);
+              assert(fwrite(fid,[parent A F B],'uint32')==(K+3)*W);
+              if mod(t,500)==0, fprintf('ZWERYFIKOWANE_PRZEJSCIA_MATLAB %d\n',t); end
+          end
+          assert(fclose(fid)==0);
+          assert(kontrola==172 && legal==175363 && all(R==0) && c==45 && isequal(A,one) && isequal(F,one));
+          d=struct('piece',piece,'remaining',R,'opened',o,'closed',c,'rank','1','count','1','legal',legal,'adjoint',kontrola,'width',W);
+          fid=fopen(fullfile(out,'koniec.json'),'w'); assert(fid>0); fprintf(fid,'%s',jsonencode(d)); assert(fclose(fid)==0);
+          fprintf('KONIEC_MATLAB %d %d %d\n',N,legal,kontrola);
+          end
+          function z=slowa(x,W)
+          u=char(x); z=zeros(W,1); b=4294967296;
+          for i=1:numel(u)
+              carry=double(u(i))-48; assert(carry>=0 && carry<=9);
+              for j=1:W
+                  y=z(j)*10+carry; carry=floor(y/b); z(j)=y-b*carry;
+              end
+              assert(carry==0);
+          end
+          end
+          function x=liczba(z)
+          b=pastafari.BigInt(4294967296); x=pastafari.BigInt(0);
+          for j=find(z,1,'last'):-1:1
+              x=x*b+pastafari.BigInt(z(j));
+          end
+          end
+          function v=skala(u,m,d)
+          b=4294967296; v=zeros(size(u)); carry=0;
+          for j=1:numel(u)
+              y=u(j)*m+carry; carry=floor(y/b); v(j)=y-b*carry;
+          end
+          assert(carry==0);
+          r=0;
+          for j=numel(u):-1:1
+              y=r*b+v(j); v(j)=floor(y/d); r=y-d*v(j);
+          end
+          assert(r==0);
+          end
+          function z=odejmij(x,y)
+          z=x-y; borrow=0;
+          for j=1:numel(x)
+              a=z(j)-borrow; borrow=double(a<0); z(j)=a+4294967296*borrow;
+          end
+          assert(borrow==0);
+          end
           MATLAB
       - name: Skonfiguruj MATLAB R2026a
         timeout-minutes: 20
@@ -219,7 +313,7 @@ jobs:
           nohup python3 qa/tools/stage55_public_soak_pilot.py watch evidence/extension > evidence/extension/watch.log 2>&1 < /dev/null &
           for i in {1..50}; do test ! -f evidence/extension/watch_started.json || exit 0; sleep 0.2; done
           exit 1
-      - name: Natywne przyrostowe rozszerzenie kursora o sześć liter według rzeczywistej rangi
+      - name: Sprawdź sześć kolejnych liter i oblicz wszystkie przejścia do końca słowa
         timeout-minutes: 10
         uses: matlab-actions/run-command@v3
         with:
@@ -251,13 +345,13 @@ jobs:
           inp=json.loads((p/'cursor-input.json').read_text())
           L=inp['originalLengths']; R=inp['remaining'].copy()
           o=inp['openedUpTo']; c=inp['closedUpTo']; rank=int(inp['rank'])
-          assert len(inp['priorPrefix'])==257 and inp['maxSteps']==6
-          assert inp['previousRunId']==49103506134
-          assert inp['previousArtifactId']==16672290153
-          assert inp['previousArtifactSha256']=='cd7240aef57e89c6a34e636699069cf56acc6df9ded724a60d2497b24470baba'
-          assert inp['previousHeadSha']=='d27081ebca3a10d37e65906384f66ede7fa201c2'
-          assert inp['previousNativeRunId']==49103506134 and inp['previousNativeJobId']==151046760057
-          assert inp['previousNativeArtifactId']==16672290153 and inp['previousNativeHeadSha']=='d27081ebca3a10d37e65906384f66ede7fa201c2'
+          assert len(inp['priorPrefix'])==263 and inp['maxSteps']==6
+          assert inp['previousRunId']==49103800234
+          assert inp['previousArtifactId']==16672096565
+          assert inp['previousArtifactSha256']=='b94345b1ec85d656d1f091dc655aa2787bb4d4414229dbdcd5d86bb1c4fc6500'
+          assert inp['previousHeadSha']=='3da8b4a5e497db43b392ccdca573caf85398d62e'
+          assert inp['previousNativeRunId']==49103800234 and inp['previousNativeJobId']==151047688108
+          assert inp['previousNativeArtifactId']==16672096565 and inp['previousNativeHeadSha']=='3da8b4a5e497db43b392ccdca573caf85398d62e'
           started=time.monotonic()
           def reference_forward(R,o,c):
               if c==len(R): return 1
@@ -322,12 +416,13 @@ jobs:
                       F=G
                   n+=m
               return sum(F)
+          dwumian=functools.lru_cache(maxsize=8192)(math.comb)
           def normalized_count(R,o,c,rev):
               if c==len(R):return 1
               last=min(o,len(R)-1);n=R[c];total=1
               if last==c:return suffix(n,0,tuple(R[c+1:]),rev)
               for m in R[c+1:last]:
-                  n+=m;total*=math.comb(n-1,m-1)
+                  n+=m;total*=dwumian(n-1,m-1)
               return total*suffix(n,R[last],tuple(R[last+1:]),rev)
           def count(R,o,c):return normalized_count(R,o,c,False)
           def count_end(R,o,c):return normalized_count(R,o,c,True)
@@ -375,10 +470,10 @@ jobs:
               assert row['built']+row['reused']==len(L)-before_c-1
               reuse+=row['reused']
           assert len(prefix)==6
-          assert prefix==[34,13,16,20,4,8]  # Niezależna prognoza z iloczynu współczynników dwumianowych
+          assert prefix==[21,4,12,40,41,30]  # Niezależna prognoza z iloczynu współczynników dwumianowych
           assert blocks_checked==270
           assert reuse==0 and kontrole_api==6
-          assert o==45 and c==0 and sum(R)==3981
+          assert o==45 and c==0 and sum(R)==3975
           print('SPRAWDZONE_BLOKI',blocks_checked,'KONTROLE_ADJOINT',kontrole_api)
           assert R==rows[-1]['remaining'] and o==rows[-1]['opened'] and c==rows[-1]['closed']
           assert 0<rank<=int(rows[-1]['count'])
@@ -387,6 +482,76 @@ jobs:
           assert 0<w['peak_sampled_matlab_tree_rss_bytes']<=3*1024**3
           assert 0<w['seconds']<=600 and 0<float((p/'elapsed.txt').read_text())<=600
           assert ws['limit_bytes']==3*1024**3 and ws['limit_seconds']==10000
+          def sprawdz_koniec(R,o,c,rank):
+              import hashlib,struct
+              koniec=json.loads((p/'koniec.json').read_text())
+              K=len(L); W=koniec['width']; N=sum(R); size=4*W; hdr=struct.Struct('<49I')
+              assert N==3975 and K==45 and W==670 and koniec['adjoint']==172
+              assert len(koniec['piece'])==N and o==45 and c==0
+              sciezka=Path('przejscia.bin')
+              assert sciezka.stat().st_size==N*(hdr.size+size*(K+3))
+              dane=hashlib.sha256();odtworzone=hashlib.sha256()
+              def zapisz(v):return v.to_bytes(size,'little')
+              def odczytuj(buf,j):return int.from_bytes(buf[j*size:(j+1)*size],'little')
+              def pole(R,o,c):
+                  if c==len(R):return 1
+                  return math.factorial(sum(R))//(math.prod(math.factorial(x-1) for x in R[c:])*math.prod(itertools.accumulate(R[c:])))
+              poprzedni=int(rows[-1]['count']); legalne=0; zamkniecia=[]; sufiks=[]
+              with sciezka.open('rb') as f,(p/'bloki.jsonl').open('w') as zapis:
+                  for t in range(1,N+1):
+                      h=f.read(hdr.size); raw=f.read(size*(K+3))
+                      dane.update(h);dane.update(raw)
+                      step,wybor,oo,cc,*rr=hdr.unpack(h)
+                      assert step==t and oo==o and 1<=wybor<=K
+                      parent,nowa_ranga,nowa_liczba=[odczytuj(raw,j) for j in range(3)]
+                      vals=[odczytuj(raw,j+3) for j in range(K)]
+                      assert 0<rank<=parent==poprzedni==count(R,o,c)==count_end(R,o,c)==pole(R,o,c)
+                      choices=[j for j in range(c,K) if R[j]>1 or j==c]
+                      assert choices==[j for j,v in enumerate(vals) if v] and sum(vals)==parent
+                      for j in choices:
+                          s=R.copy();s[j]-=1;nc=c+int(s[j]==0)
+                          assert vals[j]==count(s,o,nc)==count_end(s,o,nc)>0
+                      legalne+=len(choices)
+                      for j in choices:
+                          if rank<=vals[j]:break
+                          rank-=vals[j]
+                      assert wybor==j+1==koniec['piece'][t-1] and 0<rank==nowa_ranga<=nowa_liczba==vals[j]
+                      R[j]-=1
+                      if R[j]==0:
+                          assert j==c
+                          c+=1;zamkniecia.append(269+t)
+                      sufiks.append(j+1)
+                      assert rr==R and c==cc
+                      # Bezstratna reprezentacja dużych liczb. Wspólny czynnik jest równy
+                      # liczności rodzica podzielonej przez sumę zredukowanych bloków.
+                      g=math.gcd(*vals)
+                      male=[v//g for v in vals]
+                      linia=json.dumps([wybor,*[format(v,'x') for v in male]],separators=(',',':'))
+                      zapis.write(linia+'\n')
+                      litera,*pola=json.loads(linia)
+                      zmniejszone=[int(x,16) for x in pola]
+                      wsp,rem=divmod(poprzedni,sum(zmniejszone));assert rem==0
+                      odb=[wsp*x for x in zmniejszone]
+                      odtworzone.update(hdr.pack(t,litera,o,c,*R))
+                      odtworzone.update(b''.join(map(zapisz,[poprzedni,rank,odb[litera-1],*odb])))
+                      poprzedni=nowa_liczba
+                      if t%500==0:print('KONTROLA_PRZEJSC',t,legalne,time.monotonic()-started,flush=True)
+                  assert not f.read(1)
+              assert dane.digest()==odtworzone.digest()
+              assert dane.hexdigest()=='96b45efa10c1a57f2b1cbcbeb05d4ca40c1ba733fb38d58abc96204643ed0e57'
+              assert legalne==koniec['legal']==175363 and c==koniec['closed']==45 and o==koniec['opened']==45
+              assert R==koniec['remaining']==[0]*45 and rank==poprzedni==int(koniec['rank'])==int(koniec['count'])==1
+              word=inp['priorPrefix']+prefix+sufiks
+              assert len(word)==sum(L)==4244 and [word.count(x) for x in range(1,46)]==L
+              assert list(dict.fromkeys(word))==list(range(1,46)) and list(dict.fromkeys(reversed(word)))==list(range(45,0,-1))
+              assert len(zamkniecia)==45 and zamkniecia[0]==4137 and zamkniecia[-1]==4244
+              buf=json.dumps(word,separators=(',',':')).encode()
+              digest=hashlib.sha256(buf).hexdigest()
+              assert digest=='4d3320d1feef2af21542c9461cc2ac730b230f341462c61197666dfa68f81b66'
+              (p/'slowo.json').write_bytes(buf)
+              (p/'kontrola.json').write_text(json.dumps(dict(sha256=digest,sha256_bin=dane.hexdigest(),bajty=sciezka.stat().st_size,zamkniecia=zamkniecia,przejscia=N,bloki=legalne,pozycje=K*N)))
+              print('SLOWO_4244',digest,'PRZEJSCIA',N,'BLOKI',legalne,'SHA256_BIN',dane.hexdigest(),flush=True)
+          sprawdz_koniec(R.copy(),o,c,rank)
           assert 0<time.monotonic()-started<=300
           print('CZAS_WERYFIKACJI_S',time.monotonic()-started)
           print('INCREMENTAL_CURSOR_EXTENSION_NATIVE_PASS',prefix,'reused',reuse,
@@ -396,6 +561,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: patch24-rozszerzenie-kursora-rzeczywista-ranga-51
+          name: patch24-rozszerzenie-kursora-rzeczywista-ranga-52
           path: evidence/
           retention-days: 30
