@@ -18,7 +18,7 @@ z;b:u;a;!x;a;!b;26o;!m: { -2M }
 z;b:l;a;!t;a;!b;26o;!r: { -M-1 }
 { ZERO: regularMod and SAVE. }
 z;b:u;a;!s;a;!b;30o;!n:n;u;i;!
-z;b:u;a;!b;36o;!n:n;u;i;!
+z;b:u;a;!b;36o;!n:n;s;i;!
 "DIFF13_CASE_00_OK"10,
 { ONE: regularMod and SAVE. }
 z;b:t;a;!s;a;!b;30o;!n:n;t;i;!

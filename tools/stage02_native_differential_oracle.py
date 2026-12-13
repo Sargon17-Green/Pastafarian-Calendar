@@ -58,7 +58,7 @@ z;b:l;a;!t;a;!b;26o;!r: { -M-1 }
 def oracle(x: int) -> tuple[int, int]:
     quotient, remainder = divmod(x, M)
     assert quotient * M + remainder == x and 0 <= remainder < M
-    return remainder, M if x != 0 and remainder == 0 else remainder
+    return remainder, 1 + (x - 1) % M
 
 
 def build_fixture() -> tuple[str, list[dict[str, object]]]:

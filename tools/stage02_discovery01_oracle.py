@@ -25,7 +25,7 @@ def save_oracle(x: int) -> int:
     """Mathematical SAVE boundary contract; independent of FALSE source."""
     quotient, remainder = divmod(x, M)
     assert quotient * M + remainder == x
-    if x != 0 and remainder == 0:
+    if remainder == 0:
         return M
     return remainder
 
@@ -47,7 +47,7 @@ def check() -> dict[str, object]:
     assert "oldRemainder" not in bootstrap
 
     anchors = (
-        (0, 0, 0),
+        (0, 0, M),
         (1, 1, 1),
         (M - 1, M - 1, M - 1),
         (M, 0, M),
@@ -75,7 +75,8 @@ def check() -> dict[str, object]:
         r = regular_mod(x)
         s = save_oracle(x)
         assert 0 <= r < M
-        assert (s == r) if (x == 0 or r != 0) else (s == M)
+        assert (s == r) if r != 0 else (s == M)
+        assert s == 1 + (x - 1) % M
         assert x % M == s % M
 
     return {

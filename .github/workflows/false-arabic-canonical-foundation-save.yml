@@ -1,0 +1,136 @@
+name: التأسيس المعياري — تصحيح دلالة الحفظ
+on:
+  push:
+    branches: ['FALSE\+العربية']
+    paths:
+      - '.github/workflows/false-arabic-canonical-foundation-save.yml'
+permissions:
+  contents: read
+concurrency:
+  group: false-arabic-canonical-foundation-save
+  cancel-in-progress: false
+jobs:
+  foundation-save:
+    if: github.ref == 'refs/heads/FALSE+العربية'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+      RUNTIME_PIN: eb3135565a8670cced3f6bbca4dbf7b014c45634
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: تثبيت المصدر والمرجع المستقل
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p results/source upstream
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD HEAD^{tree} > results/source_lock.txt
+          printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > results/run_identity.txt
+          test "$(git hash-object src/bigint.false)" = 46b57a6257ee5e38b2b47707b11894ca7db616a5
+          test "$(git hash-object src/monster_bootstrap.false)" = f3e51dabc3c4afc95ad75ea79c572f5024f75a38
+          for p in src/bigint.false src/monster_bootstrap.false test/normative_reference.false test/stage01_tests.false test/stage02_discovery01_tests.false test/stage02_differential_13.false tools/stage02_discovery01_oracle.py tools/stage02_native_differential_oracle.py; do
+            mkdir -p "results/source/$(dirname "$p")"
+            git show "$GITHUB_SHA:$p" > "results/source/$p"
+            cmp "$p" "results/source/$p"
+          done
+          python3 -B tools/stage02_discovery01_oracle.py > results/math.json
+          python3 -B tools/stage02_native_differential_oracle.py > results/oracle.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          m = (1 << 127) - 1
+          a = json.loads(Path('results/math.json').read_text())
+          b = json.loads(Path('results/oracle.json').read_text())
+          assert a['checked_anchor_cases'] == 13 and a['deterministic_property_cases'] == 384
+          assert a['distinct_anchor_cases'] == b['distinct_save_cases'] == 6
+          assert b['case_count'] == 13 and b['assertion_count'] == 26
+          for row in b['cases']:
+              x = int(row['input'])
+              assert int(row['regular']) == x % m and int(row['save']) == 1 + (x-1) % m
+          PY
+      - name: بناء المفسر الأصلي
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          git -C upstream init -q
+          git -C upstream remote add origin https://github.com/ianjray/false.git
+          git -C upstream fetch --no-tags --depth=1 origin "$RUNTIME_PIN" > results/runtime_fetch.log 2>&1
+          git -C upstream checkout -q --detach "$RUNTIME_PIN"
+          git -C upstream rev-parse HEAD > results/runtime_observed.txt
+          test "$(cat results/runtime_observed.txt)" = "$RUNTIME_PIN"
+          test -z "$(git -C upstream status --porcelain)"
+          gcc --version > results/compiler_version.txt
+          gcc -Wall -Wextra -O3 -D_GNU_SOURCE -Iupstream -Iupstream/src upstream/interpreter.c upstream/src/false.c upstream/utils/file.c upstream/src/stack.c upstream/src/slice.c upstream/src/storage.c upstream/src/token.c -o upstream/false_int > results/compiler_stdout.txt 2> results/compiler_stderr.txt
+          cp upstream/false_int results/false_int
+          echo 'a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f  results/false_int' | sha256sum -c -
+          printf '%s' '4 7 1ø.%%' > results/unicode.false
+          (ulimit -v 2097152; ulimit -c 0; timeout --kill-after=5s 15s upstream/false_int -e results/unicode.false) > results/unicode.stdout 2> results/unicode.stderr
+          test "$(cat results/unicode.stdout)" = '4'
+          test ! -s results/unicode.stderr
+      - name: فحوص الحفظ المعزولة والتفريق العددي
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          d = Path('results')
+          base = b'\n'.join(Path(p).read_bytes() for p in ('src/bigint.false','test/normative_reference.false')) + b'\n'
+          t = Path('test/stage01_tests.false').read_text()
+          header = t.split('{ تهيئة جدول الثوابت المعياري مرة واحدة قبل الاختبارات. }')[0]
+          section = t.split('"اختبارات SAVE"10,\n')[1].split('v;5+g;!x:')[0]
+          setup = 'z;b:0a;!b;21o;!c:\n0 22o;!s:1 22o;!t:2 22o;!u:\nz;b:s;a;!t;a;!b;26o;!w:z;b:s;a;!t;a;!b;25o;!x:z;b:s;a;!2a;!b;41o;!y:\n'
+          guard = '\n§0=~["FOUNDATION_NONEMPTY"0 0/]?\n'
+          body = header + setup + section + '[z;0>][%z;1-z:]#\n' + guard + '"FOUNDATION_SAVE_8_OK"10,\n'
+          assert section.count('36o;!') == 8
+          (d/'foundation.false').write_bytes(base+body.encode())
+          for name, path in (('shape','test/stage02_discovery01_tests.false'),('diff13','test/stage02_differential_13.false')):
+              (d/(name+'.false')).write_bytes(base+Path(path).read_bytes()+guard.encode())
+          PY
+          for name in foundation shape diff13; do
+            set +e
+            (ulimit -v 2097152; ulimit -c 0; /usr/bin/time -f '%e %M' -o "results/$name.resources" timeout --kill-after=5s 60s upstream/false_int -e "results/$name.false") > "results/$name.stdout" 2> "results/$name.stderr"
+            code=$?
+            set -e
+            printf '%s\n' "$code" > "results/$name.exit"
+            test "$code" = 0
+            test ! -s "results/$name.stderr"
+          done
+          python3 - <<'PY'
+          import json, os, hashlib
+          from pathlib import Path
+          d=Path('results')
+          expected = {
+              'foundation':['FOUNDATION_SAVE_8_OK'],
+              'shape':['اختبار الباقي الإقليدي القديم','اختبار عملية SAVE المعيارية','حدود ضابطة لا تختلط بالفارق','DISCOVERY01_SHAPE_M0_2M0_3M0_MPLUS1_1','DISCOVERY01_RECREATED_NATIVE_SHAPE_VERIFIED'],
+              'diff13':[f'DIFF13_CASE_{i:02d}_OK' for i in range(13)]+['DIFF13_26_CHECKS_VERIFIED'],
+          }
+          rows={}
+          for name, labels in expected.items():
+              assert (d/(name+'.stdout')).read_text().splitlines() == labels
+              assert (d/(name+'.exit')).read_text().strip() == '0'
+              assert not (d/(name+'.stderr')).read_bytes()
+              secs,rss=map(float,(d/(name+'.resources')).read_text().split())
+              assert 0<=secs<=60 and 0<rss<=2097152
+              rows[name]={'assertions':{'foundation':8,'shape':12,'diff13':26}[name],'seconds':secs,'rss_kib':int(rss),'program_sha256':hashlib.sha256((d/(name+'.false')).read_bytes()).hexdigest()}
+          receipt={'project_id':'PC-BRANCH-FALSE-ARABIC','source_sha':os.environ['GITHUB_SHA'],'run':os.environ['GITHUB_RUN_ID'],'attempt':os.environ['GITHUB_RUN_ATTEMPT'],'runtime_pin':os.environ['RUNTIME_PIN'],'rows':rows,'stage_acceptance':False,'canonical_discovery01_accepted':False,'canonical_patch01_accepted':False}
+          (d/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          print(json.dumps(receipt))
+          PY
+      - name: بيان البصمات
+        if: always()
+        run: |
+          set -Eeuo pipefail
+          cd results
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - name: حفظ الأدلة
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: false-arabic-canonical-foundation-save-${{ github.run_id }}
+          path: results/
+          if-no-files-found: error
+          retention-days: 30
