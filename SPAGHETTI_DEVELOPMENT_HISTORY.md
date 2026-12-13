@@ -21,3 +21,13 @@ Nur die neutrale Verwaltungsgrundlage. Sie ist semantisch inert und besitzt noch
 ### Zustandsbesitz
 
 Vor dem nativen Lauf wurde die neutrale Zustandsgrenze vollständig geprüft. Produktionszustand gehört immer genau einem Aufrufskontext und durchläuft `committed` → `pending` → Validierung → Commit beziehungsweise exakte Wiederherstellung. Der testinterne Gate-Cache ist ausschließlich aus dem Gate-Index ableitbar, widersprüchliche Überschreibungen sind verboten, und vollständige Kalenderaufrufe setzen ihn zurück. Die beiden DP-Arbeitsspeicher werden an jedem öffentlichen Familienaufruf neu aufgebaut. Fehler-, Metrik- und Protokollzustand ist nicht semantisch.
+
+## Stufe 2 — DISCOVERY 01: der gewöhnliche Rest
+
+### Was zunächst angenommen wurde
+
+Der erste echte Produktionsweg `MonsterSave` delegiert an `OldRemainder`. Die Altlogik speichert den gewöhnlichen Rest im Bereich 0 bis M−1. Der große Modulwert ist eine eigene exakte APL-Ganzzahl der Produktion; keine Referenzfunktion ist im Aufrufweg beteiligt.
+
+### Was untersucht wird
+
+Der kanonische Plan fordert M, 2M, 3M und M+1. Die unabhängige Testreferenz erwartet M, M, M und 1. Für den Altweg sind 0, 0, 0 und 1 vorhergesagt. `Stage02SaveRegression` prüft echte Gleichheit; `RunStage02Tests` führt vorher die unveränderte ursprüngliche Testsuite aus und verlangt die drei genau erwarteten Abweichungen sowie die grüne Kontrolle. Die tatsächliche native Beobachtung steht noch aus. Die normative Referenz und die akzeptierten Bootstrap-Dateien bleiben unverändert. Der Flicken PATCH01 ist noch nicht vorhanden.

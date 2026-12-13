@@ -1,10 +1,10 @@
 # Pastafarianischer Kalender — APL + Deutsch
 
-Dieses Arbeitsverzeichnis ist die unabhängige Bootstrap-Linie für die Kombination **APL + Deutsch**. Es wurde ohne Quellcode, Tests, Prüfdatensätze, Hashwerte oder Ausgaben einer anderen Implementierung angelegt.
+Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombination **APL + Deutsch**. Es wurde ohne Quellcode, Tests, Prüfdatensätze, Hashwerte oder Ausgaben einer anderen Implementierung angelegt.
 
 ## Verbindlicher Stand
 
-Der aktuelle Entwicklungsschritt ist Stufe 1 von 55. In diesem Schritt werden ausschließlich die neutrale Grundarchitektur, der deutschsprachige `SourceLanguageCatalog`, die testinterne normative Referenz und das APL-Testgerüst angelegt. Historische Altfehler und spätere Korrekturen gehören ausdrücklich noch nicht in diesen Stand.
+Stufe 1 von 55 ist abgenommen. Der Kandidat für Stufe 2 (DISCOVERY 01) führt erstmals den historischen Produktionsrest ein. Die drei vorgesehenen Abweichungen und die grüne Kontrolle sind noch nativ nachzuweisen. PATCH01 ist nicht Bestandteil dieses Standes.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
@@ -23,6 +23,8 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 - `src/source_language_catalog.apl` — eingefrorener Quellsprachkatalog.
 - `src/normative_oracle.apl` — saubere, testinterne normative Referenz.
 - `src/monster_bootstrap.apl` — neutrale Monster-Grundstruktur ohne spätere Patchlogik.
+- `src/save_legacy.apl` — historischer Produktionsweg für SAVE (gewöhnlicher Rest, noch ohne Flicken).
+- `test/stage02_tests.apl` — neue Gleichheitsregression und Entdeckungsprüfungen.
 - `test/stage01_fixtures.apl` — feste APL-Prüfdatensätze und Erwartungswerte.
 - `test/stage01_tests.apl` — APL-Testgerüst und Bootstrap-Regressionen.
 - `DEVELOPMENT_STAGE.md` — formaler Entwicklungsstatus.
@@ -33,6 +35,4 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 
 ## Testaufruf
 
-Die drei Quelldateien unter `src/` werden in einen leeren NARS2000-Arbeitsbereich eingelesen; danach folgen `test/stage01_fixtures.apl` und `test/stage01_tests.apl`. Anschließend wird `RunStage01Tests` ausgeführt. Der erwartete Abschluss lautet `STAGE01 PASS`.
-
-In der gegenwärtigen Ausführungsumgebung des Erstellers war keine NARS2000-Laufzeit vorhanden. Die Implementierungs- und Besitzprüfung ist statisch abgeschlossen; deshalb ist die native Ausführung von `RunStage01Tests` der einzige noch ausstehende Schritt. Stufe 1 wird bis zu diesem tatsächlichen Lauf dennoch nicht als abgeschlossen oder grün behauptet.
+Die drei ursprünglichen Quelldateien und die neue Datei `src/save_legacy.apl` werden in einen leeren NARS2000-Arbeitsbereich eingelesen; danach folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl` und `test/stage02_tests.apl`. `RunStage02Tests` ruft die ursprüngliche Testsuite einmal auf, prüft die vier vorgeschriebenen Fälle und erfasst die erwarteten roten Gleichheitsregressionen getrennt. Ein bestandener Entdeckungsnachweis bedeutet nicht, dass der Produktionsrest bereits richtig ist. Stufe 2 bleibt bis zum tatsächlichen Native-Nachweis offen. Die Stufe-1-Abnahme ist in `audit_evidence/STAGE01_NATIVE_FORMFLICKEN_20261212.md` dokumentiert.
