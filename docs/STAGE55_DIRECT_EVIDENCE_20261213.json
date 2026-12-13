@@ -1,0 +1,420 @@
+{
+  "project": "PC-BRANCH-CHAPEL-UKRAINIAN",
+  "base": "765503bcdc4d4d4194c410be8424ef55a45d362f",
+  "records": [
+    {
+      "run": 49104784506,
+      "job": 151050792688,
+      "conclusion": "failure",
+      "attempt": 1,
+      "sha": "8375ad48f32e4b1f1fc987d021d89753c14c07b5",
+      "artifact": 16672401442,
+      "bytes": 4154,
+      "sha256": "cab7915a88ff88f9ce2abe3426abfedbafdccaf51991d031aea6bc715ad20e69",
+      "tree": "f86f9f5849abf19a81795a266b544c19f61f1cc3",
+      "parent": "33ece4fd2e82da2e53d0085dab8b9748999d2314",
+      "crc": 9,
+      "manifest": {
+        "catalog.log": "43df616bb767b5ac6a0626f1bd07ec06ef15d06b6050f88e83ac6e8f4510c531",
+        "compile.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+        "compile.log": "373a23336c0f349170f80a1a21a383091b241542ce7b183f961b21dec72b473d",
+        "compiler.txt": "a6a27e318b611ac42ceca80dc488c2fea998590c90962f8f64c04dd525ab8d13",
+        "runner.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+        "source.txt": "22556f1d4dfead38a55d7391d4f7f6a8eb1cb1384c1e8fc12045b9960fe20493"
+      },
+      "codes": {
+        "compile.exit": 1,
+        "runner.exit": 1
+      },
+      "source": [
+        "SOURCE_HEAD=8375ad48f32e4b1f1fc987d021d89753c14c07b5",
+        "SOURCE_TREE=f86f9f5849abf19a81795a266b544c19f61f1cc3",
+        "SOURCE_PARENT=33ece4fd2e82da2e53d0085dab8b9748999d2314",
+        "SRC_TREE=0c5e7fecb79261ed4606852577c914aafc953691"
+      ],
+      "location": "test/stage55_direct.chpl:71",
+      "diagnosis": "Різний порядок ініціалізації y і r в альтернативах."
+    },
+    {
+      "run": 49104959177,
+      "job": 151051342460,
+      "conclusion": "failure",
+      "attempt": 1,
+      "sha": "83d42bf5f49d2472df6c564dba7de7ef7ba6228b",
+      "artifact": 16673006340,
+      "bytes": 71582,
+      "sha256": "d2e5d914a2e9eda4c9fad6468d658a9693c859e485e3575319c5f114fde76ebb",
+      "tree": "f94ec6dea2dbd34724cb5e792145ded8636ebe26",
+      "parent": "8375ad48f32e4b1f1fc987d021d89753c14c07b5",
+      "crc": 45,
+      "manifest": {
+        "1.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "1.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "1.log": "d8595fb04dd393ac5047b6033ff57cb8292618177ddb2eed9ee2e1d16d343081",
+        "1.time": "cd04a7583025f287139aa882a6cee3418b7d87640226695ae042d0e31bc1df79",
+        "2.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "2.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "2.log": "aa1db3a12a6720eda58bb397014a2d357a06e5dc2632b1597a86645d52ad12a1",
+        "2.time": "211338bff4601e5316689f9e33ad502a5754eae1ebb1642620f546f447b6a1b3",
+        "3.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "3.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "3.log": "44c72bba084e1b459d3db92797cefdbe15a3b6307623b8b412f68b17e11fc4a9",
+        "3.time": "bf2cf4891bd1a17e6b40b7d26af12cc8ed9fc36f3afc0857e755cee537a2696e",
+        "4.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "4.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "4.log": "1f3839b5068c1e428f8757db23b21c35ef4a8607075b7f0bc2110b2b22111546",
+        "4.time": "b3219034f1e9e0fdf4b4bc8c9cd844585e1b88f62e6d4f42717e0d90f1e2fe8c",
+        "5.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "5.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "5.log": "f1f615ee9d8c87027087759b1e0aad669750468f7eea51b89ab88ffbc3e689fe",
+        "5.time": "7942bdfe72a2b9e22d0243f55b38e06f19d46ca14826d43b681d1d42069e2a67",
+        "6.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "6.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "6.log": "63566e64481c46d46af0a83f098f1e1602142ee0e2c321c9edf0ca15bd51f6b3",
+        "6.time": "12b69b9cbc364169a3c0b610bed621dd0567cff76672868ebe8149b707e5a66b",
+        "7.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "7.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "7.log": "8e3c4aaaecf4428570e70d83817e72648a33cb9a2bd3bf7472e123639cfc68b4",
+        "7.time": "e32463cab8d6c7bd426ed6224bcaeb245b09f826b4b13fa4bbc0b616f7f9e809",
+        "8.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "8.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "8.log": "b7e7ae4a4e202ba4469c57a4e2b8170b5caaa6c38a6627fdbb282adc0585b94b",
+        "8.time": "63057405f18f2ede114e9c2e70234871b8de20d2d9e3df4c29f1edb0c14f57d6",
+        "9.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "9.exit": "ca2ebdf97d7469496b1f4b78958f9dc8447efdcb623953fee7b6996b762f6fff",
+        "9.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "9.time": "cbd25ad71a26ae06c670e834c4c39dc966c2fbfaf18c3ab571286550c08a6328",
+        "catalog.log": "43df616bb767b5ac6a0626f1bd07ec06ef15d06b6050f88e83ac6e8f4510c531",
+        "compile.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compiler.txt": "a6a27e318b611ac42ceca80dc488c2fea998590c90962f8f64c04dd525ab8d13",
+        "runner.exit": "ca2ebdf97d7469496b1f4b78958f9dc8447efdcb623953fee7b6996b762f6fff",
+        "source.txt": "f4fabeae662e4f335c405191de4b14946ba0a1b2891d6e7fceeb8378b2993377"
+      },
+      "codes": {
+        "1.exit": 0,
+        "2.exit": 0,
+        "3.exit": 0,
+        "4.exit": 0,
+        "5.exit": 0,
+        "6.exit": 0,
+        "7.exit": 0,
+        "8.exit": 0,
+        "9.exit": 124,
+        "compile.exit": 0,
+        "runner.exit": 124
+      },
+      "source": [
+        "SOURCE_HEAD=83d42bf5f49d2472df6c564dba7de7ef7ba6228b",
+        "SOURCE_TREE=f94ec6dea2dbd34724cb5e792145ded8636ebe26",
+        "SOURCE_PARENT=8375ad48f32e4b1f1fc987d021d89753c14c07b5",
+        "SRC_TREE=0c5e7fecb79261ed4606852577c914aafc953691"
+      ],
+      "time_rss_exit": {
+        "1.time": [
+          "46.58 24180 0"
+        ],
+        "2.time": [
+          "45.89 23788 0"
+        ],
+        "3.time": [
+          "40.21 233668 0"
+        ],
+        "4.time": [
+          "21.48 157712 0"
+        ],
+        "5.time": [
+          "62.11 379052 0"
+        ],
+        "6.time": [
+          "49.50 315432 0"
+        ],
+        "7.time": [
+          "23.69 147656 0"
+        ],
+        "8.time": [
+          "119.16 222784 0"
+        ],
+        "9.time": [
+          "Command exited with non-zero status 124",
+          "120.02 365928 124"
+        ]
+      },
+      "markers": [
+        "DIRECT|1|PASS",
+        "DIRECT|2|PASS",
+        "COMPARATOR|5",
+        "DATE|1|-15055671|-15055671|5000|скорпіон|503|криниця|56",
+        "DATE|6|-15055671|-15055672|5000|скорпіон|502|зачинені двері|21",
+        "DATE|7|-15055671|-15055670|5000|сміх|1|жаба|38",
+        "DATE|8|-15055671|-15057702|5000|Аккад|1|верблюд|1",
+        "DATE|9|-15055671|-15053459|5000|річка|218|радість|105",
+        "DATE|99|-15055671|-15055671|5000|скорпіон|503|криниця|56",
+        "DIRECT|3|PASS",
+        "DATE|2|-15055671|-15057703|4999|Аккад|433|зачинені двері|121",
+        "DATE|10|-15055671|-15057704|4999|Аккад|432|льон|119",
+        "DIRECT|4|PASS",
+        "DATE|3|-15055671|-15053458|5001|скупчення|1|Вавилон|1",
+        "DATE|11|-15055671|-15047892|5001|ріг|737|груша|123",
+        "DIRECT|5|PASS",
+        "DATE|4|-15055670|-15055672|5000|скорпіон|502|ладан|106",
+        "DIRECT|6|PASS",
+        "DATE|5|-15055672|-15055670|5000|Аккад|1|криниця|15",
+        "DIRECT|7|PASS",
+        "DATE|101|-15055671|-36373688|1|лисиця|838|вапняк|123",
+        "DIRECT|8|PASS"
+      ]
+    },
+    {
+      "run": 49105244452,
+      "job": 151052247104,
+      "conclusion": "success",
+      "attempt": 1,
+      "sha": "35ef94fa9f7406d0ef4973148b1a08aa4b50adb5",
+      "artifact": 16672905755,
+      "bytes": 11933,
+      "sha256": "0c31a72d1deff794518d44b4df081ffb89a5267f1deb35f1a7b38975574bedc5",
+      "tree": "6c4bdfa07f66f12f0634642cb94ddda48b551bb3",
+      "parent": "83d42bf5f49d2472df6c564dba7de7ef7ba6228b",
+      "crc": 41,
+      "manifest": {
+        "bounded_composition_cache_probe.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "calendar_date_api_probe.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "catalog.log": "43df616bb767b5ac6a0626f1bd07ec06ef15d06b6050f88e83ac6e8f4510c531",
+        "checked.tsv": "634ecf7b2f51ac1acb4b9643a03b934f6bd2fda973b7059e4d5b8755f7355ff8",
+        "compiler.txt": "a6a27e318b611ac42ceca80dc488c2fea998590c90962f8f64c04dd525ab8d13",
+        "discovery03_probe.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "runner.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "source.txt": "091058ca0a86a4a8e2e9469259be769f98ef61d87aabc6266e0c5b736c658471",
+        "stage04_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage06_discovery03_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage08_discovery04_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage09_patch04_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage10_discovery05_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage11_patch05_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage12_discovery06_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage13_patch06_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage14_discovery07_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage15_patch07_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage16_discovery08_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage17_patch08_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage18_discovery09_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage19_patch09_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage20_discovery10_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage21_patch10_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage22_discovery11_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage23_patch11_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage24_discovery12_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage25_patch12_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage26_discovery13_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage27_patch13_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage28_discovery14_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stage37_discovery19_tests.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "weaving_adapter_finite.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "weaving_canonical_selected_rank.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "weaving_native_adjoint_probe.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "weaving_native_polynomial_probe.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "weaving_native_prefix_rank_probe.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "year_boundary_probe.chpl.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "codes": {
+        "runner.exit": 0
+      },
+      "source": [
+        "SOURCE_HEAD=35ef94fa9f7406d0ef4973148b1a08aa4b50adb5",
+        "SOURCE_TREE=6c4bdfa07f66f12f0634642cb94ddda48b551bb3",
+        "SOURCE_PARENT=83d42bf5f49d2472df6c564dba7de7ef7ba6228b",
+        "SRC_TREE=0c5e7fecb79261ed4606852577c914aafc953691"
+      ],
+      "checks": [
+        "test/bounded_composition_cache_probe.chpl|ecb703cef9c35d7ff38c9a7b4d8fe9560b9e135b|e915fa0422a0bd4a0a2ef0f7ead0b5ac07cab03a|0",
+        "test/calendar_date_api_probe.chpl|facdd1c6c642ab429118e6823f7e97e3c5ff294f|88525f578b4e9394648de1c769949dbe65e5cc79|0",
+        "test/discovery03_probe.chpl|34a45e90da296060dde1ac64f8f8d3f0bc7e1c5e|f6011522079dab8f3a51c91c49f6f110204ffb3c|0",
+        "test/stage04_tests.chpl|a82da2934f02b21c09a0281dc0052303704d1220|1bf1332b4af1dd9502a771883a80290139af88af|0",
+        "test/stage06_discovery03_tests.chpl|e3eae7ac36ca348510ad6c1de30ef3693317fb7c|712d542a26116c3f1093658e5aea231d1825a445|0",
+        "test/stage08_discovery04_tests.chpl|f81a800670e8341e55d8409b01334ddf74f3f12a|ab6f89e020bb7453976f79eb5bf7c683c5c33dbd|0",
+        "test/stage09_patch04_tests.chpl|a21616ebec2f421c505ad603dfa4d3b370fec52a|ef829184edb99b3429b14d6c160020446f7bc9f3|0",
+        "test/stage10_discovery05_tests.chpl|4bfadb3fe0ffd407c54f22605ecc65d5f0c0a01b|0a9d617fab9608070215309ccdb3caff12df7f1f|0",
+        "test/stage11_patch05_tests.chpl|15caeb0ce1695cff4fcb1a7991db75373d3a4bcf|711e2524a3d1cf544989be1580b0e0af372116fd|0",
+        "test/stage12_discovery06_tests.chpl|67b048aa3ccd23300204f83fca1552cf22976424|cf5180394b205d6b02a759a5870b9ac4f34b6671|0",
+        "test/stage13_patch06_tests.chpl|4e57941f6c988285b64bd299c4110d7adea20337|2071fcc620f9843adbc78464cb59d090676475ad|0",
+        "test/stage14_discovery07_tests.chpl|0ea5c81d223ca6b26dd432f2876c5bba4a8f2486|26c7ba21a19fe31ff588d6cb743f6b48a767fd2a|0",
+        "test/stage15_patch07_tests.chpl|1c75d9d617c4cc09bab1c5a36d001dd6aded3a77|69c518736cd4b3c8b5b0f3140c9d47dac4553045|0",
+        "test/stage16_discovery08_tests.chpl|97f0381249708f305990ce1c87ef9d0bd23e0690|e327c5c9df01cd94dfa6edc40e1414f061133a58|0",
+        "test/stage17_patch08_tests.chpl|2313b06ab3a3493ba219e7a47e8b05aefa6882d4|62d57a76206023ebbdf9b5479cb80b1308734d6a|0",
+        "test/stage18_discovery09_tests.chpl|687bee7b1d667f85fe58c9ec008397ab6e519a5f|0782a9badcb0f136e20056f730b1a882840b8efc|0",
+        "test/stage19_patch09_tests.chpl|d8ea94ffa0e9ca03e701c2fd9a776e633c4eed1b|282cb819b628b63340e05819af3f791e4f6fc21b|0",
+        "test/stage20_discovery10_tests.chpl|f165556acd1754ea31e7c732d0c939ba31012933|333b8488fb3c0961782b6311f09a72c095ff1218|0",
+        "test/stage21_patch10_tests.chpl|52d912de373308c78eac149e609d0d2c0422c2eb|3d6c467aca45ad3de891c621be1cfe5750988dc1|0",
+        "test/stage22_discovery11_tests.chpl|d4c96596d377e071bec9eb206b2298fd2850866f|1f8a87c69098f832c0e1b63c84f59a962c4cd126|0",
+        "test/stage23_patch11_tests.chpl|3f352a0dc13abfaf476db8725ada8367634299e6|c96bf7d62dc58b61ca6cc7c7c98147aaf4b4dace|0",
+        "test/stage24_discovery12_tests.chpl|cf144c6ec020b90f411b573d0c0c9eb31379ddc4|e39fbfe31cd1a694bbf69fe2f9bc65edf8bbbc76|0",
+        "test/stage25_patch12_tests.chpl|9cbe0b2eed01526927ded2e8c58bfceceb1fb104|bf1d5db2b7c51b3689af1c0dfbafd52bceec4c99|0",
+        "test/stage26_discovery13_tests.chpl|dd5a7cf1b8249de385d734f35f54a94367a980ab|f70841491f89828c55a83a972b5a4c5207b6bd21|0",
+        "test/stage27_patch13_tests.chpl|320d81ded96a37d72c0b7a63a658c60d94f02bbc|b0d0be31247110fee47398e0d815e6f8b99a171f|0",
+        "test/stage28_discovery14_tests.chpl|406a083cd0314758192611adca2cb603314efb97|94da5ff75724a540a8c9a0abaa4aaf53e9330ae9|0",
+        "test/stage37_discovery19_tests.chpl|0a715673b54fd64bae27b98e6ae9cde25e28c0e5|21c2631a890e22fefa73c3f0d7f65c234a085148|0",
+        "test/weaving_adapter_finite.chpl|f8220b38f6cf361817566daf020fe47265aa202e|9e52ce015186b767d5d00986619cc6aa07ecd043|0",
+        "test/weaving_canonical_selected_rank.chpl|ca4280a19e6513e5b5c4b212b67894226db54201|cdcca6054cb48e6dc1c3955d459455c4f94b2476|0",
+        "test/weaving_native_adjoint_probe.chpl|86fe6328facac348112c8b04b68470e3ea51a958|dce390d728ded136e5d8fd6d689e61f00a1301d1|0",
+        "test/weaving_native_polynomial_probe.chpl|fa27ba05ebfe722aabc38491922ce92c35bea34e|ebc450fd0605460318b02ace804132f5bf4039d8|0",
+        "test/weaving_native_prefix_rank_probe.chpl|d2988ebffe505505d07f5fd462ad9fb59424b854|2976a7a1b6088e1c8856fb68e2f484e9ad4934ff|0",
+        "test/year_boundary_probe.chpl|20b03046ddb8216457bf0e5e9c0fd7510106438a|d9438537d7292fc32bef6338a77c7d102f239400|0"
+      ]
+    },
+    {
+      "run": 49105773738,
+      "job": 151053923000,
+      "conclusion": "success",
+      "attempt": 1,
+      "sha": "a54c933f314903bd54f4e73cb90b6bf778b7fbed",
+      "artifact": 16672618099,
+      "bytes": 6264,
+      "sha256": "069b4e769c069af471363e21b6e8a4ad59a6f3ab98c346b507206eb11b6052ee",
+      "tree": "2818e1933e0810a850452117a207b1df0102e87e",
+      "parent": "35ef94fa9f7406d0ef4973148b1a08aa4b50adb5",
+      "crc": 8,
+      "manifest": {
+        "added.txt": "5b44853dacdfcffea128a9fe27e521cdcd9b66edac2984fa1f802cf7f46e524a",
+        "base.log": "ed21671b467ed9aaa4ffc3f1fbf1bd9f02aca1107245ce2a7acf45483bc12aa3",
+        "catalog.log": "43df616bb767b5ac6a0626f1bd07ec06ef15d06b6050f88e83ac6e8f4510c531",
+        "modified.txt": "a1b79b64009a55c701e50158ed00d366210acaf083f1e73d873f3fdf85a4cdf9",
+        "qa.log": "ed21671b467ed9aaa4ffc3f1fbf1bd9f02aca1107245ce2a7acf45483bc12aa3",
+        "runner.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "source.txt": "c60d7df5c9f062916ad5fddf23cdf8a70b47f55b2e049651ca6103a784cba0b4"
+      },
+      "codes": {
+        "runner.exit": 0
+      },
+      "source": [
+        "a54c933f314903bd54f4e73cb90b6bf778b7fbed",
+        "2818e1933e0810a850452117a207b1df0102e87e",
+        "35ef94fa9f7406d0ef4973148b1a08aa4b50adb5",
+        "765503bcdc4d4d4194c410be8424ef55a45d362f"
+      ],
+      "changed": 204,
+      "added": [
+        ".github/workflows/chapel-stage55-direct.yml",
+        ".github/workflows/chapel-stage55-language.yml",
+        ".github/workflows/chapel-stage55-pins.yml",
+        ".github/workflows/chapel-stage55-text.yml",
+        "docs/STAGE55_BASE_20261213.sha256",
+        "docs/STAGE55_LANGUAGE_EVIDENCE_20261213.json",
+        "docs/STAGE55_LANGUAGE_QA_20261213.md",
+        "docs/STAGE55_QA_20261213.sha256",
+        "test/audit_stage55_ukrainian_delta.py",
+        "test/run_stage55_direct.sh",
+        "test/run_stage55_language_native.sh",
+        "test/run_stage55_language_stage28.sh",
+        "test/run_stage55_language_year5001.sh",
+        "test/run_stage55_text.sh",
+        "test/stage55_direct.chpl"
+      ]
+    },
+    {
+      "run": 49106016289,
+      "job": 151054681212,
+      "conclusion": "success",
+      "attempt": 1,
+      "sha": "0babda337b85bc32a5f080c1404036df627d4ebd",
+      "artifact": 16672927570,
+      "bytes": 5620,
+      "sha256": "bc89cd000a780f99730d897149cd567ffd798cb2d316e176e0ff84f6bf27ea48",
+      "tree": "d75f6b61d1bdc4fa598202c1e80cc35ab2694b70",
+      "parent": "a54c933f314903bd54f4e73cb90b6bf778b7fbed",
+      "crc": 18,
+      "manifest": {
+        "10.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "10.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "10.log": "6e9faf6d21b8b336a00efdbd7fdef858adef21ef7658c4f9c0a53ba4b69050bb",
+        "10.time": "6946d3f82892ce11d68b25633ca08a5c7e799ed9e0322464dd98399e4dcb2aae",
+        "9.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "9.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "9.log": "ebd57bbcc5f6a21f464e1e4b4d2b8325ef8c3995e4ac34db1ec3f75614fbf61d",
+        "9.time": "2e3656ab1104062a96e242337101530d5c567a79560718ab305b2897993ba8d5",
+        "catalog.log": "43df616bb767b5ac6a0626f1bd07ec06ef15d06b6050f88e83ac6e8f4510c531",
+        "compile.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compiler.txt": "a6a27e318b611ac42ceca80dc488c2fea998590c90962f8f64c04dd525ab8d13",
+        "previous.txt": "bdc6b32485ae6697491a9ca14d9737b8abd8256596ee9f2deeb673279fa42532",
+        "runner.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+        "source.txt": "495ce38c84dd7d03d15604f856b777f86e0f5d06b937ddc74efc790ab5d20f48"
+      },
+      "codes": {
+        "10.exit": 0,
+        "9.exit": 0,
+        "compile.exit": 0,
+        "runner.exit": 0
+      },
+      "source": [
+        "SOURCE_HEAD=0babda337b85bc32a5f080c1404036df627d4ebd",
+        "SOURCE_TREE=d75f6b61d1bdc4fa598202c1e80cc35ab2694b70",
+        "SOURCE_PARENT=a54c933f314903bd54f4e73cb90b6bf778b7fbed",
+        "SRC_TREE=0c5e7fecb79261ed4606852577c914aafc953691"
+      ],
+      "time_rss_exit": {
+        "10.time": [
+          "36.24 283460 0"
+        ],
+        "9.time": [
+          "62.38 554272 0"
+        ]
+      },
+      "markers": [
+        "DATE|103|-15055671|-36383648|-1|лисиця|81|вапняк|67",
+        "DIRECT|10|PASS",
+        "DATE|102|-15055671|-36378305|0|бронза|1284|гранат|117",
+        "DIRECT|9|PASS"
+      ]
+    }
+  ],
+  "join": {
+    "source_tree": "0c5e7fecb79261ed4606852577c914aafc953691",
+    "scope": {
+      "49104959177": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "49106016289": [
+        9,
+        10
+      ]
+    },
+    "native_years": 5001,
+    "walk_sha256": "2cbf0f58233e082973cd503b7cfd526e7d8b2a121ae4821de92f3f7846503496",
+    "date_records": 15,
+    "fields": 75,
+    "mismatches": 0,
+    "seconds": [
+      46.58,
+      45.89,
+      40.21,
+      21.48,
+      62.11,
+      49.5,
+      23.69,
+      119.16,
+      62.38,
+      36.24
+    ],
+    "maxrss_kib": [
+      24180,
+      23788,
+      233668,
+      157712,
+      379052,
+      315432,
+      147656,
+      222784,
+      554272,
+      283460
+    ],
+    "accepted_stage": false
+  }
+}
