@@ -311,3 +311,21 @@ Je Position halten 5! = 120 Anordnungen eine bestimmte Kennung fest. Über die e
 ### Ergebnis der nativen Prüfung
 
 Der alte Weg trifft bei 360 von 2160 Einschenkungen die richtige Schüssel. Die übrigen 1800 weichen ab. Nur sechs der 720 vollständigen Folgen stimmen. Alle 2160 hinteren Positionen bleiben leer. [Prüfbericht der Stufe 18](audit_evidence/STAGE18_DISCOVERY09_20261213.md).
+
+## Stufe 19 — PATCH 09
+
+### Was umgangen wird
+
+Die alte Küche greift immer auf die Kennungen 1, 2 und 3 zu. Für 714 der 720 Anordnungen weicht deshalb mindestens eine Menge ab. Die historische Probe ruft weiterhin `LegacyPours` auf und vergleicht diese Mengen mit den unabhängigen Vorgaben.
+
+`MonsterPours` führt jetzt über `PatchedPours`. Bei jedem Aufruf legt `InstallOrderAliases` die sechs Kennungen der aktuellen Anordnung in einem lokalen Vektor ab. `BowlByLegacyPosition` liest die Kennung an der gewünschten Position und holt damit den Inhalt der Schüssel. Alle drei Einschenkungen verwenden diesen Zugriff.
+
+### Warum der Umweg gleichwertig ist
+
+An Position j steht genau die Kennung, die der Tropfen für Position j bestimmt. Beim Tropfenwert 391 liest die erste Einschenkung damit die vierte Schüssel und im Beispiel der Stufe 18 den Inhalt 724205. Die Steine, die Zuschläge und die drei leeren Positionen bleiben unverändert. Die Zuordnung gilt nur während dieses Aufrufs.
+
+Die ursprüngliche Gleichheitsprüfung läuft für alle 720 Anordnungen ohne Fehlerfang. Die aktive Probe prüft zusätzlich jeden der sechs Zugriffe und hält die Anordnung sowie beide Mengenfolgen fest. Die zweite Probe verwendet für den Gründungstag als Ausgangs- und Zieltag die echten Tropfen 1 bis 46 mit ihren jeweiligen Steinzeilen. Um ausschließlich das Einschenken zu prüfen, beginnt jeder Einzelversuch mit denselben Anfangsinhalten. Die Prüfungen vergleichen nach jedem Aufruf die vier Eingabefelder einzeln mit der Sicherung.
+
+### Ortsmarken im Test
+
+Drei Gesamtläufe des ersten Kandidaten brachen mit LIMIT ERROR ab. Die getrennte Diagnose mit Positionsmarken erreichte dagegen das Ende der Aufrufkette. Die beiden Testdateien halten jetzt unmittelbar vor den einzelnen Anweisungen die Nummer der Datei mal 1000 zuzüglich der ursprünglichen Zeilennummer und den laufenden Index fest. Die Marken werden ausschließlich von der Prüfung ausgelesen. Kein Ergebnis, keine Schleifengrenze und keine Bedingung werden daraus berechnet. Der Rechenweg und sämtliche Vergleiche bleiben erhalten. Die genaue Ursache der Grenzmeldung ist offen.
