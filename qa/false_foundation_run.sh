@@ -11,7 +11,7 @@ input=/dev/null
 if [[ $# -eq 5 ]]; then input=$(realpath -- "$5"); fi
 [[ $out =~ ^[a-z][a-z0-9_]*$ ]]
 case "$name" in
-  year|crossing|full|segment|verified_year|verified_fields|verified_walk|prefix|counts|dp_rank|dp_choose|dp_inverse|weave_first|weave_order|names|connected) limit=600 ;;
+  year|crossing|full|segment|verified_year|verified_fields|verified_walk|prefix|counts|dp_rank|dp_choose|dp_inverse|weave_first|weave_order|names|connected|wave_start|wave_resume|wave_match|wave_next|wave_last|wave_back|wave_thousand|wave_return) limit=600 ;;
   isolation|depth|fixed_isolation|catalog|old_shell|fixed_shell|small|io|roundtrip|proof|structure|dp_small|weave) limit=60 ;;
   *) exit 96 ;;
 esac
@@ -20,7 +20,7 @@ case "$name" in
   verified_year|verified_fields|verified_walk|structure|prefix|counts|dp_rank|dp_small|connected)
     (cd "$root" && sha256sum -c qa/false_foundation_inputs.sha256 && sha256sum -c evidence/false_foundation_gaps_20261213.sha256)
     cmp "$input" "$root/evidence/false_foundation_gaps_20261213.in" ;;
-  dp_choose|dp_inverse|weave_first|names)
+  dp_choose|dp_inverse|weave_first|names|wave_start|wave_resume|wave_match|wave_next|wave_last|wave_back|wave_thousand|wave_return)
     (cd "$root" && sha256sum -c qa/false_foundation_inputs.sha256 && sha256sum -c evidence/false_foundation_gaps_20261213.sha256 && sha256sum -c evidence/false_foundation_transfers_20261213.sha256)
     gap="$root/evidence/false_foundation_gaps_20261213.in"
     counts="$root/evidence/false_foundation_counts_20261213.in"
@@ -28,7 +28,19 @@ case "$name" in
     case "$name" in
       dp_choose|names) cmp "$input" <(cat "$gap" "$counts") ;;
       dp_inverse) cmp "$input" <(cat "$gap" "$lengths") ;;
-      weave_first) cmp "$input" "$lengths" ;;
+      wave_resume|wave_match|wave_next|wave_last|wave_back|wave_thousand|wave_return)
+        (cd "$root" && sha256sum -c evidence/false_foundation_wave_20261213.sha256)
+        first="$root/evidence/false_foundation_wave_160.in"
+        second="$root/evidence/false_foundation_wave_277.in"
+        third="$root/evidence/false_foundation_wave_750.in"
+        case "$name" in
+          wave_resume) cmp "$input" <(cat "$lengths" "$first") ;;
+          wave_match) cmp "$input" <(cat "$lengths" "$first" "$second") ;;
+          wave_next) cmp "$input" <(cat "$lengths" "$second") ;;
+          wave_return) cmp "$input" <(cat "$lengths" "$root/evidence/false_foundation_wave_1000.in") ;;
+          wave_last|wave_back|wave_thousand) cmp "$input" <(cat "$lengths" "$third") ;;
+        esac ;;
+      weave_first|wave_start) cmp "$input" "$lengths" ;;
     esac ;;
 esac
 cd -- "$dir"

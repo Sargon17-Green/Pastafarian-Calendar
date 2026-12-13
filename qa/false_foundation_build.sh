@@ -137,4 +137,73 @@ cat "$out/counter_live" "$g/structure_load.false" "$g/month_names.false" > "$out
   sed -n '1,27p' "$g/structure_prefix.false"
   cat "$g/connected_end.false"
 } > "$out/connected.false"
+{
+  sed '/{ التأسيس المعياري المعزول/,$d' "$out/packed"
+  cat "$g/weave_wave.false" "$g/weave_resume.false" "$base"
+  sed -n '1,16p' "$t"
+} > "$out/wave_base"
+{
+  cat "$out/wave_base"
+  printf '%s\n' '0q:160v:'
+  cat "$g/weave_transfer.false"
+} > "$out/wave_start.false"
+{
+  cat "$out/wave_base"
+  printf '%s\n' '161q:277v:'
+  cat "$g/weave_transfer.false"
+} > "$out/wave_resume.false"
+{
+  cat src/bigint.false
+  sed -n '1,1146p' test/normative_reference.false
+  printf '%s\n' ' n;4494=~["طول مختلف"0 0/]?399n:'
+  sed -n '1147,1150p' test/normative_reference.false
+  printf '%s\n' ' [d;34>]['
+  sed -n '1152,1543p' test/normative_reference.false
+  sed -n '/^{ 129: ضرب وجمع بالتفاف/,$p' "$out/wave_base"
+  sed -n '1,13p' "$g/weave_transfer.false"
+  cat "$g/weave_match.false" "$g/drain.false"
+} > "$out/wave_match.false"
+{
+  cat "$out/wave_base"
+  printf '%s\n' '278q:750v:'
+  cat "$g/weave_transfer.false"
+} > "$out/wave_next.false"
+{
+  cat src/bigint.false
+  sed -n '1,1146p' test/normative_reference.false
+  printf '%s\n' ' n;4494=~["طول مختلف"0 0/]?872n:'
+  sed -n '1147,1150p' test/normative_reference.false
+  printf '%s\n' ' [d;30>]['
+  sed -n '1152,1543p' test/normative_reference.false
+  sed -n '/^{ 129: ضرب وجمع بالتفاف/,$p' "$out/wave_base"
+  sed -n '1,13p' "$g/weave_transfer.false"
+  sed -n '2s/4j;!/8j;!/;1,16p' "$g/weave_match.false"
+  cat "$g/weave_last.false"
+  sed -n '17,20p' "$g/weave_match.false"
+  printf '%s\n' '750l;!x;7j;!^1_j;!' '"ثبتت المجاميع والمعاملات والفروق السبعة"'
+  cat "$g/drain.false"
+} > "$out/wave_last.false"
+{
+  sed '/{ التأسيس المعياري المعزول/,$d' "$out/wave_base"
+  cat "$g/weave_reverse.false" "$base"
+  sed -n '1,16p' "$t"
+  sed -n '1,14p' "$g/weave_transfer.false"
+  cat "$g/weave_back.false"
+  sed -n '26,41p' "$g/weave_transfer.false"
+  printf '%s\n' ' 33,10,i;g;!y:i;1+g;!u:' ' ]?' ']#' 'z;b:y;a;!37a;!u;a;!t;a;!b;148o;!n:n;1_j;!' 'k;1_j;!§z;j;!' '[z;0>][%z;1-z:]#§0j;!'
+} > "$out/wave_back.false"
+{
+  cat "$out/wave_base"
+  printf '%s\n' '751q:1000v:'
+  cat "$g/weave_transfer.false"
+} > "$out/wave_thousand.false"
+{
+  sed '/{ التأسيس المعياري المعزول/,$d' "$out/wave_base"
+  cat "$g/weave_reverse.false" "$base"
+  sed -n '1,16p' "$t"
+  sed -n '1,14p' "$g/weave_transfer.false"
+  sed -n '1,7p' "$g/weave_back.false" | sed 's/^750q:/1000q:/;s/\[q;0>\]/[q;750>]/'
+  printf '%s\n' ']#' 'q;750j;!q;v:'
+  sed -n '26,43p' "$g/weave_transfer.false"
+} > "$out/wave_return.false"
 (cd "$out" && sha256sum *.false > programs.sha256)
