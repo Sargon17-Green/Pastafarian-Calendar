@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-Der Kandidat für Stufe 4 (DISCOVERY 02) führt die historische Tageszählung ein. Die native Prüfung und die Abnahme stehen aus.
+[Stufe 4 von 55](audit_evidence/STAGE04_DISCOVERY02_20261213.md) ist abgenommen. Die Tageszahlen für die fünf Tage um den Gründungstag waren im Altweg 4, 2, 0, 2, 4 und in der Referenz 4, 2, 1, 3, 5. Die beiden frühen Kontrollen und alle bisherigen Tests bestanden. Genau die drei Vergleiche ab dem Gründungstag scheiterten wie erwartet.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 

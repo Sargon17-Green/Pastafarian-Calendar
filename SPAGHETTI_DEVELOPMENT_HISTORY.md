@@ -61,3 +61,7 @@ Die alte Tageszählung behandelt beide Seiten des Gründungstags F = −15055671
 ### Was untersucht wird
 
 Für F−2 und F−1 sagt der Altweg die korrekten Werte 4 und 2 voraus. Für F selbst ergibt er 0, für F+1 und F+2 liefert er 2 und 4. Die Referenz verlangt dort 1, 3 und 5. Der Test prüft zunächst beide Werte gegen feste Vorgaben. Die beiden früheren Tage müssen den Gleichheitsvergleich unmittelbar bestehen. Für die übrigen drei Tage muss der Vergleich nach bestätigter Ungleichheit einen Fehler auslösen. Die tatsächliche native Beobachtung steht noch aus.
+
+### Ergebnis der nativen Prüfung
+
+Die Tageszahlen für die fünf Tage um den Gründungstag waren im Altweg 4, 2, 0, 2, 4 und in der Referenz 4, 2, 1, 3, 5. Die beiden frühen Kontrollen und alle bisherigen Tests bestanden. Genau die drei Vergleiche ab dem Gründungstag scheiterten wie erwartet. [Prüfbericht der Stufe 4](audit_evidence/STAGE04_DISCOVERY02_20261213.md).
