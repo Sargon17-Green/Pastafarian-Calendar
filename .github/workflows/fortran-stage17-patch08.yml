@@ -207,7 +207,7 @@ jobs:
             elif grep -Fxq 'CURRENT_STAGE=26' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
               if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
                 if grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
-                  test "$(git rev-parse HEAD:test/stage28_lifecycle.sh)" = '0f87836af577fb4daf01f93e316b86772316698d'
+                  test "$(git rev-parse HEAD:test/stage28_lifecycle.sh)" = 'a577169f5eef77e1acefd12c43649736766aa0be'
                   bash test/stage28_lifecycle.sh
                 else
                   test "$(git rev-parse HEAD:test/stage27_lifecycle.sh)" = '4ee844ead39b3f1e21c4d9ce88bc8720f96c3ea3'
@@ -222,13 +222,17 @@ jobs:
               fi
               if grep -Fxq 'CANONICAL_STAGE26_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md; then
                 if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
-                  grep -Fxq 'LAST_COMPLETED_STAGE=27' DEVELOPMENT_STAGE.md
+                  if grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
+                    grep -Fxq 'LAST_COMPLETED_STAGE=28' DEVELOPMENT_STAGE.md
+                  else
+                    grep -Fxq 'LAST_COMPLETED_STAGE=27' DEVELOPMENT_STAGE.md
+                  fi
                 else
                   grep -Fxq 'LAST_COMPLETED_STAGE=26' DEVELOPMENT_STAGE.md
                 fi
                 if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
                   if grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
-                    grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY14_EXPECTED_RED_PENDING' DEVELOPMENT_STAGE.md
+                    grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY14_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
                   else
                     grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH13_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
                   fi
