@@ -1,0 +1,33 @@
+{
+  "projectID": "PC-BRANCH-SM83-ASSEMBLY-GEEZ",
+  "sourceSHA": "4401ec0582c1b66890a18b99b69a8963e968456e",
+  "tiny": 2656,
+  "large": 1012,
+  "residuesSHA256": "92c0455d0d9b29f3eda210929e876732c664587b7b91fa044c6507d421619871",
+  "tables": 14,
+  "constructionPayloadWithCRT": 94038,
+  "hostFrontAdds": {
+    "add": 5360313,
+    "zeroInput": 6060,
+    "zRead": 5353882,
+    "cancel": 371
+  },
+  "inputs": [
+    {
+      "tag": "S1252",
+      "samplePrimes": 11,
+      "crtModuli": 1990,
+      "checkedResidues": 6634,
+      "countSHA256": "6814cd24a82c70a1cfc8746dad6094c683f542b0d06eff92d38a1a514f5ef55e"
+    },
+    {
+      "tag": "L5778",
+      "samplePrimes": 11,
+      "crtModuli": 2231,
+      "checkedResidues": 6634,
+      "countSHA256": "c1f3717b130c67081d043b6c562fa61002cabe880e39fb6974b60ee9f4978bc0"
+    }
+  ],
+  "targetNativeExecuted": false,
+  "fullStageAccepted": false
+}
