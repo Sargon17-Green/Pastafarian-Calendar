@@ -1,0 +1,41 @@
+name: Rust Azərbaycan — Stage29 ayrıca QA qəbul qapısı
+on:
+  push:
+    branches: ['Rust\+Azərbaycan-dili']
+    paths:
+      - '.github/workflows/rust-az-stage29-acceptance.yml'
+      - '.github/workflows/rust-az-stage29-inherit.yml'
+      - 'tools/stage29_acceptance.py'
+      - 'audit/STAGE_29_PATCH14_ACCEPTANCE_CONTRACT_2026-12-13.md'
+      - 'audit/STAGE_29_PATCH14_ACCEPTANCE_PLAN.json'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: rust-az-stage29-acceptance
+  cancel-in-progress: false
+jobs:
+  qebul:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 32
+          persist-credentials: false
+      - name: Sələf, arxiv və dəqiq ağac
+        env:
+          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ulimit -v 2097152
+          ulimit -t 120
+          timeout -k 5s 420s python3 -IB tools/stage29_acceptance.py proof
+          (cd evidence && sha256sum * > manifest.sha256 && sha256sum -c manifest.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-az-stage29-qebul
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 21
