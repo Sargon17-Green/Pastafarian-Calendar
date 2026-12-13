@@ -189,3 +189,7 @@ Der alte Direktleser und die rückwärtige Ablage bleiben erhalten. `MonsterHidd
 Der Schreiber legt Wert k auf Platz 8−k. Der Leser greift für dieselbe Nähe k genau auf diesen Platz zu. Die Plätze 7 bis 1 decken alle sieben Werte jeweils einmal ab. Die vierte Position bleibt dabei unverändert.
 
 Die ursprünglichen 21 Vergleiche des aktiven Wegs laufen ohne Fehlerfang. Der alte Direktleser muss weiterhin die 18 Abweichungen zeigen. Die Zusatzsuite prüft alle sieben Plätze mit verschiedenen Testwerten und mit vier weiteren Tagespaaren. Sie umfasst den Tag 0, zwei entgegengesetzte Richtungen zwischen F−10³⁰ und F+10³⁰ sowie den identischen Tag F−10³⁰. Jeder zusätzliche Zugriff wird gegen eine Sicherung des Speichers geprüft.
+
+### Ergebnis der nativen Prüfung
+
+Für die drei Tagespaare stimmten sämtliche 21 aktiven Zugriffe. Der historische Leser zeigte weiterhin 18 Abweichungen. Sieben unterscheidbare Testwerte und 28 weitere reale Zugriffe bestätigten die Zuordnung bei unverändertem Speicher. [Prüfbericht der Stufe 11](audit_evidence/STAGE11_PATCH05_20261213.md).

@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-Kandidat für Stufe 11 von 55 (PATCH 05) auf Basis der [abgenommenen Stufe 10](audit_evidence/STAGE10_DISCOVERY05_20261213.md). Der aktive Leser entnimmt den verborgenen Tropfen der Nähe k am Platz 8−k. Die native Prüfung und die Abnahme stehen aus.
+[Stufe 11 von 55](audit_evidence/STAGE11_PATCH05_20261213.md) ist abgenommen. Für die drei Tagespaare stimmten sämtliche 21 aktiven Zugriffe. Der historische Leser zeigte weiterhin 18 Abweichungen. Sieben unterscheidbare Testwerte und 28 weitere reale Zugriffe bestätigten die Zuordnung bei unverändertem Speicher.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
