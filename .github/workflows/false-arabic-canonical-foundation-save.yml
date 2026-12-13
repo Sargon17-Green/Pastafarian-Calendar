@@ -3,7 +3,13 @@ on:
   push:
     branches: ['FALSE\+العربية']
     paths:
-      - '.github/workflows/false-arabic-canonical-foundation-save.yml'
+      - 'test/normative_reference.false'
+      - 'test/stage01_tests.false'
+      - 'test/stage02_discovery01_tests.false'
+      - 'test/stage02_differential_13.false'
+      - 'tools/stage02_discovery01_oracle.py'
+      - 'tools/stage02_native_differential_oracle.py'
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -110,7 +116,8 @@ jobs:
           }
           rows={}
           for name, labels in expected.items():
-              assert (d/(name+'.stdout')).read_text().splitlines() == labels
+              # يسبق إخراج محارف السطر إخراج النص المخزّن؛ تحقق من البايتات دون حذف المسافات.
+              assert (d/(name+'.stdout')).read_bytes() == b'\n'*len(labels)+''.join(labels).encode('utf-8'), name
               assert (d/(name+'.exit')).read_text().strip() == '0'
               assert not (d/(name+'.stderr')).read_bytes()
               secs,rss=map(float,(d/(name+'.resources')).read_text().split())
