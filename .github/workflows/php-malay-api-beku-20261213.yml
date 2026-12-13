@@ -1,0 +1,73 @@
+name: PHP Melayu semakan kelompok API dengan struktur beku
+on:
+  push:
+    branches: ['qa/php-malay-stage56-production-candidate-20261210']
+    paths: ['tools/stage56_gmp_qa/api_beku_20261213.php']
+permissions:
+  contents: read
+jobs:
+  beku:
+    if: github.run_attempt == 1 && github.event.before == '59446adffaf213f3488360b12a253547fd46f8dc'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Periksa induk, skop dan cap kod QA
+        run: |
+          set -euo pipefail
+          mkdir bukti
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 59446adffaf213f3488360b12a253547fd46f8dc
+          fail=(.github/workflows/php-malay-api-beku-20261213.yml qa/PHP_API_BEKU_KONTRAK_20261213.md tools/stage56_gmp_qa/api_beku_20261213.php tools/stage56_gmp_qa/audit_api_beku_20261213.py)
+          test "$(git diff --no-renames --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' "${fail[@]}" | sort)"
+          test "$(git diff --diff-filter=A --name-only HEAD^ HEAD | wc -l)" -eq 4
+          test "$(git rev-parse HEAD:src/Patches/Stage56OptInDateTupleApi56.php)" = a5a5ff7c5224b736d11e4046a516c017f9dd7805
+          test "$(git rev-parse HEAD:src/Patches/Stage56YearStructureValidator56.php)" = 38e1e804c8ee54ac01487490193ee56b9a088ae3
+          test "$(git rev-parse HEAD:src/BigInt.php)" = 049bdf73242b24a51357da1ab832df6c92c69d83
+          test "$(git rev-parse HEAD:src/SourceLanguageCatalog.php)" = e01ddb69525e866bad46b943189c3f5050750a03
+          git rev-parse HEAD > bukti/sha.txt
+          git ls-tree HEAD -- "${fail[@]}" > bukti/skop.txt
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          coverage: none
+          tools: none
+      - name: Semak sintaks dan jalankan satu proses PHP dengan dua konteks
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          php -n -v > bukti/php.txt
+          php -n -l tools/stage56_gmp_qa/api_beku_20261213.php | tee bukti/lint.txt
+          uji_terhad() {
+            local nama="$1" had="$2" fail_hasil="$3" rc=0
+            shift 3
+            /usr/bin/time -v -o "bukti/$nama.masa" timeout --signal=TERM --kill-after=5 "$had" "$@" > "bukti/$fail_hasil" 2> "bukti/$nama.stderr" || rc=$?
+            echo "$rc" > "bukti/$nama.exit"
+            if [ "$rc" != 0 ] || [ -s "bukti/$nama.stderr" ]; then
+              head -c 2000 "bukti/$nama.stderr"
+              exit 1
+            fi
+            test -s "bukti/$fail_hasil"
+            awk -F: '/Maximum resident set size/{if ($2+0>524288) exit 1; found=1} END{if(!found) exit 1}' "bukti/$nama.masa"
+          }
+          uji_terhad sedia 90s sedia.txt python3 -B tools/stage56_gmp_qa/audit_api_beku_20261213.py sedia
+          test "$(wc -c < beku.json)" -eq 77944
+          uji_terhad php 180s jejak.jsonl php -n -d display_errors=stderr -d memory_limit=512M -d max_execution_time=170 tools/stage56_gmp_qa/api_beku_20261213.php
+          uji_terhad semak 90s audit.json python3 -B tools/stage56_gmp_qa/audit_api_beku_20261213.py semak
+          cat bukti/audit.json
+          git diff --exit-code HEAD -- src tests qa tools .github/workflows
+      - name: Sediakan manifes
+        if: always()
+        run: |
+          mkdir -p bukti
+          (cd bukti && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: php-melayu-api-beku-20261213
+          path: bukti/
+          if-no-files-found: error
+          retention-days: 90
