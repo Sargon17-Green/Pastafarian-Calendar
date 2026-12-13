@@ -293,3 +293,17 @@ Die unveränderte Gleichheitsprüfung der Stufe 16 läuft für 1, 719 und 720 oh
 ### Ergebnis der nativen Prüfung
 
 Der Flicken übergibt den alten Rang erst nach der vollständigen einbasierten Berechnung. Alle 720 lexikografischen Anordnungen und 18 zusätzliche Grenzfälle stimmen in jeder der 4428 Kennungen. Der historische Rangversatz bleibt belegt. [Prüfbericht der Stufe 17](audit_evidence/STAGE17_PATCH08_20261213.md).
+
+## Stufe 18 — DISCOVERY 09
+
+### Was zunächst angenommen wurde
+
+Die alte Küche versteht unter der ersten Schüssel immer die Schüssel mit der Kennung 1. Ebenso liest sie die Kennungen 2 und 3 für die nächsten beiden Einschenkungen. Die Reihenfolge des Tropfens liegt im Aufruf bereits vor. Beim Lesen der Schüsselinhalte lässt `LegacyPours` sie unberücksichtigt.
+
+### Was untersucht wird
+
+Für den Gründungstag als Ausgangs- und Zieltag füllt `InitialBowlsThroughOldFactory` die Schüsseln mit 87617, 136163, 289447, 724205, 944789 und 1907167. Alle Inhalte sind verschieden. Für jede der 720 Anordnungen beginnt die Prüfung erneut mit diesen sechs Werten und der ersten Steinzeile. Die drei Faktoren 17, 29 und 43 sind positiv und alle Summen bleiben kleiner als M. Damit stimmt eine Menge genau dann, wenn an ihrer Position die entsprechende feste Kennung steht.
+
+Beim Tropfenwert 391 lautet die Reihenfolge 4, 2, 3, 1, 5, 6. Die erste Einschenkung verwendet im alten Weg 87617 und ergibt 1642373. An der ersten Position verlangt die Referenz den Inhalt 724205 der vierten Schüssel und damit 12464369. Die nächsten beiden Mengen stimmen. Die Tropfenwerte 55 und 7 isolieren entsprechend die zweite und die dritte Einschenkung.
+
+Je Position halten 5! = 120 Anordnungen eine bestimmte Kennung fest. Über die ersten drei Positionen sind daher 360 Übereinstimmungen und 1800 Abweichungen zu erwarten. Die drei hinteren Positionen bleiben bei allen 720 Anordnungen leer. Nur 3! = 6 Anordnungen belassen die ersten drei Kennungen gleichzeitig auf ihren Positionen. Bei den übrigen 714 erwartet die Probe einen Fehler der Gleichheitsprüfung, nachdem sie die tatsächlichen Mengen einzeln geprüft hat.

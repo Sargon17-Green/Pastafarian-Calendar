@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 17 von 55](audit_evidence/STAGE17_PATCH08_20261213.md) ist abgenommen. Der Flicken übergibt den alten Rang erst nach der vollständigen einbasierten Berechnung. Alle 720 lexikografischen Anordnungen und 18 zusätzliche Grenzfälle stimmen in jeder der 4428 Kennungen. Der historische Rangversatz bleibt belegt.
+[Stufe 17 von 55](audit_evidence/STAGE17_PATCH08_20261213.md) ist abgenommen. Stufe 18 untersucht, welche Schüsselinhalte der historische Weg beim Einschenken verwendet. Die native Prüfung und die Abnahme der Stufe 18 stehen aus.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
@@ -47,6 +47,8 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 - `src/order_legacy.apl` — nullbasierter Entpacker, früherer Aufruf und Flicken für die Rangumrechnung.
 - `test/stage16_tests.apl` — historischer Rangvergleich und ursprüngliche Gleichheitsprüfung.
 - `test/stage17_tests.apl` — vollständige aktive Ordnung und 18 zusätzliche Grenzfälle.
+- `src/pour_legacy.apl` — erste Füllung der sechs Schüsseln und historisches Einschenken über feste Kennungen.
+- `test/stage18_tests.apl` — Mengen für jede der 720 Anordnungen und alle sechs Positionen.
 - `test/stage01_fixtures.apl` — feste APL-Prüfdatensätze und Erwartungswerte.
 - `test/stage01_tests.apl` — APL-Testgerüst und Bootstrap-Regressionen.
 - `DEVELOPMENT_STAGE.md` — formaler Entwicklungsstatus.
@@ -57,6 +59,6 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 
 ## Testaufruf
 
-In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Danach `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden. Es folgen `src/hidden_legacy.apl`, `test/stage10_tests.apl` und `test/stage11_tests.apl`. Danach `src/prior_legacy.apl`, `test/stage12_tests.apl` und `test/stage13_tests.apl` laden. Es folgen `src/grind_legacy.apl`, `test/stage14_tests.apl` und `test/stage15_tests.apl`. Zuletzt `src/order_legacy.apl`, `test/stage16_tests.apl` und `test/stage17_tests.apl` laden.
+In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Danach `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden. Es folgen `src/hidden_legacy.apl`, `test/stage10_tests.apl` und `test/stage11_tests.apl`. Danach `src/prior_legacy.apl`, `test/stage12_tests.apl` und `test/stage13_tests.apl` laden. Es folgen `src/grind_legacy.apl`, `test/stage14_tests.apl` und `test/stage15_tests.apl`. Danach `src/order_legacy.apl`, `test/stage16_tests.apl` und `test/stage17_tests.apl` laden. Zuletzt `src/pour_legacy.apl` und `test/stage18_tests.apl` laden.
 
-Einmal `RunStage17Tests` aufrufen. Über `RunStage16Tests` laufen alle früheren Tests. Die historische Probe prüft die 720 gültigen Altränge, die 719 verschobenen Folgen und den Bereichsfehler. Die aktive Probe vergleicht alle 720 Anordnungen mit der Referenz und prüft weitere 18 Werte anhand fester Vorgaben.
+Einmal `RunStage18Tests` aufrufen. Über `RunStage17Tests` laufen alle früheren Tests. Die Probe beginnt für jeden Tropfenwert von 1 bis 720 mit denselben sechs Anfangsschüsseln und der ersten Steinzeile. Sie vergleicht die drei eingeschenkten Mengen mit der unabhängigen Positionsrechnung und prüft, dass die Positionen vier bis sechs leer bleiben.
