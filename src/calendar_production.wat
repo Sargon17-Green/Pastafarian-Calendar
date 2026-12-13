@@ -298,7 +298,47 @@
       (local.set $carry (i64.shr_u (local.get $v) (i64.const 30)))
       (local.set $i (i32.add (local.get $i) (i32.const 1))) (br $again))))
 
+  ;; La misma división binaria descendente con dos palabras por acumulador.
+  ;; Cada bit sigue doblando el cociente y el resto, incorporando el bit de
+  ;; entrada y restando M una vez si procede. El camino general sigue disponible.
+  (func $guardarDosPalabras (param $p i32) (param $alta i64) (param $baja i64)
+    (call $set_len (local.get $p) (i32.const 5))
+    (call $set_limb (local.get $p) (i32.const 0) (i32.wrap_i64 (i64.and (local.get $baja) (global.get $MASK))))
+    (call $set_limb (local.get $p) (i32.const 1) (i32.wrap_i64 (i64.and (i64.shr_u (local.get $baja) (i64.const 30)) (global.get $MASK))))
+    (call $set_limb (local.get $p) (i32.const 2) (i32.wrap_i64 (i64.and (global.get $MASK)
+      (i64.or (i64.shr_u (local.get $baja) (i64.const 60)) (i64.shl (local.get $alta) (i64.const 4))))))
+    (call $set_limb (local.get $p) (i32.const 3) (i32.wrap_i64 (i64.and (i64.shr_u (local.get $alta) (i64.const 26)) (global.get $MASK))))
+    (call $set_limb (local.get $p) (i32.const 4) (i32.wrap_i64 (i64.shr_u (local.get $alta) (i64.const 56))))
+    (call $normalize (local.get $p)))
   (func $divmod (param $q i32) (param $r i32) (param $n i32) (param $d i32)
+    (local $pos i32) (local $bit i64) (local $qa i64) (local $qb i64)
+    (local $ra i64) (local $rb i64) (local $prestamo i64)
+    (local.set $pos (call $bitlen (local.get $n)))
+    (if (i32.or (i32.ne (local.get $d) (global.get $M)) (i32.gt_u (local.get $pos) (i32.const 254)))
+      (then (call $divisionAnterior (local.get $q) (local.get $r) (local.get $n) (local.get $d)) (return)))
+    ;; Al entrar, 0 <= resto < M. El doble más un bit es menor que 2^128.
+    ;; Con 254 bits de entrada, el cociente también cabe en las dos palabras.
+    (block $fin (loop $bitSiguiente
+      (br_if $fin (i32.eqz (local.get $pos)))
+      (local.set $pos (i32.sub (local.get $pos) (i32.const 1)))
+      (local.set $bit (i64.extend_i32_u (call $get_bit (local.get $n) (local.get $pos))))
+      (local.set $qa (i64.or (i64.shl (local.get $qa) (i64.const 1)) (i64.shr_u (local.get $qb) (i64.const 63))))
+      (local.set $qb (i64.shl (local.get $qb) (i64.const 1)))
+      (local.set $ra (i64.or (i64.shl (local.get $ra) (i64.const 1)) (i64.shr_u (local.get $rb) (i64.const 63))))
+      (local.set $rb (i64.or (i64.shl (local.get $rb) (i64.const 1)) (local.get $bit)))
+      (if (i32.or (i64.gt_u (local.get $ra) (i64.const 0x7fffffffffffffff))
+                  (i32.and (i64.eq (local.get $ra) (i64.const 0x7fffffffffffffff))
+                           (i64.eq (local.get $rb) (i64.const -1))))
+        (then
+          ;; Se propaga el préstamo de la palabra baja antes de sobrescribirla.
+          (local.set $prestamo (i64.extend_i32_u (i64.lt_u (local.get $rb) (i64.const -1))))
+          (local.set $ra (i64.sub (i64.sub (local.get $ra) (i64.const 0x7fffffffffffffff)) (local.get $prestamo)))
+          (local.set $rb (i64.sub (local.get $rb) (i64.const -1)))
+          (local.set $qb (i64.add (local.get $qb) (i64.const 1)))))
+      (br $bitSiguiente)))
+    (call $guardarDosPalabras (local.get $q) (local.get $qa) (local.get $qb))
+    (call $guardarDosPalabras (local.get $r) (local.get $ra) (local.get $rb)))
+  (func $divisionAnterior (param $q i32) (param $r i32) (param $n i32) (param $d i32)
     (local $bits i32) (local $pos i32)
     (if (i32.eqz (call $len (local.get $d))) (then unreachable))
     (call $zero (local.get $q)) (call $zero (local.get $r))
@@ -2007,17 +2047,43 @@
     (drop (call $oldJumpGuess (local.get $anchor) (local.get $target)))
     (global.set $W_HEAP (local.get $mark)))
 
+  ;; Etapa 55. Solo los cinco valores del año actual sobreviven al paso.
+  ;; Cada componente admite cinco miembros de 30 bits, sin compartir punteros.
+  ;; Los días de la interfaz i64 más una ventana de 5778 días necesitan como
+  ;; máximo 65 bits. El índice de puerta y el año crecen más despacio que el día.
+  (func $guardarVecino (param $destino i32) (param $origen i32) (param $marca i32) (result i32)
+    (local $k i32) (local $a i32) (local $b i32)
+    (if (i32.or (i32.ge_u (local.get $destino) (local.get $marca))
+                (i32.lt_u (local.get $origen) (local.get $marca))) (then unreachable))
+    (loop $campo
+      (local.set $a (i32.load (i32.add (local.get $destino) (local.get $k))))
+      (local.set $b (i32.load (i32.add (local.get $origen) (local.get $k))))
+      (if (i32.ge_u (local.get $a) (local.get $marca)) (then unreachable))
+      (call $w_assign (local.get $a) (local.get $b))
+      (if (call $w_cmp (local.get $a) (local.get $b)) (then unreachable))
+      (local.set $k (i32.add (local.get $k) (i32.const 4)))
+      (br_if $campo (i32.lt_u (local.get $k) (i32.const 20))))
+    (call $metrica (i32.const 34088))
+    (global.set $W_HEAP (local.get $marca))
+    (local.get $destino))
   (func $find_target_year_wide (param $cDay i32) (param $tDay i32) (result i32)
-    (local $y i32)
+    (local $y i32) (local $fijo i32) (local $marca i32)
+    (local.set $fijo (call $year_new
+      (call $w_new (i32.const 5)) (call $w_new (i32.const 5)) (call $w_new (i32.const 5))
+      (call $w_new (i32.const 5)) (call $w_new (i32.const 5))))
+    (local.set $marca (global.get $W_HEAP))
     (local.set $y (call $year5000_wide (local.get $cDay)))
+    (local.set $y (call $guardarVecino (local.get $fijo) (local.get $y) (local.get $marca)))
     (call $ignoreJumpEstimate (local.get $y) (local.get $tDay))
     (block $forwardDone (loop $forward
       (br_if $forwardDone (i32.le_s (call $w_cmp (local.get $tDay) (call $year_close_day (local.get $y))) (i32.const 0)))
       (local.set $y (call $next_year_wide (local.get $cDay) (local.get $y)))
+      (local.set $y (call $guardarVecino (local.get $fijo) (local.get $y) (local.get $marca)))
       (br $forward)))
     (block $backwardDone (loop $backward
       (br_if $backwardDone (i32.eqz (i32.le_s (call $w_cmp (local.get $tDay) (call $year_open_day (local.get $y))) (i32.const 0))))
       (local.set $y (call $previous_year_wide (local.get $cDay) (local.get $y)))
+      (local.set $y (call $guardarVecino (local.get $fijo) (local.get $y) (local.get $marca)))
       (br $backward)))
     (local.get $y))
 

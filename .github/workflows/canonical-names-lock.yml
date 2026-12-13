@@ -894,3 +894,61 @@ jobs:
           path: ${{ runner.temp }}/${{ env.FASE }}/
           if-no-files-found: error
           retention-days: 30
+
+  wat-stage55-auditoria:
+    if: "github.event_name == 'push' && github.ref == 'refs/heads/WAT+Español' && contains(github.event.head_commit.message, '[stage55-auditoria]')"
+    needs: verify
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      FASE: stage55-auditoria
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Instalar WasmKit 0.1.6 y WABT
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/wasmkit.tar.gz"
+          curl --fail --location --max-time 90 https://github.com/swiftwasm/WasmKit/releases/download/0.1.6/wasmkit-x86_64-swift-linux-musl.tar.gz -o "$archive"
+          echo "57085becd37769ed618a9057dee6d70303195e31d3b46d09dac1cfb5d477aa24  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          bin="$RUNNER_TEMP/wasmkit-x86_64-swift-linux-musl"
+          test -x "$bin/wasmkit"
+          "$bin/wasmkit" --version | grep -F '0.1.6'
+          echo "$bin" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends wabt
+          test "$(wat2wasm --version)" = '1.0.34'
+          test "$(wasm-validate --version)" = '1.0.34'
+
+      - name: Ejecutar la prueba nativa de una sola etapa
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          python3 -B "tests/${FASE/-/_}.py" "$RUNNER_TEMP/$FASE"
+
+      - name: Conservar identidad y manifiesto
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/$FASE"
+          mkdir -p "$out"
+          printf 'PROJECT_ID=PC-BRANCH-WAT-SPANISH\nBRANCH=%s\nSHA=%s\nRUN=%s\nATTEMPT=%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$out/identity-ci.txt"
+          cd "$out"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+
+      - name: Subir evidencias
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wat-${{ env.FASE }}
+          path: ${{ runner.temp }}/${{ env.FASE }}/
+          if-no-files-found: error
+          retention-days: 30
