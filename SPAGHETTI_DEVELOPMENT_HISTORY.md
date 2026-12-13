@@ -257,3 +257,17 @@ Die ursprünglichen Sonden verwenden die alte Tabelle. Eine getrennte Testkopie 
 ### Ergebnis der nativen Prüfung
 
 Die Nullzeile steht dauerhaft am Index 0. Alle elf Mahlzeilen und 138 sichtbaren Tropfen in drei vollständigen Folgen stimmen mit der Referenz überein. Der alte Zugriff bleibt als Regression belegt. [Prüfbericht der Stufe 15](audit_evidence/STAGE15_PATCH07_20261213.md).
+
+## Stufe 16 — DISCOVERY 08
+
+### Was zunächst angenommen wurde
+
+`OldPermutationUnrank0` ordnet die sechs Schüsselkennungen lexikografisch. Für die erste Kennung gibt es je 120 mögliche Fortsetzungen, danach je 24, 6, 2, 1 und 1. Der Quotient wählt die nächste Kennung aus der verbleibenden geordneten Liste. Mit dem Rest geht es im gewählten Block weiter.
+
+`MonsterOrderFromValue` berechnet aus dem Tropfenwert v die Ordnungsnummer 1 + ((v−1) mod 720) und übergibt sie unmittelbar an den alten Entpacker. Die alte Nummerierung beginnt jedoch bei 0.
+
+### Was untersucht wird
+
+Die Prüfung vergleicht die 720 zulässigen Altränge mit der unabhängigen Referenz. Jede Folge muss genau die sechs Kennungen enthalten und lexikografisch auf die vorherige folgen. Da es genau 6! = 720 Anordnungen gibt, belegt eine streng wachsende Folge von 720 solchen Permutationen die vollständige Ordnung.
+
+Beim Tropfenwert 1 wird die Folge 1, 2, 3, 4, 6, 5 erwartet, während die Referenz 1, 2, 3, 4, 5, 6 verlangt. Die Probe vergleicht für die Werte 1 bis 719 jede tatsächlich gelesene Folge mit der verlangten und der nächsten Folge. Beim Wert 720 erwartet sie denselben Fehler wie beim direkten Aufruf mit dem unzulässigen Altrang 720. Die Werte 721 und 1440 prüfen die Wiederholung nach einem weiteren Umlauf.

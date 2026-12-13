@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 15 von 55](audit_evidence/STAGE15_PATCH07_20261213.md) ist abgenommen. Die Nullzeile steht dauerhaft am Index 0. Alle elf Mahlzeilen und 138 sichtbaren Tropfen in drei vollständigen Folgen stimmen mit der Referenz überein. Der alte Zugriff bleibt als Regression belegt.
+Kandidat für Stufe 16 von 55 (DISCOVERY 08) auf Basis der [abgenommenen Stufe 15](audit_evidence/STAGE15_PATCH07_20261213.md). Der historische Entpacker zählt die Schüsselreihenfolgen ab null. Der aktive Aufruf reicht die einbasierte Ordnungsnummer weiter. Die native Prüfung und die Abnahme stehen aus.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
@@ -44,6 +44,8 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 - `src/grind_legacy.apl` — historische Mahltabelle, Nullzeile und Berechnung der 46 sichtbaren Tropfen.
 - `test/stage14_tests.apl` — zwölf Tabellenzugriffe und Prüfung des ersten sichtbaren Tropfens.
 - `test/stage15_tests.apl` — Prüfung der aktiven Mahltabelle und dreier vollständiger Tropfenfolgen.
+- `src/order_legacy.apl` — nullbasierter Entpacker und Aufruf über den Tropfenwert.
+- `test/stage16_tests.apl` — vollständiger Rangvergleich, Randwerte und Bereichsfehler.
 - `test/stage01_fixtures.apl` — feste APL-Prüfdatensätze und Erwartungswerte.
 - `test/stage01_tests.apl` — APL-Testgerüst und Bootstrap-Regressionen.
 - `DEVELOPMENT_STAGE.md` — formaler Entwicklungsstatus.
@@ -54,6 +56,6 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 
 ## Testaufruf
 
-In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Danach `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden. Es folgen `src/hidden_legacy.apl`, `test/stage10_tests.apl` und `test/stage11_tests.apl`. Danach `src/prior_legacy.apl`, `test/stage12_tests.apl` und `test/stage13_tests.apl` laden. Zuletzt folgen `src/grind_legacy.apl`, `test/stage14_tests.apl` und `test/stage15_tests.apl`.
+In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Danach `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden. Es folgen `src/hidden_legacy.apl`, `test/stage10_tests.apl` und `test/stage11_tests.apl`. Danach `src/prior_legacy.apl`, `test/stage12_tests.apl` und `test/stage13_tests.apl` laden. Es folgen `src/grind_legacy.apl`, `test/stage14_tests.apl` und `test/stage15_tests.apl`. Zuletzt `src/order_legacy.apl` und `test/stage16_tests.apl` laden.
 
-Einmal `RunStage15Tests` aufrufen. Über `RunStage14Tests` laufen die früheren Tests einschließlich der getrennten historischen Prüfung. Die aktive Tabelle muss an Index 0 die Nullzeile und an den Indizes 1 bis 11 die Referenzzeilen liefern. Für (F, F), (F−1, F+1) und (F+1, F−1) müssen jeweils alle 46 sichtbaren Tropfen übereinstimmen und die Eingaben unverändert bleiben.
+Einmal `RunStage16Tests` aufrufen. Über `RunStage15Tests` laufen alle früheren Tests. Die Probe vergleicht die 720 gültigen Altränge mit der unabhängigen Referenz und prüft alle Ordnungsnummern von 1 bis 720. Bei den ersten 719 Tropfenwerten wird die jeweils nächste Folge erwartet. Der Wert 720 muss im alten Entpacker einen Bereichsfehler auslösen.
