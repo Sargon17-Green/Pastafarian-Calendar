@@ -1,48 +1,45 @@
-# Saved-sum discriminator — independent arithmetic audit (SQL+தமிழ்)
+# சேமித்த கூட்டுத்தொகை வேறுபாட்டுக்கான தனித்த கணித ஆய்வு — SQL+தமிழ்
 
-Audit date: 2026-10-28.
-Repository/branch: `Sargon17-Green/Pastafarian-Calendar`, `SQL+தமிழ்`.
-Audited HEAD before this evidence-only commit: `b8691868cf29b5f7ced52d7c518656029fbcafec`.
-Source: `sql/test/25_saved_sum_discriminator.sql` (blob `28a1a36f05afed1c1d4feffc585b54e657a44f00`).
-Reference function: `sql/test/10_normative_reference.sql` / `pastafari_sql_tamil_test.post_stir_round`.
+2026-10-28 · `Sargon17-Green/Pastafarian-Calendar` · `SQL+தமிழ்`
 
-## Independent integer calculation
+இச்சான்றை மட்டும் சேர்க்கும் முன் ஆய்வு செய்த HEAD `b8691868cf29b5f7ced52d7c518656029fbcafec`. மூலம் `sql/test/25_saved_sum_discriminator.sql`, Git பொருள் `28a1a36f05afed1c1d4feffc585b54e657a44f00`. ஒப்புநிலைச் செயற்கூறு `sql/test/10_normative_reference.sql` இல் உள்ள `pastafari_sql_tamil_test.post_stir_round`.
 
-Using arbitrary-precision integer arithmetic independently of PostgreSQL:
+## தனித்த முழு எண் கணக்கு
+
+PostgreSQL சார்பின்றி தேவையான அளவுக்குத் துல்லியமான முழு எண்களைப் பயன்படுத்தினோம்.
 
 - `M = 170141183460469231731687303715884105727`
-- `SAVE(x) = 1 + ((x - 1) mod M)`, with Euclidean remainder
+- யூக்ளிடியன் மீதியுடன் `SAVE(x) = 1 + ((x - 1) mod M)`
 - `old_bowls = [1, 2, 3, 4, 5, 6]`, `stir = 1`
-- `raw_sum = 21`; `saved_sum = SAVE(21 + 149) = 170`
-- The 1-based lexicographic unrank of `((170 - 1) mod 720) + 1` is `[2, 4, 1, 3, 6, 5]`.
+- `raw_sum = 21`, `saved_sum = SAVE(21 + 149) = 170`
+- ஒன்றில் தொடங்கும் அகரவரிசைத் தரம் `((170 - 1) mod 720) + 1` தரும் வரிசை `[2, 4, 1, 3, 6, 5]`.
 
-For each bowl `id`, let `pos` be its 1-based position in the above permutation and `prev_id`, `next_id` the cyclic neighbors. The test defines
+கிண்ணம் `id` இன் ஒன்றில் தொடங்கும் இடம் `pos`. சுற்றில் அதன் அண்டைக் கிண்ணங்கள் `prev_id`, `next_id`. சோதனையின் இரு கணக்குகளும் கீழே உள்ளன.
+
 `u(id, s) = old[id] + 3*old[prev_id] + 5*old[next_id] + s + stir + pos^2`
-and
-`out(id, s) = SAVE(u(id,s)^2 + 7*old[prev_id]*old[next_id])`.
 
-Independent exact arithmetic yields:
+`out(id, s) = SAVE(u(id,s)^2 + 7*old[prev_id]*old[next_id])`
 
-| Quantity | Expected |
-| --- | --- |
+| அளவு | தனித்த கணக்கின் விடை |
+|---|---|
 | `u(1, saved_sum)` | `208` |
 | `u(1, raw_sum)` | `59` |
 | `out(id, saved_sum)`, id 1..6 | `[43348, 43821, 49771, 36114, 57684, 55801]` |
 | `out(id, raw_sum)`, id 1..6 | `[3565, 3740, 5518, 1695, 8365, 7674]` |
 
-Thus the five **constant/algorithm witnesses** in the SQL discriminator agree with an independent exact-integer calculation. This is a *static arithmetic audit*, not a PostgreSQL execution result.
+SQL வேறுபாட்டுச் சோதனையில் மாறிலிகள் மற்றும் கணக்குமுறைக்கான ஐந்து சான்றுகளும் தனித்த முழு எண் கணக்குடன் பொருந்தின. இது நிலையான கணித ஆய்வு மட்டுமே.
 
-## Limits and outstanding evidence
+## அப்போதைய வரம்புகள்
 
-1. The seven assertions in `sql/test/25_saved_sum_discriminator.sql` have **NOT** been executed as part of this audit. Native PostgreSQL result: **UNVERIFIED**. The existing 59/59 PASS evidence in `artifacts/stage-01/POSTGRESQL_EXECUTION_LOG.txt` predates and does not include this file.
-2. Assertions 6 and 7 call `pastafari_sql_tamil_test.post_stir_round`; this is in the **test/reference namespace**, not the production implementation. They can discriminate a mutant of the normative reference, but must **not** be advertised as proof of production correctness.
-3. At the audited HEAD, `pastafari_sql_tamil.calendar_date_spaghetti` in `sql/02_monster_bootstrap.sql` deliberately returns no rows. Do not interpret the reference result as a working production date conversion.
-4. `README.md` documents the original Stage 1 load order only and does not include `sql/test/25_saved_sum_discriminator.sql`. Do not silently count 7 more Native PASS cases.
-5. This audit changes no SQL, no mathematical rules, no stage status, and no production isolation policy.
+1. `sql/test/25_saved_sum_discriminator.sql` இன் ஏழு சோதனைகளையும் இந்த ஆய்வில் இயக்கவில்லை. PostgreSQL முடிவு சரிபார்க்கப்படவில்லை. `artifacts/stage-01/POSTGRESQL_EXECUTION_LOG.txt` இல் உள்ள முந்தைய 59/59 வெற்றியில் இக்கோப்பு இல்லை.
+2. சோதனைகள் 6, 7 அழைக்கும் `pastafari_sql_tamil_test.post_stir_round` சோதனைப் பெயர்வெளிக்குரியது. நியம ஒப்புநிலையின் தவறான மாற்றத்தைக் கண்டறியலாம். முதன்மைச் செயலாக்கம் சரியென இதிலிருந்து முடிவு செய்ய முடியாது.
+3. ஆய்வு செய்த பதிப்பில் `sql/02_monster_bootstrap.sql` இன் `pastafari_sql_tamil.calendar_date_spaghetti` திட்டமிட்டே வரி தரவில்லை. ஒப்புநிலை முடிவு முதன்மைத் தேதி மாற்றத்தை நிரூபிக்கவில்லை.
+4. அப்போதைய `README.md` முதல் கட்டத்தின் தொடக்க ஏற்ற வரிசையை மட்டும் குறிப்பிட்டது. அதில் `sql/test/25_saved_sum_discriminator.sql` இல்லை. கூடுதல் ஏழு இயக்க வெற்றிகளைக் கணக்கில் சேர்க்கக்கூடாது.
+5. SQL, கணித விதிகள், கட்ட நிலை, முதன்மைத் தனிமைக் கொள்கை மாறவில்லை.
 
-## Next permitted verification (separate disposable TEST database)
+## அப்போது அனுமதிக்கப்பட்ட அடுத்த சரிபார்ப்பு
 
-After creating a clean **test-only** PostgreSQL database, run, in this exact order, with `psql -X -v ON_ERROR_STOP=1 -d <test_db> -f <path>` for each file:
+சோதனைக்கெனப் புதிய தற்காலிக PostgreSQL தரவுத்தளத்தில் ஒவ்வொரு கோப்புக்கும் `psql -X -v ON_ERROR_STOP=1 -d <test_db> -f <path>` என்ற கட்டளையை இந்த வரிசையில் பயன்படுத்த வேண்டும்.
 
 1. `sql/00_schema.sql`
 2. `sql/01_source_language_catalog.sql`
@@ -50,6 +47,6 @@ After creating a clean **test-only** PostgreSQL database, run, in this exact ord
 4. `sql/test/10_normative_reference.sql`
 5. `sql/test/25_saved_sum_discriminator.sql`
 
-Capture the PostgreSQL server/client versions, each exit code, and the assertion count. Only after a real run with no errors may the seven SQL assertions be labelled Native PASS. Run the production-isolation checks in a **different** clean database containing production SQL only. Native 7/7 does *not* close the production implementation gap.
+சேவையகம் மற்றும் கிளையன் பதிப்புகள், ஒவ்வொரு வெளியேற்றக் குறியீடு, சோதனை எண்ணிக்கை ஆகியவற்றைப் பதிவு செய்ய வேண்டும். பிழையற்ற உண்மையான இயக்கத்துக்குப் பிறகே ஏழு சோதனைகளின் வெற்றியைக் கூறலாம். முதன்மை SQL மட்டும் கொண்ட இன்னொரு புதிய தரவுத்தளத்தில் தனிமைச் சோதனை நடத்த வேண்டும். 7/7 வென்றாலும் முதன்மைச் செயலாக்கப் பணி எஞ்சும்.
 
-No new Stage, PR merge, or `main` change is authorized by this audit.
+புதிய கட்டம், இழுப்புக் கோரிக்கை இணைப்பு, `main` மாற்றம் ஆகியவற்றுக்கு இவ்வாய்வு அனுமதி வழங்கவில்லை.

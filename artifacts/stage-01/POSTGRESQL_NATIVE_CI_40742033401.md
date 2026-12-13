@@ -1,41 +1,40 @@
-# SQL+தமிழ் — Native PostgreSQL 17 Stage 1 evidence (run 40742033401)
+# SQL+தமிழ் — முதல் கட்ட PostgreSQL 17 இயக்கச் சான்று
 
-Verification recorded: 2026-10-30. Execution: 2026-10-28 18:12–18:14 UTC.
+சரிபார்ப்பு 2026-10-30. இயக்கம் 2026-10-28, 18:12–18:14 UTC.
 
-## Immutable sources
+## நிலையான மூலங்கள்
 
-- Repository: `Sargon17-Green/Pastafarian-Calendar`
-- Branch tested: `SQL+தமிழ்`
-- **Tested commit SHA**: `cac8fba51d2bb2a1a437187a1e58d73ec9fa512f`
-- [Workflow at tested SHA](https://github.com/Sargon17-Green/Pastafarian-Calendar/blob/cac8fba51d2bb2a1a437187a1e58d73ec9fa512f/.github/workflows/sql-tamil-stage01-native.yml)
-- [Actions run 40742033401](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/40742033401) — completed, success
-- [Job 123005883292](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/40742033401/job/123005883292) — completed, success
-- [Execution logs artifact 12839284885](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/40742033401/artifacts/12839284885), named `sql-tamil-stage01-native-40742033401`
-- Artifact archive SHA-256 verified from downloaded ZIP: `9358d51104a564c2d364a00b13e4db2526bc0cdc4082264bd32b561ce931f5f5`
-- Artifact contents verified: `versions.txt` (154 bytes), `reference.txt` (3027 bytes), `isolation.txt` (731 bytes). GitHub artifact retention is 90 days; the job log and this report identify the results independently of that expiry.
-- Native environment: `postgres (PostgreSQL) 17.11 (Debian 17.11-1.pgdg13+2)`; `psql` 17.11. The PostgreSQL Docker container was started with `--network none`; repository files were mounted read-only.
+- களஞ்சியம் `Sargon17-Green/Pastafarian-Calendar`
+- சோதித்த கிளை `SQL+தமிழ்`
+- சோதித்த SHA `cac8fba51d2bb2a1a437187a1e58d73ec9fa512f`
+- [சோதித்த பதிப்பின் இயக்க வரையறை](https://github.com/Sargon17-Green/Pastafarian-Calendar/blob/cac8fba51d2bb2a1a437187a1e58d73ec9fa512f/.github/workflows/sql-tamil-stage01-native.yml)
+- [இயக்கம் 40742033401](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/40742033401) வெற்றி
+- [பணி 123005883292](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/40742033401/job/123005883292) வெற்றி
+- [இயக்கப் பதிவுக் காப்பகம் 12839284885](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/40742033401/artifacts/12839284885) `sql-tamil-stage01-native-40742033401`
+- பதிவிறக்கிய ZIP இன் SHA256 `9358d51104a564c2d364a00b13e4db2526bc0cdc4082264bd32b561ce931f5f5`
+- சரிபார்த்த கோப்புகளின் அளவுகள் பைட்டுகளில் `versions.txt` 154, `reference.txt` 3027, `isolation.txt` 731. அப்போதைய GitHub சேமிப்புக் காலம் 90 நாள்கள். பதிவும் அறிக்கையும் முடிவுகளைத் தனியே அடையாளப்படுத்துகின்றன.
+- `postgres (PostgreSQL) 17.11 (Debian 17.11-1.pgdg13+2)`, `psql` 17.11. Docker இல் `--network none`. மூலக் கோப்புகள் வாசிப்புக்கு மட்டும்.
 
-## Results from the native job log and downloaded artifact
+## பணிப் பதிவும் காப்பகமும்
 
-| SQL suite | Native evidence | Result |
-| --- | --- | --- |
-| `sql/test/20_stage01_tests.sql` (reference DB) | `assertion_count = 52`; `ordinary_52_of_52 = 1` | **52/52 PASS** |
-| `sql/test/25_saved_sum_discriminator.sql` (reference DB) | `assertion_count = 7`; `saved_sum_7_of_7 = 1` | **7/7 PASS** |
-| `sql/test/30_stage01_heavy_reference.sql` (reference DB) | `year_structure_assertion = 1`; `month_weaving_assertion = 1`; `full_calendar_assertion = 1`; `assertion_count = 3` | **3/3 PASS** |
-| `sql/test/40_production_isolation.sql` (clean production DB) | `assertion_count = 4`; `isolation_4_of_4 = 1` | **4/4 PASS** |
-| **Total** | All four groups run with `psql -X -v ON_ERROR_STOP=1`; all job stages succeeded | **66/66 PASS** |
+| SQL தொகுதி | இயக்கச் சான்று | முடிவு |
+|---|---|---|
+| `sql/test/20_stage01_tests.sql` (ஒப்புநிலை) | `assertion_count = 52`, `ordinary_52_of_52 = 1` | **52/52 வெற்றி** |
+| `sql/test/25_saved_sum_discriminator.sql` (ஒப்புநிலை) | `assertion_count = 7`, `saved_sum_7_of_7 = 1` | **7/7 வெற்றி** |
+| `sql/test/30_stage01_heavy_reference.sql` (ஒப்புநிலை) | `year_structure_assertion = 1`, `month_weaving_assertion = 1`, `full_calendar_assertion = 1`, `assertion_count = 3` | **3/3 வெற்றி** |
+| `sql/test/40_production_isolation.sql` (தனி முதன்மைத் தரவுத்தளம்) | `assertion_count = 4`, `isolation_4_of_4 = 1` | **4/4 வெற்றி** |
+| மொத்தம் | நான்கு தொகுதிகளிலும் `psql -X -v ON_ERROR_STOP=1`. எல்லாப் படிகளும் வெற்றி | **66/66 வெற்றி** |
 
-Two independently created databases were used in the same isolated PostgreSQL container:
-`sql_tamil_reference` loaded production schema and test-only normative reference;
-`sql_tamil_production` loaded only `00_schema.sql`, `01_source_language_catalog.sql`, `02_monster_bootstrap.sql`, and then the four isolation assertions.
-For suites 52, 7 and 4 the workflow explicitly enforces both the exact row count and `bool_and(ok)` by making a failed assertion terminate the command. The SQL assertion tables use `ok boolean NOT NULL CHECK (ok)`. The three heavy checks visibly returned 1.
+ஒரே தனிமைப்படுத்தப்பட்ட சூழலில் இரண்டு தரவுத்தளங்கள் தனித்தனியே உருவாக்கப்பட்டன. `sql_tamil_reference` இல் முதன்மைப் பெயர்வெளியும் சோதனைக்கான நியம ஒப்புநிலையும் ஏற்றப்பட்டன. `sql_tamil_production` இல் `00_schema.sql`, `01_source_language_catalog.sql`, `02_monster_bootstrap.sql` மட்டுமே ஏற்றப்பட்டு நான்கு தனிமைச் சோதனைகள் நடந்தன.
 
-## Scope and limits
+52, 7, 4 கொண்ட தொகுதிகளில் வரி எண்ணிக்கை மற்றும் `bool_and(ok)` இரண்டையும் இயக்கம் சரிபார்த்தது. தோல்வி ஏற்பட்டால் கட்டளை நிற்கும். அட்டவணைகளில் `ok boolean NOT NULL CHECK (ok)` உள்ளது. மூன்று கனரகச் சோதனைகளும் 1 தந்தன.
 
-1. The seven saved-sum discriminator assertions were **actually executed** for the first time in this recorded PostgreSQL CI evidence. Their two implementation-comparison assertions invoke `pastafari_sql_tamil_test.post_stir_round` — **a test/reference function, not a production implementation**. This is strong reference-level regression evidence, not a proof of the full production date algorithm.
-2. The production isolation checks verify absence of the test schema in the clean production database, no direct references to the test namespace in production SQL function definitions, SQL-language-only functions, and absence of the specified floating-point functions. They do not prove full production date functionality.
-3. The earlier independent arithmetic audit remains a historically valid *pre-execution* report; this document records the subsequently obtained Native result. Do not retroactively alter the audit's original date/status.
-4. Stage 1 Native validation is now GREEN for the tested SHA. This is **not** authorization to open Stage 2, merge a PR, or alter `main`. The production routine has previously been identified as a deliberately incomplete/no-row bootstrap and requires a separately approved next stage to implement it.
-5. This evidence document makes no changes to the SQL algorithm, tests, workflow, or mathematical contract.
+## வரம்புகள்
 
-Next development decision: obtain explicit authorization for Stage 2, or carry out any separately approved Stage 1 maintenance only. Do not re-run an already-green CI merely to claim progress.
+1. சேமித்த கூட்டுத்தொகையைக் கண்டறியும் ஏழு சோதனைகளும் இப்பதிவில் முதன்முறையாக PostgreSQL இல் இயக்கப்பட்டன. இரண்டு ஒப்பீடுகள் சோதனைக்கான `pastafari_sql_tamil_test.post_stir_round` செயற்கூறை அழைக்கின்றன. இவை ஒப்புநிலைச் சான்றுகள். முழு முதன்மைத் தேதி மாற்றத்தை நிரூபிக்கவில்லை.
+2. முதன்மைத் தரவுத்தளத்தில் சோதனைப் பெயர்வெளி இல்லை. முதன்மைச் செயற்கூறுகள் அதனை நேரடியாக அழைக்கவில்லை. SQL மொழியும் குறிப்பிட்ட மிதவைச் செயற்கூறுகள் இல்லாமையும் சரிபார்க்கப்பட்டன. முழுத் தேதி மாற்றம் இவற்றின் எல்லைக்கு அப்பாற்பட்டது.
+3. முந்தைய தனித்த கணித ஆய்வு இயக்கத்திற்கு முந்தைய வரலாற்றுப் பதிவு. அதன் தேதியும் முடிவும் மாறாது.
+4. சோதித்த SHA இல் முதல் கட்டம் வெற்றி. அப்போதைய தொடக்கச் செயற்கூறு திட்டமிட்டே வரி தரவில்லை. இச்சான்று அடுத்த கட்டத்திற்கு அனுமதியோ இணைப்பு, `main` மாற்றத்துக்கான அனுமதியோ வழங்கவில்லை.
+5. SQL கணக்கு, சோதனைகள், இயக்கம், கணித ஒப்பந்தம் மாறவில்லை.
+
+அப்போதைய அடுத்த முடிவு கட்டம் 2 க்கு அனுமதி பெறுதல் அல்லது அனுமதிக்கப்பட்ட முதல் கட்டப் பராமரிப்பு மட்டும். முன்னேற்றம் காட்டுவதற்காக வென்ற இயக்கத்தை மீண்டும் அனுப்ப வேண்டாம்.

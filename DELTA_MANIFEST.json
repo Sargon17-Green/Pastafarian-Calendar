@@ -4,8 +4,8 @@
   "expected_base_head": "81d9dca5cf025aacda5b719392ee8f95d890d46b",
   "observed_head": "81d9dca5cf025aacda5b719392ee8f95d890d46b",
   "head_mismatch": false,
-  "semantic_classification_before": "saved-sum canonical in the isolated Stage-1 normative oracle; no production Sauce path exists yet",
-  "semantic_classification_after": "saved-sum canonical; implementation unchanged; explicit raw-sum-mutant discriminator added",
+  "semantic_classification_before": "கட்டம் 1 தனி ஒப்புநிலையில் சேமித்த கூட்டுத்தொகையே நியமம். அப்போது முதன்மைச் சாற்று வழி உருவாகவில்லை.",
+  "semantic_classification_after": "சேமித்த கூட்டுத்தொகையே நியமம். செயலாக்கம் மாறவில்லை. மூலக் கூட்டுத்தொகையைப் பயன்படுத்தும் மாற்று வழியைக் கண்டறியத் தனிச் சோதனை சேர்க்கப்பட்டது.",
   "changed_paths": [],
   "new_paths": [
     "sql/test/25_saved_sum_discriminator.sql"
@@ -16,17 +16,17 @@
   },
   "tests_actually_run": [
     {
-      "name": "HEAD revalidation",
+      "name": "HEAD மறுசரிபார்ப்பு",
       "result": "PASS",
-      "details": "GitHub branch head equals expected SHA 81d9dca5cf025aacda5b719392ee8f95d890d46b"
+      "details": "GitHub கிளையின் தலைப்பு எதிர்பார்த்த அடையாளத்துடன் பொருந்துகிறது. 81d9dca5cf025aacda5b719392ee8f95d890d46b"
     },
     {
-      "name": "Static saved-sum source audit",
+      "name": "சேமித்த கூட்டுத்தொகை மூலத்தின் நிலையான ஆய்வு",
       "result": "PASS",
-      "details": "post_stir_round computes SAVE(sum(p_bowls)+149*p_stir), uses that same saved value for permutation and inside mix, and reads the unchanged p_bowls snapshot for all six outputs"
+      "details": "post_stir_round கணக்கிடும் SAVE(sum(p_bowls)+149*p_stir) மதிப்பே வரிசைமாற்றத்திலும் கலவையிலும் பயன்படுகிறது. ஆறு விடைகளுக்கும் மாறாத p_bowls பிரதியே உள்ளீடு."
     },
     {
-      "name": "Independent discriminator arithmetic",
+      "name": "தனித்த வேறுபாட்டுக் கணக்கு",
       "result": "PASS",
       "details": "old=[1,2,3,4,5,6], stir=1: S=21, R=170, order=[2,4,1,3,6,5], Bowl1 u_saved=208, u_raw=59, canonical=[43348,43821,49771,36114,57684,55801], mutant=[3565,3740,5518,1695,8365,7674]"
     }
@@ -34,7 +34,7 @@
   "tests_prepared_but_not_run": [
     {
       "path": "sql/test/25_saved_sum_discriminator.sql",
-      "reason": "psql/PostgreSQL is not installed in the current packaging environment",
+      "reason": "தொகுப்பு தயாரித்த சூழலில் psql மற்றும் PostgreSQL நிறுவப்படவில்லை.",
       "expected_assertions": 7
     }
   ],
@@ -44,19 +44,19 @@
     "heavy_assertions": "3/3 PASS",
     "production_isolation_assertions": "4/4 PASS",
     "total": "59/59 PASS",
-    "caveat": "These are repository-stored historical results at the base HEAD, not a rerun of the new discriminator."
+    "caveat": "இவை அப்போதைய அடிப்படைப் பதிப்பில் சேமித்த வரலாற்று முடிவுகள். புதிய வேறுபாட்டுச் சோதனை அப்போது இயக்கப்படவில்லை."
   },
   "generated_artifacts_regenerated": false,
   "vectors_regenerated": false,
   "caches_regenerated_or_reversioned": false,
-  "regeneration_reason": "Not required: no raw-sum-derived artifact or cache was found; implementation was already saved-sum canonical.",
+  "regeneration_reason": "மூலக் கூட்டுத்தொகையிலிருந்து பெறப்பட்ட விளைபொருளோ நினைவகமோ இல்லை. செயலாக்கம் ஏற்கெனவே சேமித்த கூட்டுத்தொகையைப் பயன்படுத்தியதால் மீளுருவாக்கம் தேவைப்படவில்லை.",
   "historical_artifacts_retained": [
     "artifacts/stage-01/POSTGRESQL_EXECUTION_LOG.txt",
     "artifacts/stage-01/TEST_RESULTS.md"
   ],
-  "historical_labeling_change": "none; these reports are not contradicted by the saved-sum audit",
+  "historical_labeling_change": "மாற்றமில்லை. முந்தைய அறிக்கைகளுடன் சேமித்த கூட்டுத்தொகை ஆய்வு முரண்படவில்லை.",
   "remaining_uncertainty": [
-    "The new SQL discriminator has not been executed under PostgreSQL in this session because the native toolchain is unavailable."
+    "அந்த அமர்வில் PostgreSQL கருவிகள் இல்லாததால் புதிய SQL வேறுபாட்டுச் சோதனை இயக்கப்படவில்லை."
   ],
   "hand_off_files_included": false,
   "delete_paths_file_present": false
