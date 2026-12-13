@@ -735,7 +735,7 @@
   (func $build_visible
     (local $i i32) (local $g i32) (local $p1 i32) (local $p3 i32) (local $p7 i32)
     (local $row i32) (local $a i32) (local $b i32) (local $c i32) (local $d i32) (local $kind i32)
-    (local.set $i (i32.const 1))
+    (local.set $i (select (global.get $pasoGota) (i32.const 1) (global.get $pasoGota)))
     (block $done (loop $again
       (br_if $done (i32.gt_u (local.get $i) (i32.const 46)))
       (local.set $p1 (call $prior (local.get $i) (i32.const 1)))
@@ -764,6 +764,7 @@
         (call $sum_into (global.get $TMP2) (call $stone (local.get $i) (local.get $kind)))
         (call $copy_r (call $drop (local.get $i)) (global.get $TMP2))
         (local.set $g (i32.add (local.get $g) (i32.const 1))) (br $grind)))
+      (if (global.get $pasoGota) (then (return)))
       (local.set $i (i32.add (local.get $i) (i32.const 1))) (br $again))))
 
   (func $fact (param $n i32) (result i32)
@@ -930,7 +931,7 @@
     (local $written i32)
     (local $i i32) (local $pos i32) (local $id i32) (local $prev i32) (local $next i32) (local $kind i32)
     (global.set $order46Ready (i32.const 0))
-    (local.set $i (i32.const 1))
+    (local.set $i (select (global.get $pasoGota) (i32.const 1) (global.get $pasoGota)))
     (block $done (loop $again
       (br_if $done (i32.gt_u (local.get $i) (i32.const 46)))
       (call $order_from_drop (call $drop (local.get $i)))
@@ -963,6 +964,7 @@
       (call $commit_next_bowls)
       (if (i32.eq (local.get $i) (i32.const 46))
         (then (if (i32.eqz (call $tryOrderAt46Latch (local.get $i))) (then unreachable))))
+      (if (global.get $pasoGota) (then (return)))
       (local.set $i (i32.add (local.get $i) (i32.const 1))) (br $again))))
 
   (func $post_stir12
@@ -995,7 +997,9 @@
         (call $muladd_small (global.get $TMP2) (global.get $TMP3) (i32.const 7))
         (call $copy_r (call $next_bowl (local.get $id)) (global.get $TMP2))
         (local.set $pos (i32.add (local.get $pos) (i32.const 1))) (br $sl)))
+      (if (i32.eqz (call $pendingComplete (i32.const 126))) (then unreachable))
       (call $commit_next_bowls)
+      (call $metrica (i32.const 34084))
       (local.set $stir (i32.add (local.get $stir) (i32.const 1))) (br $again))))
 
   (func $next46 (param $queried i32) (result i32)
@@ -1240,13 +1244,149 @@
     (call $r_from_u64 (call $count (i32.const 5))
       (if (result i64) (i32.lt_s (local.get $cmpct) (i32.const 0)) (then (i64.const 1)) (else (if (result i64) (i32.eqz (local.get $cmpct)) (then (i64.const 2)) (else (i64.const 3)))))))
 
-  (func $sauce_wide (param $c i32) (param $t i32)
-    (local $mark i32)
+  ;; Etapa 54. Contexto de una sola instancia. Los estados, el registro circular
+  ;; y las copias de comprobación están entre las tablas y el entero grande.
+  ;; Ningún contador decide el resultado, el índice ni la dirección.
+  (global $ctx i32 (i32.const 34000))
+  (global $pasoGota (mut i32) (i32.const 0))
+  (global $registroPiedras (mut i32) (i32.const 0))
+  (global $faseArmado (mut i32) (i32.const 0))
+  (global $anotar (mut i32) (i32.const 1))
+  (func $metrica (param $p i32)
+    (i32.store (local.get $p) (i32.add (i32.load (local.get $p)) (i32.const 1))))
+  (func $registrar (param $evento i32)
+    (local $cursor i32)
+    (if (global.get $anotar) (then
+      (local.set $cursor (i32.and (i32.load offset=60 (global.get $ctx)) (i32.const 63)))
+      (i32.store (i32.add (i32.const 34400) (i32.shl (local.get $cursor) (i32.const 2))) (local.get $evento))
+      (call $metrica (i32.const 34060)))))
+  ;; La reserva se intenta antes de modificar datos. Una colisión de los
+  ;; espacios temporales solo permite reintentar la misma fase ya confirmada.
+  (func $reservarPaso (param $nivel i32) (param $fase i32) (result i32)
+    (local $p i32)
+    (local.set $p (i32.add (i32.const 34096) (i32.shl (local.get $nivel) (i32.const 2))))
+    (if (i32.load (local.get $p)) (then (return (i32.const 0))))
+    (i32.store (local.get $p) (i32.add (local.get $fase) (i32.const 1)))
+    (i32.const 1))
+  (func $recuperarPaso (param $nivel i32) (param $fase i32) (param $marca i32)
+    (if (i32.ne (global.get $W_HEAP) (local.get $marca)) (then unreachable))
+    (call $metrica (i32.const 34056))
+    (call $registrar (i32.add (i32.const 9000) (local.get $fase))))
+  (func $revisarResiduo (param $p i32)
+    (if (i32.gt_u (i32.sub (call $len (local.get $p)) (i32.const 1)) (i32.const 4)) (then unreachable))
+    (if (i32.gt_s (call $cmp (local.get $p) (global.get $M)) (i32.const 0)) (then unreachable))
+    (if (i32.eqz (call $limb (local.get $p) (i32.sub (call $len (local.get $p)) (i32.const 1)))) (then unreachable)))
+  (func $gestorPiedras
+    (local $k i32)
+    (if (i32.eqz (global.get $registroPiedras)) (then
+      (call $build_stones)
+      (local.set $k (i32.const 230))
+      (loop $ver
+        (local.set $k (i32.sub (local.get $k) (i32.const 1)))
+        (call $revisarResiduo (call $addr (global.get $STONES) (local.get $k)))
+        (br_if $ver (local.get $k)))
+      (global.set $registroPiedras (i32.const 1)))))
+  (func $comprobarVector (param $a i32) (param $b i32) (param $n i32)
+    (loop $otra
+      (local.set $n (i32.sub (local.get $n) (i32.const 4)))
+      (if (i32.ne (i32.load (i32.add (local.get $a) (local.get $n)))
+                  (i32.load (i32.add (local.get $b) (local.get $n)))) (then unreachable))
+      (br_if $otra (local.get $n))))
+  (func $adaptarGota (param $i i32)
+    (local $p i32)
+    (if (i32.gt_u (i32.sub (local.get $i) (i32.const 1)) (i32.const 45)) (then unreachable))
+    (local.set $p (call $drop (local.get $i)))
+    (global.set $pasoGota (local.get $i))
+    (call $build_visible)
+    (call $revisarResiduo (local.get $p))
+    (call $copy_r (i32.const 34752) (local.get $p))
+    ;; Todos los predecesores están antes de i. Recalcular sin leer la candidata.
+    (call $build_visible)
+    (if (call $cmp (local.get $p) (i32.const 34752)) (then unreachable))
+    (call $copy_r (local.get $p) (i32.const 34752))
+    (call $apply_drops)
+    (global.set $pasoGota (i32.const 0)))
+  (func $sauceWithScars (param $c i32) (param $t i32)
+    (local $pc i32) (local $i i32) (local $j i32) (local $mark i32) (local $saldo i32) (local $antes i32)
     (local.set $mark (global.get $W_HEAP))
-    (call $init_m) (call $build_stones) (call $work_counts_wide (local.get $c) (local.get $t))
-    (call $build_hidden) (call $build_visible) (call $initial_bowls) (call $apply_drops) (call $post_stir12)
-    ;; Todos los temporales amplios pertenecen a esta invocación; cuencos y gotas viven en memoria estática del oráculo.
-    (global.set $W_HEAP (local.get $mark)))
+    (local.set $saldo (i32.const 2))
+    (i32.store offset=64 (global.get $ctx) (local.get $c))
+    (i32.store offset=68 (global.get $ctx) (local.get $t))
+    (call $metrica (i32.const 34032))
+    (loop $despacharSalsa
+      (i32.store offset=72 (global.get $ctx) (local.get $pc))
+      (call $registrar (i32.add (i32.const 1000) (local.get $pc)))
+      (if (i32.eqz (local.get $pc)) (then
+        (call $init_m)
+        (call $work_counts_wide (local.get $c) (local.get $t))
+        (local.set $j (i32.const 5))
+        (loop $cuentas
+          (call $revisarResiduo (call $count (local.get $j)))
+          (local.set $j (i32.sub (local.get $j) (i32.const 1)))
+          (br_if $cuentas (local.get $j)))
+        (local.set $pc (i32.const 10)) (br $despacharSalsa)))
+      (if (i32.eq (local.get $pc) (i32.const 10)) (then
+        (call $gestorPiedras)
+        (local.set $pc (i32.const 20)) (br $despacharSalsa)))
+      (if (i32.eq (local.get $pc) (i32.const 20)) (then
+        (call $build_hidden)
+        (local.set $j (i32.const 7))
+        (loop $ocultas
+          (call $revisarResiduo (call $hidden_patch (local.get $j)))
+          (local.set $j (i32.sub (local.get $j) (i32.const 1)))
+          (br_if $ocultas (local.get $j)))
+        (call $initial_bowls)
+        (local.set $i (i32.const 1))
+        (local.set $pc (i32.const 30)) (br $despacharSalsa)))
+      (if (i32.eq (local.get $pc) (i32.const 30)) (then
+        (if (i32.gt_u (local.get $i) (i32.const 46)) (then
+          (local.set $pc (i32.const 40)) (br $despacharSalsa)))
+        (i32.store offset=76 (global.get $ctx) (local.get $i))
+        (local.set $antes (global.get $W_HEAP))
+        (if (i32.eqz (call $reservarPaso (i32.const 1) (local.get $i))) (then
+          (if (i32.eqz (local.get $saldo)) (then unreachable))
+          (local.set $saldo (i32.sub (local.get $saldo) (i32.const 1)))
+          (call $recuperarPaso (i32.const 1) (local.get $i) (local.get $antes))
+          (br $despacharSalsa)))
+        (call $adaptarGota (local.get $i))
+        (i32.store (i32.const 34100) (i32.const 0))
+        (call $metrica (i32.const 34036))
+        (local.set $i (i32.add (local.get $i) (i32.const 1)))
+        (br $despacharSalsa)))
+      (if (i32.eq (local.get $pc) (i32.const 40)) (then
+        (if (i32.eqz (global.get $order46Ready)) (then unreachable))
+        (memory.copy (i32.const 34816) (global.get $ORDER46) (i32.const 24))
+        (call $post_stir12)
+        (local.set $pc (i32.const 50)) (br $despacharSalsa)))
+      (if (i32.ne (local.get $pc) (i32.const 50)) (then unreachable))
+      (call $comprobarVector (i32.const 34816) (global.get $ORDER46) (i32.const 24))
+      (global.set $W_HEAP (local.get $mark))))
+  (func $sauce_wide (param $c i32) (param $t i32)
+    (call $sauceWithScars (local.get $c) (local.get $t)))
+
+  ;; Caché exacta para los primeros 512 pasos de cada lado. La magnitud
+  ;; se lee sin el signo del índice, pues el lado lo fija signStep.
+  ;; Fuera de ese dominio se conserva la llamada amplia sin truncamiento.
+  (func $puertaConCache (param $m i32) (param $lado i32) (result i32)
+    (local $n i32) (local $p i32) (local $r i32)
+    (if (i32.ne (call $w_len (local.get $m)) (i32.const 1))
+      (then (return (call $gate_gap_wide (local.get $m) (local.get $lado)))))
+    (local.set $n (call $w_limb (local.get $m) (i32.const 0)))
+    (if (i32.gt_u (i32.sub (local.get $n) (i32.const 1)) (i32.const 511))
+      (then (return (call $gate_gap_wide (local.get $m) (local.get $lado)))))
+    (if (i32.and (i32.ne (local.get $lado) (i32.const 1)) (i32.ne (local.get $lado) (i32.const -1))) (then unreachable))
+    (local.set $p (i32.add (select (i32.const 36000) (i32.const 38048) (i32.gt_s (local.get $lado) (i32.const 0)))
+      (i32.shl (i32.sub (local.get $n) (i32.const 1)) (i32.const 2))))
+    (local.set $r (i32.load (local.get $p)))
+    (if (local.get $r) (then
+      (if (i32.gt_u (i32.sub (local.get $r) (i32.const 42)) (i32.const 921)) (then unreachable))
+      (call $metrica (i32.const 34040))
+      (return (local.get $r))))
+    (local.set $r (call $gate_gap_wide (local.get $m) (local.get $lado)))
+    (if (i32.gt_u (i32.sub (local.get $r) (i32.const 42)) (i32.const 921)) (then unreachable))
+    (i32.store (local.get $p) (local.get $r))
+    (call $metrica (i32.const 34044))
+    (local.get $r))
 
   (func $w_copy (param $src i32) (result i32)
     (local $dst i32) (local $i i32) (local $n i32)
@@ -1411,7 +1551,7 @@
   (func $gate_gap_owned (param $magnitude i32) (param $signStep i32) (result i32)
     (local $mark i32) (local $gap i32)
     (local.set $mark (global.get $W_HEAP))
-    (local.set $gap (call $gate_gap_wide (local.get $magnitude) (local.get $signStep)))
+    (local.set $gap (call $puertaConCache (local.get $magnitude) (local.get $signStep)))
     (global.set $W_HEAP (local.get $mark))
     (local.get $gap))
 
@@ -1422,7 +1562,7 @@
     (local.set $mark (global.get $W_HEAP))
     (local.set $tmp (call $w_copy (local.get $idx)))
     (call $w_add_small_signed_inplace (local.get $tmp) (i32.const 1))
-    (local.set $gap (call $gate_gap_wide (local.get $tmp) (i32.const 1)))
+    (local.set $gap (call $puertaConCache (local.get $tmp) (i32.const 1)))
     (global.set $W_HEAP (local.get $mark))
     (local.get $gap))
 
@@ -1433,7 +1573,7 @@
     (local.set $mark (global.get $W_HEAP))
     (local.set $tmp (call $w_copy (local.get $idx)))
     (call $w_add_small_signed_inplace (local.get $tmp) (i32.const -1))
-    (local.set $gap (call $gate_gap_wide (local.get $tmp) (i32.const -1)))
+    (local.set $gap (call $puertaConCache (local.get $tmp) (i32.const -1)))
     (global.set $W_HEAP (local.get $mark))
     (local.get $gap))
 
@@ -3490,81 +3630,138 @@
     (local $minMonths i32) (local $maxMonths i32) (local $monthCount i32)
     (local $i i32)
 
-    (call $s_init_constants)
-    (local.set $G (call $w_diff_small_owned (call $year_close_idx (local.get $year)) (call $year_open_idx (local.get $year))))
-    (local.set $L (call $w_diff_small_owned (call $year_close_day (local.get $year)) (call $year_open_day (local.get $year))))
-    (if (i32.or (i32.lt_u (local.get $G) (i32.const 6)) (i32.or (i32.lt_u (local.get $L) (i32.const 252)) (i32.gt_u (local.get $L) (i32.const 5778)))) (then unreachable))
+    ;; Fase cero mantiene el recorrido histórico completo para los llamadores
+    ;; antiguos. El despachador avanza una fase por vez por las mismas instrucciones.
+    (local $fase i32)
+    (local.set $fase (global.get $faseArmado))
+    (local.set $G (i32.load offset=112 (global.get $ctx)))
+    (local.set $L (i32.load offset=116 (global.get $ctx)))
+    (local.set $required (i32.load offset=120 (global.get $ctx)))
+    (local.set $cutletCount (i32.load offset=124 (global.get $ctx)))
+    (local.set $monthCount (i32.load offset=128 (global.get $ctx)))
+    (if (i32.or (i32.eqz (local.get $fase)) (i32.eq (local.get $fase) (i32.const 30))) (then
+        (call $s_init_constants)
+        (local.set $G (call $w_diff_small_owned (call $year_close_idx (local.get $year)) (call $year_open_idx (local.get $year))))
+        (local.set $L (call $w_diff_small_owned (call $year_close_day (local.get $year)) (call $year_open_day (local.get $year))))
+        (if (i32.or (i32.lt_u (local.get $G) (i32.const 6)) (i32.or (i32.lt_u (local.get $L) (i32.const 252)) (i32.gt_u (local.get $L) (i32.const 5778)))) (then unreachable))
 
-    ;; La comprobación de frontera y los desplazamientos de puerta se materializan antes de fijar la salsa de estructura.
-    (local.set $required
-      (call $s_prepare_gate_offsets_and_required
-        (local.get $cDay) (local.get $year) (local.get $G) (local.get $L)))
-    (call $structureSaucePatch (local.get $cDay) (local.get $originalTargetDay) (local.get $year))
+        ;; La comprobación de frontera y los desplazamientos de puerta se materializan antes de fijar la salsa de estructura.
+        (local.set $required
+          (call $s_prepare_gate_offsets_and_required
+            (local.get $cDay) (local.get $year) (local.get $G) (local.get $L)))
+        (call $structureSaucePatch (local.get $cDay) (local.get $originalTargetDay) (local.get $year))
+        (i32.store offset=112 (global.get $ctx) (local.get $G))
+        (i32.store offset=116 (global.get $ctx) (local.get $L))
+        (i32.store offset=120 (global.get $ctx) (local.get $required))
+        (i32.store offset=124 (global.get $ctx) (local.get $cutletCount))
+        (i32.store offset=128 (global.get $ctx) (local.get $monthCount))
+        (if (local.get $fase) (then (return (i32.const 0))))
+    ))
+    (if (i32.or (i32.eqz (local.get $fase)) (i32.eq (local.get $fase) (i32.const 40))) (then
+        ;; Número de chuletas: 6..min(17,G), sello 20 en la vasija 2.
+        (local.set $candidateCount (i32.const 0))
+        (local.set $i (i32.const 6))
+        (loop $enumerar
+          (if (i32.le_u (local.get $i) (local.get $G)) (then
+            (i32.store (i32.add (i32.const 35000) (i32.shl (local.get $candidateCount) (i32.const 2))) (local.get $i))
+            (local.set $candidateCount (i32.add (local.get $candidateCount) (i32.const 1)))))
+          (local.set $i (i32.add (local.get $i) (i32.const 1)))
+          (br_if $enumerar (i32.lt_u (local.get $i) (i32.const 18))))
+        (call $s_from_u64 (global.get $s_N) (i64.extend_i32_u (local.get $candidateCount)))
+        (call $s_select_family (i32.const 2) (i32.const 20) (global.get $s_N) (global.get $s_RESULT))
+        (local.set $cutletCount (i32.load (i32.add (i32.const 34996) (i32.shl (call $s_rank_small (global.get $s_RESULT)) (i32.const 2)))))
 
-    ;; Número de chuletas: 6..min(17,G), sello 20 en la vasija 2.
-    (local.set $candidateCount (i32.sub (select (i32.const 17) (local.get $G) (i32.gt_u (local.get $G) (i32.const 17))) (i32.const 5)))
-    (call $s_from_u64 (global.get $s_N) (i64.extend_i32_u (local.get $candidateCount)))
-    (call $s_select_family (i32.const 2) (i32.const 20) (global.get $s_N) (global.get $s_RESULT))
-    (local.set $cutletCount (i32.add (i32.const 5) (call $s_rank_small (global.get $s_RESULT))))
+        ;; Partición de huecos de puerta, sello 21 en la vasija 2.
+        (call $s_fi_cutlet_suffix_count
+          (local.get $G) (local.get $cutletCount) (i32.const 0) (i32.const 0)
+          (local.get $required) (global.get $s_N))
+        (call $s_select_family (i32.const 2) (i32.const 21) (global.get $s_N) (global.get $s_FI_RANK))
+        (call $s_build_cutlet_partition (local.get $G) (local.get $cutletCount) (local.get $required) (global.get $s_FI_RANK))
 
-    ;; Partición de huecos de puerta, sello 21 en la vasija 2.
-    (call $s_fi_cutlet_suffix_count
-      (local.get $G) (local.get $cutletCount) (i32.const 0) (i32.const 0)
-      (local.get $required) (global.get $s_N))
-    (call $s_select_family (i32.const 2) (i32.const 21) (global.get $s_N) (global.get $s_FI_RANK))
-    (call $s_build_cutlet_partition (local.get $G) (local.get $cutletCount) (local.get $required) (global.get $s_FI_RANK))
+        ;; Nombres distintos de chuletas, sello 22 en la vasija 5.
+        (call $s_fi_falling_factorial (i32.const 17) (local.get $cutletCount) (global.get $s_N))
+        (call $s_select_family (i32.const 5) (i32.const 22) (global.get $s_N) (global.get $s_FI_RANK))
+        (drop (call $namesAfterComparison (i32.const 17) (local.get $cutletCount) (global.get $s_FI_RANK) (global.get $s_FI_CUTLET_NAMES)))
 
-    ;; Nombres distintos de chuletas, sello 22 en la vasija 5.
-    (call $s_fi_falling_factorial (i32.const 17) (local.get $cutletCount) (global.get $s_N))
-    (call $s_select_family (i32.const 5) (i32.const 22) (global.get $s_N) (global.get $s_FI_RANK))
-    (drop (call $namesAfterComparison (i32.const 17) (local.get $cutletCount) (global.get $s_FI_RANK) (global.get $s_FI_CUTLET_NAMES)))
+        (call $validarNombres (global.get $s_FI_CUTLET_NAMES) (local.get $cutletCount) (i32.const 17))
+        (call $comprobarParticion (local.get $cutletCount) (local.get $G) (local.get $required))
+        (i32.store offset=112 (global.get $ctx) (local.get $G))
+        (i32.store offset=116 (global.get $ctx) (local.get $L))
+        (i32.store offset=120 (global.get $ctx) (local.get $required))
+        (i32.store offset=124 (global.get $ctx) (local.get $cutletCount))
+        (i32.store offset=128 (global.get $ctx) (local.get $monthCount))
+        (if (local.get $fase) (then (return (i32.const 0))))
+    ))
+    (if (i32.or (i32.eqz (local.get $fase)) (i32.eq (local.get $fase) (i32.const 50))) (then
+        ;; Número de meses y longitudes, ambos con la misma salsa de estructura.
+        (local.set $minMonths (i32.div_u (i32.add (local.get $L) (i32.const 122)) (i32.const 123)))
+        (local.set $maxMonths (i32.div_u (local.get $L) (i32.const 4)))
+        (if (i32.gt_u (local.get $maxMonths) (i32.const 47)) (then (local.set $maxMonths (i32.const 47))))
+        (if (i32.or (i32.lt_u (local.get $minMonths) (i32.const 3)) (i32.gt_u (local.get $minMonths) (local.get $maxMonths))) (then unreachable))
+        (local.set $candidateCount (i32.add (i32.sub (local.get $maxMonths) (local.get $minMonths)) (i32.const 1)))
+        (call $s_from_u64 (global.get $s_N) (i64.extend_i32_u (local.get $candidateCount)))
+        (call $s_select_family (i32.const 3) (i32.const 30) (global.get $s_N) (global.get $s_RESULT))
+        (local.set $monthCount (i32.add (i32.sub (local.get $minMonths) (i32.const 1)) (call $s_rank_small (global.get $s_RESULT))))
+        (global.set $s_MONTH_COUNT (local.get $monthCount))
+        (global.set $s_YEAR_LENGTH (local.get $L))
 
-    ;; Número de meses y longitudes, ambos con la misma salsa de estructura.
-    (local.set $minMonths (i32.div_u (i32.add (local.get $L) (i32.const 122)) (i32.const 123)))
-    (local.set $maxMonths (i32.div_u (local.get $L) (i32.const 4)))
-    (if (i32.gt_u (local.get $maxMonths) (i32.const 47)) (then (local.set $maxMonths (i32.const 47))))
-    (if (i32.or (i32.lt_u (local.get $minMonths) (i32.const 3)) (i32.gt_u (local.get $minMonths) (local.get $maxMonths))) (then unreachable))
-    (local.set $candidateCount (i32.add (i32.sub (local.get $maxMonths) (local.get $minMonths)) (i32.const 1)))
-    (call $s_from_u64 (global.get $s_N) (i64.extend_i32_u (local.get $candidateCount)))
-    (call $s_select_family (i32.const 3) (i32.const 30) (global.get $s_N) (global.get $s_RESULT))
-    (local.set $monthCount (i32.add (i32.sub (local.get $minMonths) (i32.const 1)) (call $s_rank_small (global.get $s_RESULT))))
-    (global.set $s_MONTH_COUNT (local.get $monthCount))
-    (global.set $s_YEAR_LENGTH (local.get $L))
+        (call $VirtualLegacyListCount (local.get $L) (local.get $monthCount) (global.get $s_N))
+        (call $s_select_family (i32.const 3) (i32.const 31) (global.get $s_N) (global.get $s_BC_RANK))
+        ;; La extracción consume el rango. Guardarlo antes de la primera lectura.
+        (call $s_copy (i32.const 42000) (global.get $s_BC_RANK))
+        (call $VirtualLegacyListItemAt1 (local.get $L) (local.get $monthCount) (global.get $s_BC_RANK))
+        (memory.copy (i32.const 35200) (global.get $s_LENGTHS) (i32.shl (local.get $monthCount) (i32.const 2)))
+        (call $VirtualLegacyListItemAt1 (local.get $L) (local.get $monthCount) (i32.const 42000))
+        (call $comprobarVector (i32.const 35200) (global.get $s_LENGTHS) (i32.shl (local.get $monthCount) (i32.const 2)))
+        (memory.copy (global.get $s_LENGTHS) (i32.const 35200) (i32.shl (local.get $monthCount) (i32.const 2)))
+        ;; Descartar la tabla antes de comenzar el tejido en reservas separadas.
+        (call $vlRelease)
+        (local.set $i (i32.const 0))
+        (block $copyLengthsDone
+          (loop $copyLengths
+            (br_if $copyLengthsDone (i32.ge_u (local.get $i) (local.get $monthCount)))
+            (i32.store
+              (i32.add (global.get $s_WS_LENGTHS) (i32.mul (local.get $i) (i32.const 4)))
+              (i32.load (i32.add (global.get $s_LENGTHS) (i32.mul (local.get $i) (i32.const 4)))))
+            (local.set $i (i32.add (local.get $i) (i32.const 1)))
+            (br $copyLengths)))
+        (i32.store offset=112 (global.get $ctx) (local.get $G))
+        (i32.store offset=116 (global.get $ctx) (local.get $L))
+        (i32.store offset=120 (global.get $ctx) (local.get $required))
+        (i32.store offset=124 (global.get $ctx) (local.get $cutletCount))
+        (i32.store offset=128 (global.get $ctx) (local.get $monthCount))
+        (if (local.get $fase) (then (return (i32.const 0))))
+    ))
+    (if (i32.or (i32.eqz (local.get $fase)) (i32.eq (local.get $fase) (i32.const 60))) (then
+        ;; Tejido completo: conteo empaquetado exacto y reconstrucción lexicográfica por rango, sello 32.
+        (call $s_wp_build (global.get $s_N))
+        (call $weaveBySeal32)
 
-    (call $VirtualLegacyListCount (local.get $L) (local.get $monthCount) (global.get $s_N))
-    (call $s_select_family (i32.const 3) (i32.const 31) (global.get $s_N) (global.get $s_BC_RANK))
-    (call $VirtualLegacyListItemAt1 (local.get $L) (local.get $monthCount) (global.get $s_BC_RANK))
-    ;; Descartar la tabla antes de comenzar el tejido en reservas separadas.
-    (call $vlRelease)
-    (local.set $i (i32.const 0))
-    (block $copyLengthsDone
-      (loop $copyLengths
-        (br_if $copyLengthsDone (i32.ge_u (local.get $i) (local.get $monthCount)))
-        (i32.store
-          (i32.add (global.get $s_WS_LENGTHS) (i32.mul (local.get $i) (i32.const 4)))
-          (i32.load (i32.add (global.get $s_LENGTHS) (i32.mul (local.get $i) (i32.const 4)))))
-        (local.set $i (i32.add (local.get $i) (i32.const 1)))
-        (br $copyLengths)))
+        ;; Nombres distintos de meses, sello 33 en la vasija 5.
+        (call $s_fi_falling_factorial (i32.const 47) (local.get $monthCount) (global.get $s_N))
+        (call $s_select_family (i32.const 5) (i32.const 33) (global.get $s_N) (global.get $s_FI_RANK))
+        (drop (call $namesAfterComparison (i32.const 47) (local.get $monthCount) (global.get $s_FI_RANK) (global.get $s_FI_MONTH_NAMES)))
 
-    ;; Tejido completo: conteo empaquetado exacto y reconstrucción lexicográfica por rango, sello 32.
-    (call $s_wp_build (global.get $s_N))
-    (call $weaveBySeal32)
-
-    ;; Nombres distintos de meses, sello 33 en la vasija 5.
-    (call $s_fi_falling_factorial (i32.const 47) (local.get $monthCount) (global.get $s_N))
-    (call $s_select_family (i32.const 5) (i32.const 33) (global.get $s_N) (global.get $s_FI_RANK))
-    (drop (call $namesAfterComparison (i32.const 47) (local.get $monthCount) (global.get $s_FI_RANK) (global.get $s_FI_MONTH_NAMES)))
-
-    (i32.store (global.get $s_STRUCTURE) (local.get $cutletCount))
-    (i32.store offset=4 (global.get $s_STRUCTURE) (global.get $s_FI_PARTITION))
-    (i32.store offset=8 (global.get $s_STRUCTURE) (global.get $s_FI_CUTLET_NAMES))
-    (i32.store offset=12 (global.get $s_STRUCTURE) (local.get $monthCount))
-    (i32.store offset=16 (global.get $s_STRUCTURE) (global.get $s_LENGTHS))
-    (i32.store offset=20 (global.get $s_STRUCTURE) (global.get $s_WF_OUT))
-    (i32.store offset=24 (global.get $s_STRUCTURE) (global.get $s_FI_MONTH_NAMES))
-    (i32.store offset=28 (global.get $s_STRUCTURE) (local.get $G))
-    (i32.store offset=32 (global.get $s_STRUCTURE) (local.get $L))
-    (i32.store offset=36 (global.get $s_STRUCTURE) (local.get $required))
+        (call $validarNombres (global.get $s_FI_MONTH_NAMES) (local.get $monthCount) (i32.const 47))
+        (i32.store offset=112 (global.get $ctx) (local.get $G))
+        (i32.store offset=116 (global.get $ctx) (local.get $L))
+        (i32.store offset=120 (global.get $ctx) (local.get $required))
+        (i32.store offset=124 (global.get $ctx) (local.get $cutletCount))
+        (i32.store offset=128 (global.get $ctx) (local.get $monthCount))
+        (if (local.get $fase) (then (return (i32.const 0))))
+    ))
+    (if (i32.or (i32.eqz (local.get $fase)) (i32.eq (local.get $fase) (i32.const 70))) (then
+        (i32.store (global.get $s_STRUCTURE) (local.get $cutletCount))
+        (i32.store offset=4 (global.get $s_STRUCTURE) (global.get $s_FI_PARTITION))
+        (i32.store offset=8 (global.get $s_STRUCTURE) (global.get $s_FI_CUTLET_NAMES))
+        (i32.store offset=12 (global.get $s_STRUCTURE) (local.get $monthCount))
+        (i32.store offset=16 (global.get $s_STRUCTURE) (global.get $s_LENGTHS))
+        (i32.store offset=20 (global.get $s_STRUCTURE) (global.get $s_WF_OUT))
+        (i32.store offset=24 (global.get $s_STRUCTURE) (global.get $s_FI_MONTH_NAMES))
+        (i32.store offset=28 (global.get $s_STRUCTURE) (local.get $G))
+        (i32.store offset=32 (global.get $s_STRUCTURE) (local.get $L))
+        (i32.store offset=36 (global.get $s_STRUCTURE) (local.get $required))
+    ))
     (global.get $s_STRUCTURE))
 
   ;; La clave histórica de la única estructura residente es el número de año.
@@ -3671,6 +3868,7 @@
     (local.set $yearFirstDay (call $w_copy (call $year_open_day (local.get $year))))
     (call $w_add_small_signed_inplace (local.get $yearFirstDay) (i32.const 1))
     (local.set $dayInMonth (call $oldContiguousMonthDayGuess (local.get $tDay) (local.get $yearFirstDay)))
+    (i32.store offset=80 (global.get $ctx) (local.get $dayInMonth))
     (global.set $W_HEAP (local.get $legacyMark))
     (local.set $p (i32.const 0))
     (local.set $dayInMonth (i32.const 0))
@@ -3691,10 +3889,101 @@
     (i32.store offset=16 (global.get $s_RESULT_RECORD) (local.get $dayInMonth))
     (global.get $s_RESULT_RECORD))
 
+  ;; Los identificadores de los nombres siguen el índice canónico. Una máscara
+  ;; de 64 bits cubre los dos catálogos sin consultar cadenas ni orden local.
+  (func $validarNombres (param $base i32) (param $n i32) (param $max i32)
+    (local $id i32) (local $vistos i64) (local $bit i64)
+    (if (i32.ge_u (i32.sub (local.get $n) (i32.const 1)) (local.get $max)) (then unreachable))
+    (loop $siguiente
+      (local.set $id (i32.load (local.get $base)))
+      (if (i32.ge_u (i32.sub (local.get $id) (i32.const 1)) (local.get $max)) (then unreachable))
+      (local.set $bit (i64.shl (i64.const 1) (i64.extend_i32_u (local.get $id))))
+      (if (i64.ne (i64.and (local.get $vistos) (local.get $bit)) (i64.const 0)) (then unreachable))
+      (local.set $vistos (i64.or (local.get $vistos) (local.get $bit)))
+      (local.set $base (i32.add (local.get $base) (i32.const 4)))
+      (local.set $n (i32.sub (local.get $n) (i32.const 1)))
+      (br_if $siguiente (local.get $n))))
+  (func $comprobarParticion (param $n i32) (param $g i32) (param $exigida i32)
+    (local $i i32) (local $k i32) (local $suma i32) (local $encontrada i32)
+    (if (i32.gt_u (i32.sub (local.get $n) (i32.const 6)) (i32.const 11)) (then unreachable))
+    (loop $partes
+      (local.set $k (i32.load (i32.add (global.get $s_FI_PARTITION) (i32.shl (local.get $i) (i32.const 2)))))
+      (if (i32.ge_u (i32.sub (local.get $k) (i32.const 1)) (local.get $g)) (then unreachable))
+      (local.set $suma (i32.add (local.get $suma) (local.get $k)))
+      (if (i32.eq (local.get $suma) (local.get $exigida)) (then (local.set $encontrada (i32.const 1))))
+      (local.set $i (i32.add (local.get $i) (i32.const 1)))
+      (br_if $partes (i32.lt_u (local.get $i) (local.get $n))))
+    (if (i32.ne (local.get $suma) (local.get $g)) (then unreachable))
+    (if (i32.and (i32.ne (local.get $exigida) (i32.const -1)) (i32.eqz (local.get $encontrada))) (then unreachable)))
+
+  ;; El registro de fases contiene día de cálculo, objetivo, año, puntero
+  ;; provisional, resultado, modo, banderas e indicadores de ambos gestores.
+  ;; Cada reserva precede a las escrituras. Los fallos de invariantes son finales.
+  (func $calendarDateSpaghetti (param $cDay i32) (param $tDay i32) (result i32)
+    (local $pc i32) (local $year i32) (local $entrada i32) (local $r i32)
+    (local $saldo i32) (local $marca i32)
+    (local.set $saldo (i32.const 3))
+    (memory.fill (global.get $ctx) (i32.const 0) (i32.const 6096))
+    (i32.store (global.get $ctx) (local.get $cDay))
+    (i32.store offset=4 (global.get $ctx) (local.get $tDay))
+    (i32.store offset=24 (global.get $ctx) (i32.const 1))
+    (i32.store offset=28 (global.get $ctx) (i32.const 4095))
+    (loop $despacharCalendario
+      (i32.store offset=8 (global.get $ctx) (local.get $pc))
+      (call $registrar (local.get $pc))
+      (local.set $marca (global.get $W_HEAP))
+      (if (i32.eqz (call $reservarPaso (i32.const 0) (local.get $pc))) (then
+        (if (i32.eqz (local.get $saldo)) (then unreachable))
+        (local.set $saldo (i32.sub (local.get $saldo) (i32.const 1)))
+        (call $recuperarPaso (i32.const 0) (local.get $pc) (local.get $marca))
+        (br $despacharCalendario)))
+      (if (i32.eqz (local.get $pc)) (then
+        (if (i32.or (i32.gt_u (call $w_len (local.get $cDay)) (i32.const 3))
+                    (i32.gt_u (call $w_len (local.get $tDay)) (i32.const 3))) (then unreachable))
+        (local.set $pc (i32.const 10)) (i32.store (i32.const 34096) (i32.const 0)) (br $despacharCalendario)))
+      (if (i32.eq (local.get $pc) (i32.const 10)) (then
+        (local.set $year (call $find_target_year_wide (local.get $cDay) (local.get $tDay)))
+        (if (i32.eqz (call $year_interval_contains (local.get $year) (local.get $tDay))) (then unreachable))
+        (i32.store offset=12 (global.get $ctx) (local.get $year))
+        (local.set $pc (i32.const 20)) (i32.store (i32.const 34096) (i32.const 0)) (br $despacharCalendario)))
+      (if (i32.eq (local.get $pc) (i32.const 20)) (then
+        (local.set $entrada (call $cacheGetWithActionGuard (local.get $year) (local.get $cDay)))
+        (if (local.get $entrada) (then
+          (local.set $pc (i32.const 80)) (i32.store (i32.const 34096) (i32.const 0)) (br $despacharCalendario)))
+        (global.set $legacyCacheValue (i32.const 0))
+        (local.set $pc (i32.const 30)) (i32.store (i32.const 34096) (i32.const 0)) (br $despacharCalendario)))
+      (if (i32.and (i32.ge_u (local.get $pc) (i32.const 30)) (i32.le_u (local.get $pc) (i32.const 70))) (then
+        ;; Reentrada del mismo constructor histórico, con estado por instancia.
+        (global.set $faseArmado (local.get $pc))
+        (local.set $entrada (call $build_year_structure_wide (local.get $cDay) (local.get $year) (local.get $tDay)))
+        (global.set $faseArmado (i32.const 0))
+        (if (i32.eq (local.get $pc) (i32.const 70)) (then
+          (i32.store offset=16 (global.get $ctx) (local.get $entrada))
+          (if (i32.ne (local.get $entrada) (global.get $s_STRUCTURE)) (then unreachable))
+          (if (i32.eqz (call $s_validate_structure (local.get $entrada))) (then unreachable))
+          (i32.store offset=16 (global.get $ctx) (i32.const 0))
+          (call $cachePutWithGuard (local.get $year) (local.get $cDay) (local.get $entrada)))
+          (else (if (local.get $entrada) (then unreachable))))
+        (local.set $pc (i32.add (local.get $pc) (i32.const 10))) (i32.store (i32.const 34096) (i32.const 0)) (br $despacharCalendario)))
+      (if (i32.eq (local.get $pc) (i32.const 80)) (then
+        (if (i32.ne (call $cacheGetWithActionGuard (local.get $year) (local.get $cDay)) (global.get $s_STRUCTURE)) (then unreachable))
+        (call $metrica (i32.const 34048))
+        (local.set $r (call $resolve_year_structure_wide (local.get $cDay) (local.get $tDay) (local.get $year)))
+        (if (i32.ne (local.get $r) (global.get $s_RESULT_RECORD)) (then unreachable))
+        (if (call $w_cmp (i32.load (local.get $r)) (call $year_number (local.get $year))) (then unreachable))
+        (if (i32.ge_u (i32.sub (i32.load offset=4 (local.get $r)) (i32.const 1)) (i32.const 17)) (then unreachable))
+        (if (i32.ge_u (i32.sub (i32.load offset=8 (local.get $r)) (i32.const 1)) (i32.const 5778)) (then unreachable))
+        (if (i32.ge_u (i32.sub (i32.load offset=12 (local.get $r)) (i32.const 1)) (i32.const 47)) (then unreachable))
+        (if (i32.ge_u (i32.sub (i32.load offset=16 (local.get $r)) (i32.const 1)) (i32.const 123)) (then unreachable))
+        (local.set $pc (i32.const 90)) (i32.store (i32.const 34096) (i32.const 0)) (br $despacharCalendario)))
+      (if (i32.ne (local.get $pc) (i32.const 90)) (then unreachable))
+      (i32.store offset=20 (global.get $ctx) (local.get $r))
+      (call $metrica (i32.const 34052))
+      (i32.store (i32.const 34096) (i32.const 0))
+      (return (local.get $r)))
+    unreachable)
   (func $calendar_date_wide (param $cDay i32) (param $tDay i32) (result i32)
-    (local $year i32)
-    (local.set $year (call $find_target_year_wide (local.get $cDay) (local.get $tDay)))
-    (call $resolve_year_structure_wide (local.get $cDay) (local.get $tDay) (local.get $year)))
+    (call $calendarDateSpaghetti (local.get $cDay) (local.get $tDay)))
 
   (func $s_validate_structure (param $structure i32) (result i32)
     (local $m i32) (local $L i32) (local $i i32) (local $p i32)
