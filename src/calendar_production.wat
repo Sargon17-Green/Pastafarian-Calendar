@@ -1876,7 +1876,7 @@
       (local.set $y (call $next_year_wide (local.get $cDay) (local.get $y)))
       (br $forward)))
     (block $backwardDone (loop $backward
-      (br_if $backwardDone (i32.gt_s (call $w_cmp (local.get $tDay) (call $year_open_day (local.get $y))) (i32.const 0)))
+      (br_if $backwardDone (i32.eqz (i32.le_s (call $w_cmp (local.get $tDay) (call $year_open_day (local.get $y))) (i32.const 0))))
       (local.set $y (call $previous_year_wide (local.get $cDay) (local.get $y)))
       (br $backward)))
     (local.get $y))
