@@ -4,7 +4,8 @@
 
 - Modèl Python endepandan: **PASS**.
 - Tès Lua yo: **PREPARE, PA EGZEKITE**; pa gen Lua 5.3 nan anviwònman egzekisyon sa a.
-- Native konvètisè, CI, Soak: **PA EGZEKITE**.
+- Yon workflow otomatik GitHub Actions, **Canonical Names Lock**, te deklanche pa push branch la: run \`49097346383\`, \`completed/success\`.
+- Nan workflow sa a, sèlman travay \`verify\` te egzekite epi li te pase; tout travay Lua Stage yo te \`skipped\`. Pa t gen suite Lua konplè, Native konvètisè oswa Soak.
 - Chanjman nan \`src/\`: **Okenn**.
 - Akseptasyon pwodiksyon P02: **PA AKSEPTE**.
 
@@ -23,7 +24,7 @@ Tout ka yo satisfè rès Eklidyen an, lòd doubman an, tras soustraksyon an ak r
 
 ## Kadna sous anvan travay QA a
 
-SHA blob Git ki te li sou branch sous la, baz komèt \`02c0489360fcdd7f3060652ef870c2dbaffb2c0d\):
+SHA blob Git ki te li sou branch sous la, baz komèt \`02c0489360fcdd7f3060652ef870c2dbaffb2c0d\`:
 
 | Fichye | Git blob SHA |
 |---|---|
@@ -34,5 +35,7 @@ SHA blob Git ki te li sou branch sous la, baz komèt \`02c0489360fcdd7f3060652ef
 | \`src/legacy_biased_choice.lua\` | \`5145cbba53bd8a98e8b48c649b69a214fba24dff\` |
 
 ## Limit ki rete
+
+Paj Blogspot angle la ak paj orijinal la pa t aksesib nan zouti lekti ki disponib yo. Kontra a limite ak règ ki transkri nan checkpoint aktyèl la; pa gen reklamasyon verifikasyon mo-pa-mo tèks Woulo a.
 
 Paske pa gen entèprèt Lua 5.3 nan anviwònman sa a, pa gen rezilta pou sentaks oswa egzekisyon modil Lua a. Tès Lua yo egziste pou yon ekzekisyon izole pita; yo pa ranplase verifikasyon an nan runtime reyèl la. Pa gen reklamasyon ke yon etap, Native, pwodiksyon oswa tout P02 aksepte.
