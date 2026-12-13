@@ -37,7 +37,7 @@ var
   procedure Exigir(Ok:Boolean; const Motivo:string);
   begin
     if not Ok then
-      raise EConvertError.Create('Família anual no passo '+IntToStr(Passo)+': '+Motivo);
+      raise EConvertError.Create('Falha na lista anual no passo '+IntToStr(Passo)+': '+Motivo);
   end;
 
   procedure Expandir(var Lado:TLado; Sentido:Integer; out N:Integer);
@@ -67,7 +67,7 @@ var
            (P.IndiceFecho=Centro+Direita) and
            (BigCompare(P.Abertura,Antes[Esquerda].Dia)=0) and
            (BigCompare(P.Fecho,Depois[Direita].Dia)=0),
-           'par ou ordem divergente na posição '+IntToStr(Contagem));
+           'par ou ordem divergente no item '+IntToStr(Contagem));
   end;
 
   procedure Emitir(Esquerda,Direita:Integer);

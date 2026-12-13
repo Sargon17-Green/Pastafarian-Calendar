@@ -4,11 +4,23 @@ interface
 uses SysUtils, Classes, BigInt, Stage33YearSelection, Stage55PortoesEmTrechos;
 const
   LARGURA = 64;
+  {$ifdef QA_CADEIA_V4}
+  LOTES_NEGATIVOS = 720;
+  {$else}
   LOTES_NEGATIVOS = 148;
+  {$endif}
   TETO = 1+LOTES_NEGATIVOS*(LARGURA-1);
+  {$ifdef QA_CADEIA_V4}
+  RECUOS = 5001;
+  {$else}
   RECUOS = 1025;
+  {$endif}
   FATIA = 128;
+  {$ifdef QA_CADEIA_V4}
+  ORIGEM = 'PC-BRANCH-OBJECT-PASCAL-PORTUGUESE|v4|3a24e82d194bbfa4b3a99104207f9ac92bbad74e|bb088bb404feb89edce6eb7a671abab887f406b2|F=-15055671|C=-15055671|';
+  {$else}
   ORIGEM = 'PC-BRANCH-OBJECT-PASCAL-PORTUGUESE|v3|3a24e82d194bbfa4b3a99104207f9ac92bbad74e|bb088bb404feb89edce6eb7a671abab887f406b2|F=-15055671|C=-15055671|';
+  {$endif}
 type
   EFaltaPortao = class(ERangeError);
   TPrefixos = class(TSelecaoAnosPatch16)

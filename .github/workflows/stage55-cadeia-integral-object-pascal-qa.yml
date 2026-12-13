@@ -1,0 +1,100 @@
+name: Etapa 55 Object Pascal — percurso completo da fundação ao ano −1 em QA
+on:
+  push:
+    branches: ['qa/pascal-etapa55-cadeia-v4-20261213']
+permissions:
+  contents: read
+concurrency:
+  group: pascal-etapa55-cadeia-v4
+  cancel-in-progress: false
+jobs:
+  intervalos:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        grupo: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Compilar com árvores confirmadas
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler fp-units-fcl
+          bash qa/etapa55/preparar_integral.sh
+      - name: Produzir e verificar o grupo de intervalos
+        shell: bash
+        env:
+          GRUPO: ${{ matrix.grupo }}
+        run: |
+          set -euo pipefail
+          ulimit -v 524288
+          ulimit -v > evidence/limite.txt
+          bash qa/etapa55/executar_integral.sh bloco "$GRUPO" | tee evidence/bloco.txt
+          git diff --exit-code HEAD
+      - name: Registar provas e falhas
+        if: always()
+        run: |
+          cd evidence
+          find . -type f ! -name manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c --quiet manifest.sha256
+          sha256sum manifest.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: intervalos-v4-${{ matrix.grupo }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 21
+  anos:
+    needs: intervalos
+    if: github.run_attempt == 1 && needs.intervalos.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Compilar com árvores confirmadas
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler fp-units-fcl
+          bash qa/etapa55/preparar_integral.sh
+      - name: Obter apenas os quatro grupos desta execução
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          pattern: intervalos-v4-*
+          path: entrada
+          merge-multiple: false
+      - name: Reconstruir e auditar todos os anos
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -v 2097152
+          ulimit -v > evidence/limite.txt
+          bash qa/etapa55/executar_integral.sh caminho
+          git diff --exit-code HEAD
+      - name: Registar provas e falhas
+        if: always()
+        run: |
+          cd evidence
+          find . -type f ! -name manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c --quiet manifest.sha256
+          sha256sum manifest.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: percurso-v4
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 21

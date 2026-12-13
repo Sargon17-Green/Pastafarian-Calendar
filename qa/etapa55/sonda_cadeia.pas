@@ -47,6 +47,9 @@ begin
   finally T.Free end;
 end;
 
+{$ifdef QA_CADEIA_V4}
+{$I cadeia_integral.inc}
+{$else}
 procedure Coordenar;
 var S:TPrefixos; Cursor:TCursorEmTrechos; A,B:TSelecaoAno;
     I,Total,Recusas:Integer; Fecho:Int64; Erro:Boolean; Antes:string;
@@ -147,10 +150,17 @@ begin
   finally S.Free end;
 end;
 
+{$endif}
 begin
   if (ParamCount=3) and ((ParamStr(1)='produzir') or (ParamStr(1)='referencia')) then
     Produzir(StrToInt(ParamStr(2)),StrToInt(ParamStr(3)),ParamStr(1)='referencia')
+  {$ifdef QA_CADEIA_V4}
+  else if (ParamCount=2) and (ParamStr(1)='trecho') then Trecho(StrToInt(ParamStr(2)))
+  else if (ParamCount=3) and (ParamStr(1)='fatia') then FatiaIntegral(StrToInt(ParamStr(2)),StrToInt(ParamStr(3)))
+  else if (ParamCount=1) and (ParamStr(1)='concluir') then Concluir
+  {$else}
   else if (ParamCount=1) and (ParamStr(1)='coordenar') then Coordenar
   else if (ParamCount=2) and (ParamStr(1)='auditar') then Auditar(StrToInt(ParamStr(2)))
+  {$endif}
   else Halt(2);
 end.
