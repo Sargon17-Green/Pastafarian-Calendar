@@ -124,3 +124,20 @@ Die acht bisherigen Vergleiche laufen ohne Fehlerfang. Die zusätzliche Prüfung
 ### Ergebnis der nativen Prüfung
 
 Die acht Abstände stimmten mit der Referenz überein. Alle 49 Tagespaare bestanden den Vergleich der fünf Felder. Für gleiche Tage ergaben sich Abstand 1 und Richtung 2. Auch die bisherigen Tests bestanden. [Prüfbericht der Stufe 7](audit_evidence/STAGE07_PATCH03_20261213.md).
+
+## Stufe 8 — DISCOVERY 04
+
+### Was zunächst angenommen wurde
+
+`GetStoneTableThroughLegacyBuilder` beginnt mit den fünf Werten 17, 29, 43, 71 und 101. Für jede weitere Zeile ruft der Produktionsweg `MutateStonesWrong` auf. Die alte Rechnung überschreibt die fünf Werte in derselben lokalen Zeile nacheinander. Dabei wurde angenommen, jeder Schritt könne sofort sein Ergebnis speichern.
+
+### Was untersucht wird
+
+Der erste Stein der zweiten Zeile ergibt sich auf beiden Wegen aus 17² + 3 × 29 + 2 = 378. Beim zweiten Stein verwendet der Altweg diesen neuen Wert und erhält 29² + 5 × 43 + 378 = 1434. Die Referenz liest weiterhin 17 und erhält 1073. Die folgenden Schritte lesen ebenfalls schon ersetzte Werte.
+
+| Zweite Zeile | Weizen | Gerste | Salz | Bitter | Rot |
+| --- | --- | --- | --- | --- | --- |
+| Erwarteter Altweg | 378 | 1434 | 3780 | 9932 | 25047 |
+| Erwartete Referenz | 378 | 1073 | 2375 | 6195 | 10493 |
+
+Die Suite prüft diese beiden Zeilen gegen feste Vorgaben und vergleicht alle 46 Zeilen einzeln. Übereinstimmende Zeilen durchlaufen die Gleichheitsprüfung ohne Fehlerfang. Bei abweichenden Zeilen muss der Vergleich nach festgestellter Ungleichheit einen Fehler auslösen. Die Zahl der Abweichungen in den weiteren Zeilen wird im Lauf ermittelt.
