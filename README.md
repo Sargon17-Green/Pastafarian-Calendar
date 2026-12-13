@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 23 von 55](audit_evidence/STAGE23_PATCH11_20261213.md) ist abgenommen. Alle zwölf Nachrührrunden bewahren die Reihenfolge von Tropfen 46. Die 72 Schüsselinhalte und alle Rührordnungen bleiben gleich. Sämtliche sechs Kopierprüfungen bestehen.
+[Stufe 23 von 55](audit_evidence/STAGE23_PATCH11_20261213.md) ist abgenommen. Stufe 24 prüft, wie die alte Nachfolgerabfrage von der gespeicherten Reihenfolge des letzten Tropfens abweicht. Die native Prüfung und die Abnahme stehen aus.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
@@ -56,6 +56,8 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 - `src/post_stir_legacy.apl` — historischer Rundenschritt, Sicherung der Schlussfolge und Rundendiagnosen.
 - `test/stage22_tests.apl` — historische Überschreibung und ursprüngliche Gleichheitsprüfung.
 - `test/stage23_tests.apl` — Ausgabe aller zwölf Runden und Prüfung der Trennung verschiedener Aufrufe.
+- `src/next_bowl_legacy.apl` — historische Nachfolgerabfrage über die festen Schüsselkennungen.
+- `test/stage24_tests.apl` — alle 4320 Nachfolgerabfragen und ein vollständiger Aufruf für den Gründungstag.
 - `test/stage01_fixtures.apl` — feste APL-Prüfdatensätze und Erwartungswerte.
 - `test/stage01_tests.apl` — APL-Testgerüst und Bootstrap-Regressionen.
 - `DEVELOPMENT_STAGE.md` — formaler Entwicklungsstatus.
@@ -66,6 +68,6 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 
 ## Testaufruf
 
-In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Danach `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden. Es folgen `src/hidden_legacy.apl`, `test/stage10_tests.apl` und `test/stage11_tests.apl`. Danach `src/prior_legacy.apl`, `test/stage12_tests.apl` und `test/stage13_tests.apl` laden. Es folgen `src/grind_legacy.apl`, `test/stage14_tests.apl` und `test/stage15_tests.apl`. Danach `src/order_legacy.apl`, `test/stage16_tests.apl` und `test/stage17_tests.apl` laden. Danach `src/pour_legacy.apl`, `test/stage18_tests.apl` und `test/stage19_tests.apl` laden. Danach `src/stir_legacy.apl`, `test/stage20_tests.apl` und `test/stage21_tests.apl` laden. Zuletzt `src/post_stir_legacy.apl`, `test/stage22_tests.apl` und `test/stage23_tests.apl` laden.
+In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Danach `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden. Es folgen `src/hidden_legacy.apl`, `test/stage10_tests.apl` und `test/stage11_tests.apl`. Danach `src/prior_legacy.apl`, `test/stage12_tests.apl` und `test/stage13_tests.apl` laden. Es folgen `src/grind_legacy.apl`, `test/stage14_tests.apl` und `test/stage15_tests.apl`. Danach `src/order_legacy.apl`, `test/stage16_tests.apl` und `test/stage17_tests.apl` laden. Danach `src/pour_legacy.apl`, `test/stage18_tests.apl` und `test/stage19_tests.apl` laden. Danach `src/stir_legacy.apl`, `test/stage20_tests.apl` und `test/stage21_tests.apl` laden. Danach `src/post_stir_legacy.apl`, `test/stage22_tests.apl` und `test/stage23_tests.apl` laden. Zuletzt `src/next_bowl_legacy.apl` und `test/stage24_tests.apl` laden.
 
-Einmal `RunStage23Tests` aufrufen. Über `RunStage22Tests` laufen alle früheren Tests einschließlich der historischen Fehlerprobe. Für jede Nachrührrunde prüft die aktive Probe den A1-Wert, den Rang, die Rührfolge, die sechs Inhalte und die ausgegebene Reihenfolge. Zwei weitere Eingangsfolgen prüfen, dass die Sicherung für jeden Aufruf getrennt bleibt.
+Einmal `RunStage24Tests` aufrufen. Über `RunStage23Tests` laufen alle früheren Tests. Die neue Probe fragt für alle 720 Anordnungen jede der sechs Kennungen ab. Eine zweite Probe verwendet die für den Gründungstag nach 46 Tropfen und zwölf Nachrührrunden tatsächlich ausgegebene Reihenfolge.

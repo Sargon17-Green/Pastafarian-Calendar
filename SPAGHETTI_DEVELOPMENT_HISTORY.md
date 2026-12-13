@@ -413,3 +413,17 @@ Die Probe vergleicht alle zwölf Diagnosezeilen der Produktion mit der unabhäng
 ### Ergebnis der nativen Prüfung
 
 Alle zwölf Nachrührrunden bewahren die Reihenfolge von Tropfen 46. Die 72 Schüsselinhalte und alle Rührordnungen bleiben gleich. Sämtliche sechs Kopierprüfungen bestehen. [Prüfbericht der Stufe 23](audit_evidence/STAGE23_PATCH11_20261213.md).
+
+## Stufe 24 — DISCOVERY 12
+
+### Was zunächst angenommen wurde
+
+Die alte Küche zählt die festen Schüsselkennungen der Reihe nach ab. `OldNextBowlFixedName` erhöht die Kennung um eins und springt bei sechs wieder auf eins. `MonsterNextBowl` erhält zwar das Ergebnis des Nachrührens mit der gesicherten Reihenfolge, fragt aber nur den alten Zähler ab.
+
+### Was untersucht wird
+
+Die unabhängige Referenz nimmt die nächste Schüssel in der Reihenfolge von Tropfen 46. Auf die letzte Position folgt die erste. Für den Gründungstag als Ausgangs- und Zieltag wird die Folge 4, 5, 2, 3, 6, 1 erwartet. Kennung 1 steht an letzter Stelle. Die Referenz nennt daher Kennung 4 als Nachfolger, während die alte Küche Kennung 2 nennt.
+
+Die Probe prüft die sechs Kennungen für jede der 720 Anordnungen. Für eine bestimmte Kennung ist der feste Nachfolger an jeder der sechs möglichen Ausgangspositionen in genau 4! Anordnungen der richtige Nachbar. Das ergibt 6 × 24 = 144 Treffer je Kennung und insgesamt 864 Treffer bei 4320 Abfragen. Sämtliche Nachfolger stimmen nur in den sechs Drehungen der aufsteigenden Folge. Für die übrigen 714 Anordnungen erwartet die Probe einen Fehler beim Vergleich der vollständigen Nachfolgerlisten.
+
+Die zweite Probe berechnet die Ausgabe für den Gründungstag mit allen Tropfen und Nachrührrunden. Sie prüft die sechs Inhalte und die gesicherte Reihenfolge gegen die vollständige Referenz. Anschließend vergleicht sie die Nachfolger mit den festen Vorgaben und mit der entsprechenden Zeile der ersten Probe.
