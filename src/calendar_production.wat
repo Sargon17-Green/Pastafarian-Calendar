@@ -3616,6 +3616,11 @@
     (call $cachePutWithGuard (local.get $year) (local.get $cDay) (local.get $entry))
     (local.get $entry))
 
+  ;; PATCH25. Ejecutar la estimación contigua histórica, aunque no sea la respuesta del mes.
+  (func $oldContiguousMonthDayGuess (param $t i32) (param $first i32) (result i32)
+    (if (i32.lt_s (call $w_cmp (local.get $t) (local.get $first)) (i32.const 0)) (then unreachable))
+    (i32.add (call $w_diff_small_owned (local.get $t) (local.get $first)) (i32.const 1)))
+
   (func $resolve_year_structure_wide
     (param $cDay i32) (param $tDay i32) (param $year i32) (result i32)
     (local $structure i32) (local $cutletCount i32) (local $k i32) (local $part i32)
@@ -3623,6 +3628,7 @@
     (local $cutletName i32) (local $dayInCutlet i32)
     (local $offsetFromOpen i32) (local $offset0 i32) (local $monthId i32)
     (local $monthName i32) (local $dayInMonth i32) (local $p i32)
+    (local $legacyMark i32) (local $yearFirstDay i32)
 
     (if (i32.eqz (call $year_interval_contains (local.get $year) (local.get $tDay))) (then unreachable))
     (local.set $structure (call $cachedYearStructure (local.get $cDay) (local.get $year) (local.get $tDay)))
@@ -3660,6 +3666,12 @@
     (local.set $monthId (i32.load (i32.add (global.get $s_WF_OUT) (i32.mul (local.get $offset0) (i32.const 4)))))
     (if (i32.or (i32.eqz (local.get $monthId)) (i32.gt_u (local.get $monthId) (global.get $s_MONTH_COUNT))) (then unreachable))
     (local.set $monthName (i32.load (i32.add (global.get $s_FI_MONTH_NAMES) (i32.mul (i32.sub (local.get $monthId) (i32.const 1)) (i32.const 4)))))
+    ;; El cálculo antiguo se ejecuta realmente; luego se pisa su resultado.
+    (local.set $legacyMark (global.get $W_HEAP))
+    (local.set $yearFirstDay (call $w_copy (call $year_open_day (local.get $year))))
+    (call $w_add_small_signed_inplace (local.get $yearFirstDay) (i32.const 1))
+    (local.set $dayInMonth (call $oldContiguousMonthDayGuess (local.get $tDay) (local.get $yearFirstDay)))
+    (global.set $W_HEAP (local.get $legacyMark))
     (local.set $p (i32.const 0))
     (local.set $dayInMonth (i32.const 0))
     (block $monthCountDone
