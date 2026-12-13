@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "project_id": "PC-BRANCH-PHP-MALAY",
+  "status": "TEST_ONLY_CONTEXT_ENVELOPES_SYNTHETIC_STRUCTURES_NOT_ACCEPTANCE",
+  "source_scroll_commit": "cc2cf0b422757a5e7c33218ce30cffa8f99c6786",
+  "source_php_commit": "fcaf1674d2c4125b6794fd37312f68d11aa2a8dd",
+  "api_blob_sha1": "a5a5ff7c5224b736d11e4046a516c017f9dd7805",
+  "provenance": {
+    "workflow_run_id": 48989114623,
+    "artifact_id": 16623030937,
+    "artifact_zip_sha256": "e049f7b8789bd23b977a5f045db169768c038dea32551e0b9348fc7aa1f7b289",
+    "saksi_json_sha256": "113f9d2381be3a1fb012154db7856cda4ff2ed8751e877902de3531b7f137fc3"
+  },
+  "gate_positions": {
+    "-12": -13340404,
+    "-11": -13339658,
+    "-10": -13339112,
+    "-9": -13339061,
+    "-8": -13338573,
+    "-7": -13338159,
+    "-6": -13337601,
+    "-5": -13336711,
+    "-4": -13336278,
+    "-3": -13335519,
+    "-2": -13335190,
+    "-1": -13334749,
+    "0": -13334246,
+    "1": -13333901,
+    "2": -13333083,
+    "3": -13332252,
+    "4": -13332034,
+    "5": -13331180,
+    "6": -13331044,
+    "7": -13330370,
+    "8": -13329721,
+    "9": -13329104,
+    "10": -13328341,
+    "11": -13327890,
+    "12": -13327624,
+    "13": -13327204,
+    "14": -13326467
+  },
+  "contexts": [
+    {
+      "calculation_jdn": -13333902,
+      "years": {
+        "4999": {"number": 4999, "openGateIndex": -10, "closeGateIndex": -4, "openGateDay": -13339112, "closeGateDay": -13336278},
+        "5000": {"number": 5000, "openGateIndex": -4, "closeGateIndex": 3, "openGateDay": -13336278, "closeGateDay": -13332252},
+        "5001": {"number": 5001, "openGateIndex": 3, "closeGateIndex": 13, "openGateDay": -13332252, "closeGateDay": -13327204}
+      },
+      "saksi_gate_positions": {
+        "-10": -13339112, "-9": -13339061, "-8": -13338573, "-7": -13338159,
+        "-6": -13337601, "-5": -13336711, "-4": -13336278, "-3": -13335519,
+        "-2": -13335190, "-1": -13334749, "0": -13334246, "1": -13333901,
+        "2": -13333083, "3": -13332252, "4": -13332034, "5": -13331180,
+        "6": -13331044, "7": -13330370, "8": -13329721, "9": -13329104,
+        "10": -13328341, "11": -13327890, "12": -13327624, "13": -13327204
+      }
+    },
+    {
+      "calculation_jdn": -13333901,
+      "years": {
+        "4999": {"number": 4999, "openGateIndex": -11, "closeGateIndex": -5, "openGateDay": -13339658, "closeGateDay": -13336711},
+        "5000": {"number": 5000, "openGateIndex": -5, "closeGateIndex": 4, "openGateDay": -13336711, "closeGateDay": -13332034},
+        "5001": {"number": 5001, "openGateIndex": 4, "closeGateIndex": 10, "openGateDay": -13332034, "closeGateDay": -13328341}
+      },
+      "saksi_gate_positions": {
+        "-11": -13339658, "-10": -13339112, "-9": -13339061, "-8": -13338573,
+        "-7": -13338159, "-6": -13337601, "-5": -13336711, "-4": -13336278,
+        "-3": -13335519, "-2": -13335190, "-1": -13334749, "0": -13334246,
+        "1": -13333901, "2": -13333083, "3": -13332252, "4": -13332034,
+        "5": -13331180, "6": -13331044, "7": -13330370, "8": -13329721,
+        "9": -13329104, "10": -13328341
+      }
+    }
+  ],
+  "out_of_range_context": {
+    "calculation_jdn": -13333900,
+    "years": {
+      "4999": {"number": 4999, "openGateIndex": -14, "closeGateIndex": -6, "openGateDay": -13341764, "closeGateDay": -13337601},
+      "5000": {"number": 5000, "openGateIndex": -6, "closeGateIndex": 3, "openGateDay": -13337601, "closeGateDay": -13332252},
+      "5001": {"number": 5001, "openGateIndex": 3, "closeGateIndex": 12, "openGateDay": -13332252, "closeGateDay": -13327624}
+    }
+  }
+}

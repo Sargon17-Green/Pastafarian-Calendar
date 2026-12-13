@@ -1,0 +1,136 @@
+name: PHP Melayu — pengasingan konteks API
+
+on:
+  push:
+    branches:
+      - qa/php-malay-stage56-production-candidate-20261210
+    paths:
+      - qa/fixtures/php_api_context_isolation_20261213.json
+      - tools/stage56_gmp_qa/api_context_isolation_20261213.php
+      - tools/stage56_gmp_qa/audit_api_context_isolation_20261213.py
+      - .github/workflows/php-malay-api-context-isolation-20261213.yml
+
+permissions:
+  contents: read
+
+jobs:
+  api-context-isolation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Ambil kod QA
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sahkan asas, sumber dan skop perubahan
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="af817e83cd79336e3bdc349c166e01118000b4be"
+          BRANCH="qa/php-malay-stage56-production-candidate-20261210"
+          test "$GITHUB_REF_NAME" = "$BRANCH"
+          git merge-base --is-ancestor "$BASE" "$GITHUB_SHA"
+          mkdir -p evidence
+          printf 'branch=%s\nhead=%s\nbase=%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$BASE" > evidence/branch.txt
+          git diff --name-only "$BASE" "$GITHUB_SHA" > evidence/diff-name-only.txt
+          if grep -q '^src/' evidence/diff-name-only.txt; then
+            echo "Perubahan sumber dilarang dalam larian QA ini." >&2
+            exit 1
+          fi
+          : > evidence/source-shas.txt
+          while read -r path expected; do
+            actual="$(git rev-parse "HEAD:$path")"
+            test "$actual" = "$expected"
+            printf '%s %s\n' "$path" "$actual" >> evidence/source-shas.txt
+          done <<'SHAS'
+          src/Patches/Stage56OptInDateTupleApi56.php a5a5ff7c5224b736d11e4046a516c017f9dd7805
+          src/Patches/Stage56YearStructureValidator56.php 38e1e804c8ee54ac01487490193ee56b9a088ae3
+          src/Patches/CanonicalJdnBoundary56.php 10104e21335e04f59255e779e0963e22e6c38a4d
+          src/Patches/ContextualYear5000Anchor56.php 6c0169b5705f1a4b06f96001e1b48210e057d9b1
+          src/Patches/DateTuplePatch23.php b64cba16043238edb9ea4df243506a0607899305
+          src/Patches/YearStructureProvider56.php 8d4afe6838a31f76a8a94f5196c8f6c9e30fe73d
+          tests/bootstrap.php 19d5cacaf7ef01f8e3f4265c03462eb66b952d19
+          tests/fixtures/stage56_opt_in_api_20261211.json 5c005bb7dd3d1b28c12be51c25f75f081e2e871e
+          src/BootstrapKernel.php c3941d94374369d0fa188346a894aa553b10ee2c
+          src/SourceLanguageCatalog.php e01ddb69525e866bad46b943189c3f5050750a03
+          src/BigInt.php 3ec9a816ed2c704998018abab36efa5a8e98d20c
+          src/BootstrapInfrastructure.php 98f03ac02dcabd3668e7f1de1c168d901ecd39df
+          SHAS
+
+      - name: Sediakan PHP 8.3.37
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3.37'
+          ini-values: memory_limit=512M
+          coverage: none
+          tools: none
+
+      - name: Sediakan Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.3'
+
+      - name: Semak versi dan sintaks PHP
+        shell: bash
+        run: |
+          set -euo pipefail
+          php -r 'if (PHP_VERSION !== "8.3.37" || PHP_INT_SIZE !== 8 || ini_get("memory_limit") !== "512M") { fwrite(STDERR, "Konfigurasi PHP tidak tepat.\n"); exit(1); }'
+          php -l tools/stage56_gmp_qa/api_context_isolation_20261213.php | tee evidence/php-lint.txt
+          python3 --version | tee evidence/python-version.txt
+
+      - name: Jalankan satu QA kelompok yang dihadkan
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          /usr/bin/time -v -o evidence/time.txt timeout --signal=TERM --kill-after=5s 180s \
+            php -d memory_limit=512M -d max_execution_time=170 \
+            tools/stage56_gmp_qa/api_context_isolation_20261213.php \
+            > evidence/php.stdout.json 2> evidence/php.stderr.log
+          status=$?
+          set -e
+          printf '%s\n' "$status" > evidence/php.exit
+
+      - name: Audit keputusan dan bukti secara bebas
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B tools/stage56_gmp_qa/audit_api_context_isolation_20261213.py \
+            --fixture qa/fixtures/php_api_context_isolation_20261213.json \
+            --php-json evidence/php.stdout.json \
+            --php-stderr evidence/php.stderr.log \
+            --php-exit evidence/php.exit \
+            --time evidence/time.txt \
+            --branch evidence/branch.txt \
+            --source-shas evidence/source-shas.txt \
+            --diff evidence/diff-name-only.txt \
+            > evidence/audit.txt 2>&1
+
+      - name: Bentuk pakej bukti
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          cp qa/fixtures/php_api_context_isolation_20261213.json evidence/ 2>/dev/null
+          cp tools/stage56_gmp_qa/api_context_isolation_20261213.php evidence/ 2>/dev/null
+          cp tools/stage56_gmp_qa/audit_api_context_isolation_20261213.py evidence/ 2>/dev/null
+          cp .github/workflows/php-malay-api-context-isolation-20261213.yml evidence/ 2>/dev/null
+          cd evidence
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          cd ..
+          zip -X -r evidence.zip evidence >/dev/null
+          unzip -t evidence.zip
+          sha256sum evidence.zip > evidence.zip.sha256
+          exit 0
+
+      - name: Muat naik bukti
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-malay-api-context-isolation-20261213
+          path: |
+            evidence.zip
+            evidence.zip.sha256
+          if-no-files-found: error
+          retention-days: 90
