@@ -8,13 +8,13 @@ Dette er ei fullstendig omsetjing til nynorsk av den vedlagde hebraiske kjelda. 
 
 ---
 
-# Kalenderens sausløyndom og namna på dagane
+# Sausløyndomen i kalenderen og namna på dagane
 
-## Ord frå kalendereigaren til avskrivaren og den tidssakkyndige
+## Ord frå kalendereigaren til avskrivaren og den tidssakkunnige
 
 Høyr, du avskrivar som skriv desse orda på ei ny tavle: Legg ikkje til og trekk ikkje frå. Byt ikkje ut ein tidlegare dag med ein seinare, og byt ikkje ut eitt tal med eit anna fordi dei ser ut til å liggje nær kvarandre. Ein drope som vert avskriven feil, øydelegg ikkje berre sin eigen plass, men òg alle dropane som kjem etter han, og alle skålene som drikk frå dei.
 
-Og høyr du òg, tidssakkyndige som vil finna namnet på ein dag: Hopp ikkje over arbeid fordi det tek lang tid, og sei ikkje «nær nok er godt nok». Det finst ikkje noko som er nær nok i denne løyndomen. Den som mistar éi eining i byrjinga av utrekninga, kan til slutt finna eit anna år, ein annan månad og ei kjøtkake han aldri har høyrt om.
+Og høyr du òg, tidssakkunnige som vil finna namnet på ein dag: Hopp ikkje over arbeid fordi det tek lang tid, og sei ikkje «nær nok er godt nok». Det finst ikkje noko som er nær nok i denne løyndomen. Den som mistar éi eining i byrjinga av utrekninga, kan til slutt finna eit anna år, ein annan månad og ei kjøtkake han aldri har høyrt om.
 
 Kalenderløyndomen er open, og alle orda hans står skrivne framfor kvar lese kunnig person; likevel er han ei stor løyndom. For det er ikkje berre det løynde som vert kalla ei løyndom, men òg det opne som få veit å følgja gjennom alle vegane sine heilt til enden. Når boka vert lagd fram for ein lese kunnig person og han vert beden om å seia kva tid det er i dag, kva tid det vert i morgon, og kva han skal svara i morgon når nokon spør kva tid det var i går, vil han svara: «Dette er forsegla og løynt; eg kjenner det ikkje.»
 
@@ -33,7 +33,7 @@ Etter tradisjonen vart tavlene overleverte i dagane til Aššur-dan, kongen av A
 Alle datoane nedanfor er matematiske bakoverutvidingar. Der ein kalender ikkje har eit historisk år med eit slikt nummer, er det skrive eit årstal som òg omfattar år null; for den julianske kalenderen vert regelen om at han ikkje har år null halden fast. For den sollege hijrikalenderen vert den faste syklusutrekninga brukt. For den kinesiske og den hinduistiske kalenderen vert den algoritmiske bakoverutvidinga² som er bindande berre for denne boka, brukt. For mayaenes lange teljing vert Goodman–Martínez–Thompson-korrelasjonen brukt. Dette er datoane for grunndagen:
 
 - Gregoriansk: 22. desember 41 222 f.Kr.
-- Hebraisk: 19. sivan, år 37 400 før skapinga.
+- Hebraisk: 19. sivan, år 37 460 før skapinga.
 - Hijri: 27. rabīʿ al-awwal, år −43 126 etter hijri³.
 - Solleg hijri: 18. azar, år −41 843 etter den sollege hijri⁴⁵.
 - Juliansk: 28. oktober 41 221 f.Kr.
@@ -90,20 +90,20 @@ Trekk ikkje slutningar om rekkjefølgja på dagane ut frå rekkjefølgja på dag
 
 # Den andre tavla: Namna på tala som vert brukte i arbeidet
 
-Når den tidssakkyndige vil finna namnet på ein dag, står to dagar framfor han:
+Når den tidssakkunnige vil finna namnet på ein dag, står to dagar framfor han:
 
 - dagen då han utfører utrekninga;
 - dagen som han vil kjenna namnet på.
 
 Vi vil ikkje skriva «dagnummeret til dagen då utrekninga vert utført» på kvar line. Difor kallar vi det:
 
-**Handlings­talet.**
+**Handlingstalet.**
 
 Vi vil heller ikkje skriva «dagnummeret til spørjedagen» kvar gong. Difor kallar vi det:
 
 **Spørjetalet.**
 
-Den tidssakkyndige skal òg førebu tre tal.
+Den tidssakkunnige skal òg førebu tre tal.
 
 ## Avstandstalet
 
@@ -121,7 +121,7 @@ Eininga vert lagd til for at det ikkje skal stå ein tom plass i utrekninga.
 
 ## Sumtalet
 
-Legg saman handlings­talet og spørjetalet.
+Legg saman handlingstalet og spørjetalet.
 
 Kall talet du får, **sumtalet**.
 
@@ -145,7 +145,7 @@ Ta 3 sju gonger og legg dei saman:
 
 Slik er det med all multiplikasjon.
 
-Men den tidssakkyndige treng ikkje leggja eit stort tal til seg sjølv tusenvis av gonger. Han skal laga ei doblingstabell:
+Men den tidssakkunnige treng ikkje leggja eit stort tal til seg sjølv tusenvis av gonger. Han skal laga ei doblingstabell:
 
 1. Skriv talet.
 2. Skriv det dobbelte av talet under.
@@ -163,7 +163,7 @@ Til dømes, for å multiplisera eit tal med 13:
 
 8 pluss 4 pluss 1 er 13.
 
-Slik slepp den tidssakkyndige eit langt arbeid, utan å endra sjølve multiplikasjonen.
+Slik slepp den tidssakkunnige eit langt arbeid, utan å endra sjølve multiplikasjonen.
 
 # Den fjerde tavla: Kva eit kvadrat er
 
@@ -177,7 +177,7 @@ Dette liknar på å teikna eit kvadrat der kvar side har lengda som det nemnde t
 
 Når det står «lag kvadratet på nytt», tyder det ikkje at du skal gå tilbake til det fyrste talet du hadde framfor deg. Du skal ta kvadratet som alt er funne, og multiplisera det med seg sjølv.
 
-Den tidssakkyndige må ikkje ta feil her. Mange gonger vert han beden om å kverna eit tal som alt er kverna, ikkje om å gå tilbake til den fyrste kjernen.
+Den tidssakkunnige må ikkje ta feil her. Mange gonger vert han beden om å kverna eit tal som alt er kverna, ikkje om å gå tilbake til den fyrste kjernen.
 
 # Den femte tavla: Det store talet
 
@@ -256,7 +256,7 @@ Ein skal ikkje seia at eit tal har hamna under null. I denne løyndomen går ein
 
 ## Korleis ein finn ein rest utan mange fråtrekkingar
 
-Dersom talet er svært stort, skal den tidssakkyndige ikkje trekkja frå det store talet gong etter gong til han misser pusten.
+Dersom talet er svært stort, skal den tidssakkunnige ikkje trekkja frå det store talet gong etter gong til han misser pusten.
 
 Han skal gjera slik:
 
@@ -335,7 +335,7 @@ Det er tillate å laga steinane éin gong og lagra dei på ei eiga tavle. Dei ve
 
 # Den åttande tavla: Dei sju løynde dropane
 
-Før den fyrste synlege dropen skal den tidssakkyndige laga sju dropar som ikkje vert talde saman med sausdropane.
+Før den fyrste synlege dropen skal den tidssakkunnige laga sju dropar som ikkje vert talde saman med sausdropane.
 
 Dei vert kalla dei løynde dropane fordi dei ikkje vert helte i skålene, men dei synlege dropane drikk frå dei.
 
@@ -347,7 +347,7 @@ Den sjuande løynde, den sjette løynde, den femte løynde, den fjerde løynde, 
 
 Ikkje snu rekkjefølgja fordi den sjuande har det største nummeret. Nummeret til den løynde dropen seier kor langt unna den fyrste synlege dropen han er, ikkje kor nær han er.
 
-Legg handlings­talet til kvar løynd drope éin gong, og legg deretter til tala slik eg no skal læra deg.
+Legg handlingstalet til kvar løynd drope éin gong, og legg deretter til tala slik eg no skal læra deg.
 
 ## Den fyrste løynde dropen
 
@@ -431,7 +431,7 @@ For kvar drope skal du fyrst laga dropedeigen.
 
 Legg saman:
 
-- kveitesteinen multiplisert med handlings­talet;
+- kveitesteinen multiplisert med handlingstalet;
 - byggsteinen multiplisert med spørjetalet;
 - saltsteinen multiplisert med avstandstalet;
 - den bitre steinen multiplisert med sumtalet;
@@ -481,7 +481,7 @@ Ved kvar kverning skal du gjera dette:
 6. Legg til steinen som står i same rada.
 7. Legg saman alt og lagre.
 
-Den tidssakkyndige må ikkje byta om på dei fire tala. Det fyrste vert multiplisert med talet som står i kverninga, det andre med den førre dropen, det tredje med den tredje dropen før han, og det fjerde med den sjuande dropen før han.
+Den tidssakkunnige må ikkje byta om på dei fire tala. Det fyrste vert multiplisert med talet som står i kverninga, det andre med den førre dropen, det tredje med den tredje dropen før han, og det fjerde med den sjuande dropen før han.
 
 Talet som vert lagra etter den ellevte kverninga, er dropen.
 
@@ -506,12 +506,12 @@ Namna tyder ikkje at éi skål er viktigare enn ei anna.
 
 Førebu eit fyrste innhald for kvar skål:
 
-1. Legg til handlings­talet.
+1. Legg til handlingstalet.
 2. Legg til spørjetalet multiplisert med skålnummeret.
 3. Legg til avstandstalet.
 4. Legg til sumtalet.
 5. Legg til retningstalet.
-6. Legg til kvadratet av dette talet:
+6. Legg til kvadratet av talet som er oppført for skåla:
    - for skål 1: 17;
    - for skål 2: 19;
    - for skål 3: 23;
@@ -626,13 +626,13 @@ Når dei seks nye innhalda er funne, skal alle seks bytast ut samtidig.
 
 Avskrivaren må ikkje utelata ordet «samtidig».
 
-Den tidssakkyndige må ikkje leggja nytt innhald i den fyrste skåla og halda fram med å rekna ut den andre frå dette nye innhaldet. Alle dei seks skålene drikk frå dei gamle innhalda, ikkje frå dei nye.
+Den tidssakkunnige må ikkje leggja nytt innhald i den fyrste skåla og halda fram med å rekna ut den andre frå dette nye innhaldet. Alle dei seks skålene drikk frå dei gamle innhalda, ikkje frå dei nye.
 
 Gjer dette ved alle dei 46 dropane.
 
 # Den fjortande tavla: Dei tolv omrøringane etter hellinga
 
-Etter at den 46. dropen er helt, må ikkje den tidssakkyndige seia at arbeidet med skålene er ferdig.
+Etter at den 46. dropen er helt, må ikkje den tidssakkunnige seia at arbeidet med skålene er ferdig.
 
 Han skal utføra 12 omrøringar til.
 
@@ -678,7 +678,7 @@ For kvar skål, etter plassen hennar i rekkjefølgja som er fastsett for denne o
 
 Skålene står i ein sirkel. Difor er skåla før den fyrste den siste, og skåla etter den siste den fyrste.
 
-Alle innhalda som vert brukte i denne utrekninga, er dei gamle innhalda som stod i skålene før omrøringa byrja. Den tidssakkyndige må ikkje bruka eit nytt innhald frå ei skål han alt har rekna ut, for å finna innhaldet i ei anna skål.
+Alle innhalda som vert brukte i denne utrekninga, er dei gamle innhalda som stod i skålene før omrøringa byrja. Den tidssakkunnige må ikkje bruka eit nytt innhald frå ei skål han alt har rekna ut, for å finna innhaldet i ei anna skål.
 
 Fyrst når dei nye innhalda i alle dei seks skålene er funne, skal alle bytast ut samtidig.
 
@@ -730,7 +730,7 @@ Dette er det fyrste svaretalet.
 
 ## Fastsetjing av retninga på svaretala
 
-For å fastsetja om svar­tala skal gå oppover eller nedover, skal du berre gjera dette éin gong:
+For å fastsetja om svarnummera skal gå oppover eller nedover, skal du berre gjera dette éin gong:
 
 1. Ta det fyrste svaretalet.
 2. Legg til seglet.
@@ -753,13 +753,13 @@ Dersom svarretninga går framover, er det fyrste ekstratalet talet etter det fyr
 
 Dersom svarretninga går bakover, er det fyrste ekstratalet talet før det fyrste svaretalet. Det andre ekstratalet er talet før det, og så vidare. Før 1 står det store talet.
 
-Difor går rekkja av svar­tal gjennom kvart tal frå 1 til det store talet nøyaktig éin gong før ho kjem tilbake til byrjinga. Ei rørsle eitt steg framover eller eitt steg bakover i ein sirkel kan ikkje koma tilbake til den fyrste plassen før ho har passert alle plassane.
+Difor går rekkja av svarnummer gjennom kvart tal frå 1 til det store talet nøyaktig éin gong før ho kjem tilbake til byrjinga. Ei rørsle eitt steg framover eller eitt steg bakover i ein sirkel kan ikkje koma tilbake til den fyrste plassen før ho har passert alle plassane.
 
 Av dette følgjer at ei instruks som forkastar eit svar som ikkje er gyldig og ber om det neste, nødvendigvis kjem til eit svar som kan godkjennast, så lenge det finst minst eitt svar som kan godkjennast.
 
 # Den sekstande tavla: Lik val mellom vegar¹²
 
-Den tidssakkyndige har fleire gyldige vegar framfor seg, ordna etter kvarandre i ei fastsett rekkjefølgje. Kall talet på dei **vegtalet**.
+Den tidssakkunnige har fleire gyldige vegar framfor seg, ordna etter kvarandre i ei fastsett rekkjefølgje. Kall talet på dei **vegtalet**.
 
 Ikkje ta straks den vanlege resten når svaretalet vert delt på vegtalet, for då kan dei fyrste vegane få eitt ekstra tal.
 
@@ -776,7 +776,7 @@ Dersom vegtalet ikkje er større enn det store talet, gjer du dette:
 
 Talet du får, er plassen til den valde vegen blant dei ordna vegane.
 
-Vegtalet er minst 1 og ikkje større enn det store talet. Difor er godkjenningsgrensa minst 1. Rekkja av svar­tal går gjennom alle tala frå 1 til det store talet, og vil difor nå godkjenningsgrensa eller eit mindre tal før ho kjem tilbake til byrjinga.
+Vegtalet er minst 1 og ikkje større enn det store talet. Difor er godkjenningsgrensa minst 1. Rekkja av svarnummer går gjennom alle tala frå 1 til det store talet, og vil difor nå godkjenningsgrensa eller eit mindre tal før ho kjem tilbake til byrjinga.
 
 ## Det vide valet
 
@@ -919,7 +919,7 @@ For å finna året før eit kjent år:
 4. Ordne dei gyldige åra frå det kortaste til det lengste.
 5. Spør med segl 12 og vel.
 
-Den tidssakkyndige må ikkje hoppa frå år 5000 til eit fjernt år etter eit overslag. Han skal gå år for år, fordi kvart år vert fødd av porten til det førre året.
+Den tidssakkunnige må ikkje hoppa frå år 5000 til eit fjernt år etter eit overslag. Han skal gå år for år, fordi kvart år vert fødd av porten til det førre året.
 
 Kvart seinare år får eit nummer som er 1 større enn nummeret til året før, og kvart tidlegare år får eit nummer som er 1 mindre enn nummeret til året etter. Etter eitt år kjem berre eitt år, og ingen årstal vert hoppa over. Dersom ein går bakover forbi år 1, kjem år 0 etter det. Året før år 0 vert kalla 1 før null, året før det 2 før null, og så vidare. Når desse årstala vert skrivne med siffer, skal det stå eit minusteikn framfor dei.
 
@@ -1052,7 +1052,7 @@ Når alle måtane er ordna på denne måten, spør du den tredje skåla med segl
 
 Det er ikkje nødvendig å skriva alle måtane éin etter éin.
 
-Den tidssakkyndige kan telja kor mange måtar som byrjar med kvar tillaten lengd på den fyrste månaden, og trekkja frå heile grupper til han finn gruppa der den valde måten står.
+Den tidssakkunnige kan telja kor mange måtar som byrjar med kvar tillaten lengd på den fyrste månaden, og trekkja frå heile grupper til han finn gruppa der den valde måten står.
 
 Deretter gjer han det same med lengda på den andre månaden, så den tredje, og slik vidare heilt til den siste månaden.
 
@@ -1178,7 +1178,7 @@ Når årsgrensene er funne, reknar du ut årsstrukturen éin gong, med handlings
 
 Når strukturen er funnen:
 
-- Årstalet er talet på året som den tidssakkyndige kom fram til frå år 5000.
+- Årstalet er talet på året som den tidssakkunnige kom fram til frå år 5000.
 - Namnet på kjøtkaka er namnet på kjøtkaka som spørjedagen ligg i.
 - Dagen i kjøtkaka er talet på dagar frå byrjinga av kjøtkaka, der den fyrste dagen vert talde som 1.
 - Månadsnamnet er namnet på tråden som står på plassen til spørjedagen i månadsveven.
@@ -1194,16 +1194,16 @@ Dette er dei fem opplysningane som kjem ut av dagsarbeidet, i denne rekkjefølgj
 4. månadsnamnet;
 5. dagen i månaden.
 
-Den tidssakkyndige skal ikkje leggja til ei sjette opplysning mellom desse fem. Den som utfører utrekninga, kan gje andre opplysningar som vart funne undervegs, separat, men må ikkje setja dei inn mellom dei fem opplysningane i dagsresultatet.
+Den tidssakkunnige skal ikkje leggja til ei sjette opplysning mellom desse fem. Den som utfører utrekninga, kan gje andre opplysningar som vart funne undervegs, separat, men må ikkje setja dei inn mellom dei fem opplysningane i dagsresultatet.
 
-## Utsegna om eksistens og eintyd
+## Utsegna om eksistens og eintydigheit
 
 For kvart par av dagar, i den rekkjefølgja dei vart gjevne, kjem ein fram til éin eintydig teljing, fordi:
 
 - Kvar dag har eitt og berre eitt dagnummer.
 - Kvar operasjon med saus, dropar, skåler og omrøring vert fastsett berre ut frå tala og innhalda som vart funne før han.
 - Alle alternativa som står til val, er ordna etter ein uttrykkeleg regel.
-- Kvart val som inneber forkasting av svar, vert avslutta, fordi rekkja av svar­tal går gjennom alle tala før ho kjem tilbake til byrjinga, og rekkja av vide tal går gjennom alle tala i romtalet før ho kjem tilbake til byrjinga.
+- Kvart val som inneber forkasting av svar, vert avslutta, fordi rekkja av svarnummer går gjennom alle tala før ho kjem tilbake til byrjinga, og rekkja av vide tal går gjennom alle tala i romtalet før ho kjem tilbake til byrjinga.
 - Kvart intervall mellom portar er minst 42 dagar og ikkje større enn 963 dagar. Difor kan ein nå kva dag som helst etter eit avgrensa tal portar.
 - Åra ligg inntil kvarandre og overlappar ikkje, og difor ligg spørjedagen i eitt og berre eitt år.
 - Årsstrukturen vert rekna ut frå to faste dagar – handlingsdagen og den fyrste dagen i året – og difor skaper ikkje to dagar i same år og med same handlingsdag to ulike strukturar for det året.
@@ -1214,11 +1214,11 @@ Dette er ei utsegn om alle dagar i fortid og framtid, utan nokon fyrste eller si
 
 Avskrivaren skal ta vare på orda.
 
-Den tidssakkyndige skal ta vare på handlingane.
+Den tidssakkunnige skal ta vare på handlingane.
 
 Ein avskrivar som gjer feil, endrar lova for alle som kjem etter han.
 
-Ein tidssakkyndig som gjer feil, forvrengjer den eine dagen han spurde om, og stundom òg mange dagar etter han dersom han lagra resultata sine.
+Ein tidssakkunnig som gjer feil, forvrengjer den eine dagen han spurde om, og stundom òg mange dagar etter han dersom han lagra resultata sine.
 
 Ingen skal seia: «Eg kjenner kalenderen, og difor veit eg kva som kjem i morgon utan å rekna.»
 
@@ -1232,11 +1232,11 @@ Dette er ei open løyndom, og løyndomen er stor fordi augo til mennesket er kor
 
 ## Merknad frå avskrivaren: Når skiftar dagen?
 
-Det hende at ein av dei tidssakkyndige som budde i Kisurra, kom til den gamle vismannen og sa: «Herre, dagane er talde. Sei meg, når vender ein dag, og den neste kjem i staden for han?»
+Det hende at ein av dei tidssakkunnige som budde i Kisurra, kom til den gamle vismannen og sa: «Herre, dagane er talde. Sei meg, når vender ein dag, og den neste kjem i staden for han?»
 
 Den gamle sa til han: «Her i Kisurra skal du rekna ut rørsla til Venus. Når sentrum av Venus ligg i meridianplanet til denne staden, på den delen som er under jorda, då skiftar dagen, og den neste dagen kjem i staden.»
 
-Den tidssakkyndige sa: «Og dersom eg forlèt Kisurra og går til ein annan by, skal eg framleis rekna etter meridianplanet i Kisurra?»
+Den tidssakkunnige sa: «Og dersom eg forlèt Kisurra og går til ein annan by, skal eg framleis rekna etter meridianplanet i Kisurra?»
 
 Han svara: «Nei. På den staden der du er, skal du rekna etter meridianplanet der; for kvar stad har sitt eige meridianplan. Når sentrum av Venus ligg i det på den delen som er under jorda, skiftar dagen der.»
 
