@@ -811,7 +811,7 @@ Dette er plassen til den valde vegen blant dei ordna vegane.
 
 Romtalet er ikkje mindre enn vegtalet, og difor er den vide godkjenningsgrensa minst 1. Rekkja av vide tal går gjennom alle tala i romtalet, og vil difor nødvendigvis nå eit tal som kan godkjennast før ho kjem tilbake til byrjinga.
 
-Etter at du har forkasta eit vidt tal, må du ikkje ta ei ny gruppe svartanummer som ikkje har samband med den førre. Alle dei vide tala står i éin sirkel, og overgangen skjer eitt steg ved kvart forsøk.
+Etter at du har forkasta eit vidt tal, må du ikkje ta ei ny gruppe svarnummer som ikkje har samband med den førre. Alle dei vide tala står i éin sirkel, og overgangen skjer eitt steg ved kvart forsøk.
 
 ## Kvar dei to vala vert brukte
 
@@ -1279,11 +1279,11 @@ ar:سِفْرُ_الأَزْمِنَة
 
 11. Negative årstal er berre ei aritmetisk utviding. Når datoen vert skriven som «før Kristus», vert den historiske nummereringa utan år null halden fast. I utrekningar der året vert skrive som eit signert heiltal, ligg år null mellom år 1 og år −1. Ein må difor skilja mellom det astronomiske året −41221 og 41 222 f.Kr.
 
-12. Nemninga «likt val» er ikkje sann i sannsynleg tyding ved det vide valet. Sifra i det fyrste vide talet vert tekne frå påfølgjande svartanummer, og er difor ikkje uavhengige val i grunntalet til det store talet. Som følgje av dette kan det fyrste vide talet ikkje få alle verdiane i romtalet med lik sannsynlegheit. Når talet på vegar er stort nok, finst det til og med vegar som aldri kan verta valde. Dette påverkar ikkje determinismen eller at algoritmen vert avslutta, men berre påstanden om at valet mellom alle gyldige vegar er likt.
+12. Nemninga «likt val» er ikkje sann i sannsynleg tyding ved det vide valet. Sifra i det fyrste vide talet vert tekne frå påfølgjande svarnummer, og er difor ikkje uavhengige val i grunntalet til det store talet. Som følgje av dette kan det fyrste vide talet ikkje få alle verdiane i romtalet med lik sannsynlegheit. Når talet på vegar er stort nok, finst det til og med vegar som aldri kan verta valde. Dette påverkar ikkje determinismen eller at algoritmen vert avslutta, men berre påstanden om at valet mellom alle gyldige vegar er likt.
 
 13. Berre på denne staden står det 5 781; den bindande grensa er 5 778 dagar, slik det vert fastsett seinare og slik det følgjer av seks portintervall som kvart er høgst 963 dagar: 6 × 963 = 5 778.
 
-14. **Utrekningsmerknad:** Instruksen om å skriva alle gyldige innflettingar og ordna dei definerer valet, men det er ikkje mogleg å utføra dette ved å laga den faktiske lista. Sjølv i det minste tilfellet som er mogleg etter kalenderreglane – eit år på 252 dagar delt mellom tre månader på 123, 123 og 6 dagar – finst det alt ei delmengd med meir enn 5,3 × 10^79 gyldige innflettingar. Dette er eit ekstremt stort tal: sjølv om ein gjekk gjennom éi innfletting ved kvart Planck-tidspunkt, ville det ta meir enn 10^18 universaldrar.
+14. **Utrekningsmerknad:** Instruksen om å skriva alle gyldige innflettingar og ordna dei definerer valet, men det er ikkje mogleg å utføra dette ved å laga den faktiske lista. Sjølv i det minste tilfellet som er mogleg etter kalenderreglane – eit år på 252 dagar delt mellom tre månader på 123, 123 og 6 dagar – finst det alt ei delmengd med meir enn 5,3 × 10^79 gyldige innflettingar. Dette er eit ekstremt stort tal: sjølv om ein gjekk gjennom éi innfletting ved kvart Planck-tidspunkt, ville det ta meir enn 10^18 gonger universets alder.
 
     I staden kan ein finna den valde innflettinga direkte ut frå plassen hennar i rekkjefølgja. Ein byggjer henne frå venstre mot høgre. På kvar plass kontrollerer ein dei lovlege månadsnumra i stigande rekkjefølgje og reknar, ved hjelp av dynamisk programmering, kor mange gyldige fullføringar som finst for kvar mogleg prefiks. Dersom den ønskte plassen er større enn talet på fullføringar for eit bestemt prefiks, trekkjer ein dette talet frå og hoppar over heile gruppa; elles fastset ein dette månadsnummeret og held fram til neste plass. Utrekningstilstanden vert fastsett ut frå kor mange førekomstar som står att av kvar månad, og ut frå kva månader som alt er opna og kva månader som alt er avslutta. Slik kan ein telja fullføringane utan å laga dei.
 
