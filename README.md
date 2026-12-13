@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-Stufe 1 von 55 ist abgenommen. Der Kandidat für Stufe 2 (DISCOVERY 01) führt erstmals den historischen Produktionsrest ein. Die drei vorgesehenen Abweichungen und die grüne Kontrolle sind noch nativ nachzuweisen. PATCH01 ist nicht Bestandteil dieses Standes.
+Stufe 2 von 55 (DISCOVERY 01) ist mit den drei vorgeschriebenen Abweichungen abgenommen. Der historische Produktionsrest liefert bei exakten Vielfachen von M weiterhin 0. Die Kontrolle M+1 ist grün. [Abnahme und Rohbelege](audit_evidence/STAGE02_DISCOVERY01_20261213.md).
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
@@ -35,4 +35,4 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 
 ## Testaufruf
 
-Die drei ursprünglichen Quelldateien und die neue Datei `src/save_legacy.apl` werden in einen leeren NARS2000-Arbeitsbereich eingelesen; danach folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl` und `test/stage02_tests.apl`. `RunStage02Tests` ruft die ursprüngliche Testsuite einmal auf, prüft die vier vorgeschriebenen Fälle und erfasst die erwarteten roten Gleichheitsregressionen getrennt. Ein bestandener Entdeckungsnachweis bedeutet nicht, dass der Produktionsrest bereits richtig ist. Stufe 2 bleibt bis zum tatsächlichen Native-Nachweis offen. Die Stufe-1-Abnahme ist in `audit_evidence/STAGE01_NATIVE_FORMFLICKEN_20261212.md` dokumentiert.
+Die drei ursprünglichen Quelldateien und die neue Datei `src/save_legacy.apl` werden in einen leeren NARS2000-Arbeitsbereich eingelesen; danach folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl` und `test/stage02_tests.apl`. `RunStage02Tests` ruft die ursprüngliche Testsuite einmal auf, prüft die vier vorgeschriebenen Fälle und erfasst die erwarteten roten Gleichheitsregressionen getrennt. Ein bestandener Entdeckungsnachweis bedeutet nicht, dass der Produktionsrest bereits richtig ist. Die Stufe-1-Abnahme ist in `audit_evidence/STAGE01_NATIVE_FORMFLICKEN_20261212.md` dokumentiert.

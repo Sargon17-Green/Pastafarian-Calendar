@@ -31,3 +31,7 @@ Der erste echte Produktionsweg `MonsterSave` delegiert an `OldRemainder`. Die Al
 ### Was untersucht wird
 
 Der kanonische Plan fordert M, 2M, 3M und M+1. Die unabhängige Testreferenz erwartet M, M, M und 1. Für den Altweg sind 0, 0, 0 und 1 vorhergesagt. `Stage02SaveRegression` prüft echte Gleichheit; `RunStage02Tests` führt vorher die unveränderte ursprüngliche Testsuite aus und verlangt die drei genau erwarteten Abweichungen sowie die grüne Kontrolle. Die tatsächliche native Beobachtung steht noch aus. Die normative Referenz und die akzeptierten Bootstrap-Dateien bleiben unverändert. Der Flicken PATCH01 ist noch nicht vorhanden.
+
+### Was sich tatsächlich zeigte
+
+Am 13.12.2026 bestätigte NARS2000 die Vorhersage. Bei M, 2M und 3M lieferte der Altweg jeweils 0, die Referenz M. Die drei Vergleiche scheiterten erwartungsgemäß. M+1 ergab beiderseits 1. Die unveränderte ursprüngliche Suite bestand. Der beobachtete Fehler liegt in der Darstellung der Restklasse 0. Ein gewöhnlicher Rest genügt der verlangten Spanne 1 bis M an dieser Stelle nicht. [Belege der Stufe 2](audit_evidence/STAGE02_DISCOVERY01_20261213.md).
