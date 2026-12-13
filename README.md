@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 23 von 55](audit_evidence/STAGE23_PATCH11_20261213.md) ist abgenommen. Stufe 24 prüft, wie die alte Nachfolgerabfrage von der gespeicherten Reihenfolge des letzten Tropfens abweicht. Die native Prüfung und die Abnahme stehen aus.
+[Stufe 24 von 55](audit_evidence/STAGE24_DISCOVERY12_20261213.md) ist abgenommen. Die feste Kennungsfolge liefert 3456 falsche Nachfolger bei 4320 Abfragen. 576 davon betreffen den Übergang von der letzten zur ersten Schüssel. Am Gründungstag liefert der alte Weg nach Schüssel 1 die Kennung 2 statt 4.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 

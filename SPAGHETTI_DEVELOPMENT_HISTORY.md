@@ -427,3 +427,7 @@ Die unabhängige Referenz nimmt die nächste Schüssel in der Reihenfolge von Tr
 Die Probe prüft die sechs Kennungen für jede der 720 Anordnungen. Für eine bestimmte Kennung ist der feste Nachfolger an jeder der sechs möglichen Ausgangspositionen in genau 4! Anordnungen der richtige Nachbar. Das ergibt 6 × 24 = 144 Treffer je Kennung und insgesamt 864 Treffer bei 4320 Abfragen. Sämtliche Nachfolger stimmen nur in den sechs Drehungen der aufsteigenden Folge. Für die übrigen 714 Anordnungen erwartet die Probe einen Fehler beim Vergleich der vollständigen Nachfolgerlisten.
 
 Die zweite Probe berechnet die Ausgabe für den Gründungstag mit allen Tropfen und Nachrührrunden. Sie prüft die sechs Inhalte und die gesicherte Reihenfolge gegen die vollständige Referenz. Anschließend vergleicht sie die Nachfolger mit den festen Vorgaben und mit der entsprechenden Zeile der ersten Probe.
+
+### Ergebnis der nativen Prüfung
+
+Die feste Kennungsfolge liefert 3456 falsche Nachfolger bei 4320 Abfragen. 576 davon betreffen den Übergang von der letzten zur ersten Schüssel. Am Gründungstag liefert der alte Weg nach Schüssel 1 die Kennung 2 statt 4. [Prüfbericht der Stufe 24](audit_evidence/STAGE24_DISCOVERY12_20261213.md).
