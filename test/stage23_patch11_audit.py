@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent Patch11 audit, reusing the accepted Stage22 mathematical oracle."""
+"""Незалежна перевірка Patch11 за прийнятим математичним еталоном Stage22."""
 from pathlib import Path
 import sys
 
@@ -8,14 +8,14 @@ from stage22_discovery11_audit import expected_records
 
 def main():
     if len(sys.argv) != 2:
-        raise SystemExit("usage: stage23_patch11_audit.py NATIVE_LOG")
+        raise SystemExit("Запускайте командою stage23_patch11_audit.py NATIVE_LOG")
     lines = Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()
     for marker in ("NATIVE_EXIT=0", "STAGE_23_PATCH11_GREEN=CONFIRMED"):
         if lines.count(marker) != 1:
-            raise ValueError(f"Missing/duplicate {marker}")
+            raise ValueError(f"Відсутній або повторений маркер {marker}")
     coverage = "STAGE_23_COVERAGE|latch_writes=6/6|order_preserved=6/6|poststir_overwrite=6/6|successor_correct=36/36"
     if lines.count(coverage) != 1:
-        raise ValueError("Patch11 coverage marker mismatch")
+        raise ValueError("Розбіжність маркера покриття Patch11")
 
     inputs, drops, poststirs, orders, successors, final_bowls, overwritten, mismatches, controls = expected_records()
     latches = {
@@ -37,10 +37,10 @@ def main():
     )
     expected = (inputs, drops, poststirs, latches, correct_successors, final_bowls)
     if observed != expected:
-        raise ValueError("Patch11 latch, post-stir, successor or final-bowl differential mismatch")
+        raise ValueError("Розбіжність у порівнянні збереженого порядку Patch11, подальших перемішувань, наступника чи кінцевого стану чаш")
     if (len(inputs), len(drops), len(poststirs), len(latches), len(correct_successors),
         len(final_bowls), overwritten, mismatches, controls) != (6, 276, 72, 36, 36, 36, 6, 30, 6):
-        raise ValueError("Unexpected inherited Discovery11 oracle coverage")
+        raise ValueError("Неочікуване покриття успадкованого еталона Discovery11")
 
     print("STAGE_23_DIFFERENTIAL_RESULT=PASS")
     print("STAGE_23_COVERAGE|drops=276/276|poststirs=72/72|latches=36/36|"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 base=6c2ce8dab19ae668ac18854610e70fa210eaca4d
-test "$#" -eq 2 || { echo 'usage: bash test/run_discovery03_distance_qa.sh SOURCE_SHA EVIDENCE_DIR' >&2; exit 2; }
+test "$#" -eq 2 || { echo 'Запускайте командою bash test/run_discovery03_distance_qa.sh SOURCE_SHA EVIDENCE_DIR' >&2; exit 2; }
 expected="$1"
 out="$(realpath -m "$2")"
 root="$(git rev-parse --show-toplevel)"
@@ -11,11 +11,11 @@ test "$expected" != "$base"
 git merge-base --is-ancestor "$base" "$expected"
 git diff --exit-code
 git diff --cached --exit-code
-# Only the six explicitly listed research/QA and routing files may differ.
+# Зміни дозволено лише в шести перелічених файлах дослідження, перевірки та маршрутизації.
 actual="$(git diff --name-only "$base" "$expected" | LC_ALL=C sort)"
 allowed="$(printf '%s\n' .github/workflows/canonical-names-lock.yml .github/workflows/chapel-discovery03-distance-qa.yml research/DISCOVERY03_DISTANCE_QA.md test/discovery03_distance_audit.py test/discovery03_distance_qa.chpl test/run_discovery03_distance_qa.sh | LC_ALL=C sort)"
 test "$actual" = "$allowed"
-case "$out/" in "$root/"*) echo 'evidence must be outside checkout' >&2; exit 2;; esac
+case "$out/" in "$root/"*) echo 'Зберігайте докази за межами робочого дерева.' >&2; exit 2;; esac
 mkdir -p "$out"
 test -z "$(ls -A "$out")"
 scratch="$(mktemp -d)"

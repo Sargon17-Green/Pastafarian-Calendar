@@ -1,29 +1,29 @@
-# DISCOVERY03: independent finite exact count/rank oracle
+# DISCOVERY03 — незалежний скінченний еталон точного підрахунку й ранжування
 
-## Pre-change evidence
+## Докази перед зміною
 
-GitHub Actions run 41504311343 on source c3a9dbb399b6c39fa60bffe47afdcff9a1301d62 completed. Job verify succeeded. Native Stage 1 through 5 checks succeeded (historical total 318/318). DISCOVERY03: 2518 checks / 0 failures. Cache diagnostics passed, including 6+3 unrank checks. Reachability oracle: 66/66 witnesses passed, exact bound logs agree. The year-boundary Native probe still exited 124 after 180 seconds at STRUCTURE_MONTH_WEAVING_BEGIN. This is INCONCLUSIVE, not a numerical mismatch, not Stage6 PASS and not a newly proven historical Legacy defect.
+Запуск GitHub Actions 41504311343 на коміті c3a9dbb399b6c39fa60bffe47afdcff9a1301d62 завершився. Завдання verify успішне. Нативні перевірки етапів від 1 до 5 пройдено (історично 318/318). На DISCOVERY03 виконано 2518 перевірок з 0 помилок. Діагностика кешу успішна, включно з 6+3 перевірками відновлення за рангом. Еталон досяжності підтвердив 66/66 свідчень, журнали точних меж збіглися. Нативна проба межі року знову завершилася кодом 124 через 180 секунд у фазі STRUCTURE_MONTH_WEAVING_BEGIN. Статус INCONCLUSIVE не засвідчує числової розбіжності, результату Stage6 PASS чи нового доведеного історичного дефекту.
 
-## Independent model and proof
+## Незалежна модель і доказ
 
-Month i has L_i > 0 occurrences. Define distinct nodes (i,j), 1 <= j <= L_i. Define the following precedence edges:
+Місяць i має L_i > 0 появ. Визначимо окремі вершини (i,j), 1 <= j <= L_i. Задамо ребра передування за такими правилами.
 
-- within month: (i,j) precedes (i,j+1);
-- first-occurrence order: (i,1) precedes (i+1,1);
-- last-occurrence order: (i,L_i) precedes (i+1,L_(i+1)).
+- У межах місяця (i,j) передує (i,j+1).
+- Для перших появ (i,1) передує (i+1,1).
+- Для останніх появ (i,L_i) передує (i+1,L_(i+1)).
 
-Every word satisfying the ordered first and last month appearances specifies exactly one linear extension of this poset. Conversely, any linear extension yields one legal month word. The within-month occurrence number is forced, so this is a bijection, also when a month has only one occurrence. Consequently lexical ranking of legal words is equivalent to choosing available poset nodes in increasing month label order.
+Кожне слово, що задовольняє впорядкованість перших і останніх появ місяців, задає рівно одне лінійне продовження цієї частково впорядкованої множини. І навпаки, кожне лінійне продовження дає одне допустиме слово місяців. Номер появи в межах місяця визначено однозначно. Отже, відповідність є бієкцією навіть для місяця з однією появою. Тому лексикографічне ранжування допустимих слів рівносильне вибору доступних вершин у порядку зростання номерів місяців.
 
-## Test-only implementation
+## Реалізація лише для тестів
 
-New standalone stdlib Python script: test/weaving_small_exact_oracle.py. Method A brute-force enumerates every small multiset word and directly filters the first/last positions. Independent Method B constructs explicit occurrence-poset precedence masks, counts linear extensions with exact-integer subset DP, and performs zero-based lexical rank/unrank. These methods do not import each other or Chapel production code.
+Новий самостійний сценарій test/weaving_small_exact_oracle.py використовує стандартну бібліотеку Python. Метод A повністю перебирає всі слова малих мультимножин і безпосередньо фільтрує їх за першими й останніми позиціями. Незалежний метод B будує явні маски передування на частково впорядкованій множині появ, підраховує лінійні продовження точним цілочисельним динамічним програмуванням (DP) за підмножинами й обчислює лексикографічні ранги від нуля та відновлює слова за рангом. Методи не імпортують один одного чи виробничий код Chapel.
 
-The deterministic corpus has 137 distinct length tuples, all with at most 10 total occurrences, including singletons, unequal lengths, zero-based first and last legal ranks, and invalid boundary ranks (-1 and count). Full enumeration predicts 1,982 successful rank/unrank assertions, plus 137 exact count comparisons. Extra identities checked: for two months, choose(L1+L2-2,L1-1); for all lengths equal to 2, Catalan(m) = choose(2m,m)/(m+1). The full 45-month fixture is deliberately excluded.
+Детермінований набір містить 137 різних кортежів довжин, у кожному щонайбільше 10 появ загалом. Охоплено поодинокі появи, нерівні довжини, перший і останній допустимі ранги від нуля та недопустимі граничні ранги (-1 і count). Повний перебір прогнозує 1,982 успішні перевірки обчислення рангу й відновлення за ним і додатково 137 точних зіставлень кількостей. Перевірено тотожності для двох місяців choose(L1+L2-2,L1-1) та для всіх довжин, рівних 2, Catalan(m) = choose(2m,m)/(m+1). Повний набір із 45 місяців навмисно виключено.
 
-The exact oracle is invoked before Chapel compilation in test/run_year_boundary_probe.sh. Neither the public date algorithm nor acceptance is modified. An automatic new GitHub run (if triggered by the commit) must be independently assessed at its exact SOURCE_HEAD. Do not treat local Python success as native Chapel success.
+У test/run_year_boundary_probe.sh точний еталон викликається перед компіляцією Chapel. Алгоритм публічної функції дати й критерії прийняття незмінні. Якщо коміт автоматично спричинить новий запуск GitHub, його слід незалежно оцінити за точним SOURCE_HEAD. Локальний успіх Python не підтверджує нативного виконання Chapel.
 
-## Feasibility boundary and next step
+## Межі практичної здійсненності й наступний крок
 
-The subset-DP method is an independent finite oracle, NOT the scalable replacement. Its theoretical state bound is 2^N with N=4244 for the actual fixture. The existing Chapel remaining-vector memoizer has a constructive reachable-state lower bound approximately 3.991035906815e87 for that fixture. Neither is a viable big-input implementation. The special all-length-2 family has a Catalan closed form, but this special identity does not establish a solution for arbitrary heterogeneous month lengths or arbitrary prefix rank/unrank.
+Метод DP за підмножинами слугує незалежним скінченним еталоном. Його теоретична межа кількості станів становить 2^N за N=4244 для фактичного набору. Для наявного механізму запам’ятовування векторів залишків у Chapel конструктивна нижня межа кількості досяжних станів на цьому наборі становить приблизно 3.991035906815e87. Обидва методи непридатні для великих входів. Для окремої родини з усіма довжинами 2 існує замкнена формула через числа Каталана. Ця окрема тотожність не дає розв’язку для довільних неоднакових довжин місяців чи ранжування й відновлення за довільним префіксом.
 
-Next derive an exact compressed counting recurrence or algebraic technique for all relevant prefixes, with a rigorous resource bound for m=45 and N=4244, exact bigints and five-output preservation. Validate every prefix/rank on the committed independent finite oracle, then design bounded native/differential gates before production changes. Do not raise the 180-second timeout as a purported fix or classify it as historical defect #3.
+Далі вивести точне рекурентне співвідношення зі стислим поданням стану або алгебричний метод підрахунку для всіх потрібних префіксів. Для m=45 і N=4244 потрібні строгі межі ресурсів, точна довга арифметика та збереження п’яти вихідних полів. Звірити кожен префікс і ранг із зафіксованим незалежним скінченним еталоном, а до змін у виробничому коді розробити обмежені нативні й диференційні перевірки. Збільшення ліміту в 180 секунд не є виправленням. Не зараховувати перевищення часу як історичний дефект №3.

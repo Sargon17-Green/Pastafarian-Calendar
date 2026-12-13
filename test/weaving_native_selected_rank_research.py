@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Bounded Native 4244-symbol UNRANK/RANK at the actual Year 5000 selected rank.
+"""Обмежена нативна перевірка UNRANK/RANK для 4244 символів за фактичним вибраним рангом року 5000.
 
-Research-only: uses the existing Chapel adjoint kernel, a separate dense
-prefix-count oracle, and a separate GMP reverse-rank implementation. It does
-not establish Stage 6 acceptance or change normative calendar behavior.
+Дослідження використовує наявне спряжене ядро Chapel, окремий щільний
+еталон підрахунку префіксів і незалежне зворотне ранжування GMP. Воно не підтверджує
+прийняття етапу 6 і не змінює нормативної поведінки календаря.
 """
 import argparse
 import hashlib
@@ -40,81 +40,81 @@ def sha256_text(value):
 def one_log_value(lines, key):
     prefix = key + "="
     values = [line[len(prefix):] for line in lines if line.startswith(prefix)]
-    require(len(values) == 1, "missing or repeated bridge log field: " + key)
+    require(len(values) == 1, "Відсутнє або повторене поле журналу узгодження " + key)
     return values[0]
 
 
 def load_bridge(bridge_json, bridge_log, source_sha, root, root_digest):
     raw = Path(bridge_json).read_bytes()
-    require(raw.endswith(b"\n") and b"\r" not in raw, "noncanonical bridge JSON")
+    require(raw.endswith(b"\n") and b"\r" not in raw, "Неканонічний JSON узгодження")
     data = json.loads(raw.decode("utf-8"))
-    require(type(data) is dict and data.get("schema") == 1, "bridge schema")
-    require(data.get("project_id") == PROJECT_ID, "bridge project id")
-    require(data.get("source_sha") == source_sha, "bridge source SHA")
-    require("2.10.0" in str(data.get("chapel_version", "")), "bridge Chapel version")
-    require(data.get("native_exit") == 0, "bridge Native selection did not exit 0")
-    require(data.get("root_bits") == root.bit_length() == 22470, "bridge root bits")
+    require(type(data) is dict and data.get("schema") == 1, "Схема узгодження")
+    require(data.get("project_id") == PROJECT_ID, "Ідентифікатор проєкту узгодження")
+    require(data.get("source_sha") == source_sha, "SHA джерела узгодження")
+    require("2.10.0" in str(data.get("chapel_version", "")), "Версія Chapel для узгодження")
+    require(data.get("native_exit") == 0, "Нативний вибір під час узгодження повернув ненульовий код замість 0")
+    require(data.get("root_bits") == root.bit_length() == 22470, "Бітова довжина кореня для узгодження")
     require(data.get("root_sha256") == root_digest == oracle.ROOT_SHA256,
-            "bridge root SHA-256")
+            "SHA-256 кореня для узгодження")
     require(data.get("proof") == "NORMATIVE_SELECTION_EQUALS_INDEPENDENT_ARITHMETIC",
-            "bridge proof marker")
+            "Маркер доказу узгодження")
     elapsed = data.get("native_elapsed_seconds")
     require(type(elapsed) in (int, float) and math.isfinite(elapsed) and
-            0 < elapsed <= 90.0, "bridge Native 90-second budget")
+            0 < elapsed <= 90.0, "Ліміт нативного узгодження 90 секунд")
     metrics = {}
     for line in str(data.get("native_time_output", "")).splitlines():
         if "=" in line:
             key, value = line.split("=", 1)
             metrics[key] = value
     require(float(metrics.get("WALL_SECONDS", "inf")) <= 90.0,
-            "bridge OS wall-time budget")
+            "Ліміт фактичного часу узгодження за даними ОС")
     require(0 < int(metrics.get("PEAK_RSS_KIB", "0")) <= RSS_LIMIT_KIB,
-            "bridge OS RSS budget")
+            "Ліміт RSS узгодження за даними ОС")
     require(re.fullmatch(r"[0-9a-f]{64}", str(data.get("binary_sha256", ""))) is not None,
-            "bridge executable digest")
+            "Контрольна сума виконуваного файла узгодження")
 
     selection = data.get("selection")
-    require(type(selection) is dict, "bridge selection object")
+    require(type(selection) is dict, "Об’єкт вибору під час узгодження")
     rank0_text = selection.get("rank0")
     rank1_text = selection.get("rank1")
     require(type(rank0_text) is str and
             re.fullmatch(r"0|[1-9][0-9]*", rank0_text) is not None,
-            "selected rank0 decimal syntax")
+            "Десятковий формат вибраного rank0")
     require(type(rank1_text) is str and
             re.fullmatch(r"[1-9][0-9]*", rank1_text) is not None,
-            "selected rank1 decimal syntax")
+            "Десятковий формат вибраного rank1")
     target = int(rank0_text)
-    require(int(rank1_text) == target + 1, "selected rank indexing")
-    require(0 <= target < root, "selected rank outside exact root")
+    require(int(rank1_text) == target + 1, "Індексація вибраного рангу")
+    require(0 <= target < root, "Вибраний ранг поза точними межами кореня")
     first_text = selection.get("first")
     require(type(first_text) is str and
             re.fullmatch(r"[1-9][0-9]*", first_text) is not None,
-            "stream first syntax")
+            "Формат початкового значення потоку")
     first = int(first_text)
     step = selection.get("step")
-    require(type(step) is int and step in (-1, 1), "stream direction")
-    require(selection.get("is_median") is False, "expected a nonmedian canonical selection")
+    require(type(step) is int and step in (-1, 1), "Напрямок потоку")
+    require(selection.get("is_median") is False, "Очікувався немедіанний канонічний вибір")
     expected_rank1 = choose_rank_direct(first, step, root, M)
     require(expected_rank1 == int(rank1_text) and target == expected_rank1 - 1,
-            "selected rank0 does not match independent 1-based rank arithmetic")
+            "Вибраний rank0 відрізняється від незалежного обчислення рангу з відліком від 1")
 
     lines = Path(bridge_log).read_text(encoding="utf-8").splitlines()
     require(one_log_value(lines, "CANONICAL_BRIDGE_SOURCE_SHA") == source_sha,
-            "bridge log source SHA")
+            "SHA джерела в журналі узгодження")
     require(one_log_value(lines, "CANONICAL_BRIDGE_ROOT_SHA256") == root_digest,
-            "bridge log root SHA")
+            "SHA кореня в журналі узгодження")
     require(one_log_value(lines, "CANONICAL_BRIDGE_RANK0_SHA256") == sha256_text(rank0_text),
-            "bridge log selected-rank digest")
+            "Контрольна сума вибраного рангу в журналі узгодження")
     require(one_log_value(lines, "CANONICAL_BRIDGE_EQUALS_MEDIAN") == "FALSE",
-            "bridge log median classification")
+            "Визначення медіани в журналі узгодження")
     require(one_log_value(lines, "CANONICAL_BRIDGE_NATIVE_EXIT") == "0",
-            "bridge log Native exit")
+            "Код завершення нативної програми в журналі узгодження")
     require(one_log_value(lines, "CANONICAL_BRIDGE_WORD_RANK_UNRANK") == "NOT_TESTED",
-            "bridge must not claim word rank/unrank")
+            "Узгодження не засвідчує ранжування чи відновлення слова за рангом")
     require(one_log_value(lines, "CANONICAL_RANK_BRIDGE_RESULT") == "PASS_RESEARCH_ONLY",
-            "bridge research result")
+            "Дослідницький результат узгодження")
     require(one_log_value(lines, "CANONICAL_BRIDGE_STAGE6") == "NOT_CLAIMED",
-            "bridge Stage 6 boundary")
+            "Межа етапу 6 для узгодження")
     return data, target, hashlib.sha256(raw).hexdigest(), hashlib.sha256(
         Path(bridge_log).read_bytes()).hexdigest()
 
@@ -123,20 +123,20 @@ def parse_trace(raw, direction, target_rank, root, lengths, depths):
     if isinstance(raw, Path):
         raw = raw.read_bytes()
     require(raw.endswith(b"\n") and b"\r" not in raw and raw.isascii(),
-            "missing canonical Native stdout")
+            "Відсутній канонічний стандартний вивід нативної програми")
     lines = raw.decode("ascii").splitlines()
     position = 0
     require(position < len(lines) and lines[position] == "NATIVE_SELECTED_ROOT=" + str(root),
-            "Native exact root")
+            "Точний нативний корінь")
     position += 1
     entries = []
     for depth in depths:
-        require(position < len(lines), "missing Native checkpoint")
+        require(position < len(lines), "Відсутня контрольна точка нативної програми")
         prefix = "NATIVE_SELECTED_CHECKPOINT=" + str(depth) + ";"
-        require(lines[position].startswith(prefix), "checkpoint order/depth")
+        require(lines[position].startswith(prefix), "Порядок чи глибина контрольної точки")
         count = lines[position][len(prefix):]
         require(re.fullmatch(r"[1-9][0-9]*", count) is not None,
-                "noncanonical checkpoint count")
+                "Неканонічна кількість у контрольній точці")
         entries.append((depth, int(count)))
         position += 1
 
@@ -145,40 +145,40 @@ def parse_trace(raw, direction, target_rank, root, lengths, depths):
     elif direction == "selected-rank":
         expected = "NATIVE_SELECTED_EXPECTED_RANK0=" + str(target_rank)
     else:
-        raise AssertionError("unknown selected Native direction")
+        raise AssertionError("Невідомий напрямок нативної перевірки вибору")
     require(position < len(lines) and lines[position] == expected,
-            "selected rank binding")
+            "Прив’язка вибраного рангу")
     position += 1
 
     word_prefix = "NATIVE_SELECTED_WORD="
     require(position < len(lines) and lines[position].startswith(word_prefix),
-            "missing selected witness")
+            "Відсутній вибраний свідок")
     encoded = lines[position][len(word_prefix):]
     require(re.fullmatch(r"[1-9][0-9]*(,[1-9][0-9]*)*", encoded) is not None,
-            "noncanonical selected witness")
+            "Неканонічний вибраний свідок")
     word = tuple(int(value) for value in encoded.split(","))
-    require(len(word) == sum(lengths), "selected witness cardinality")
+    require(len(word) == sum(lengths), "Кількість елементів вибраного свідка")
     require(oracle.verify_fifo_word(lengths, word) == sum(lengths),
-            "independent FIFO witness")
+            "Незалежний свідок FIFO")
     position += 1
 
     if direction == "selected-unrank":
         require(position < len(lines) and lines[position] == "NATIVE_SELECTED_RESIDUAL=0",
-                "selected UNRANK residual")
+                "Залишок UNRANK для вибраного рангу")
     else:
         require(position < len(lines) and
                 lines[position] == "NATIVE_SELECTED_RESULT_RANK0=" + str(target_rank),
-                "selected reverse rank")
+                "Зворотний ранг вибраного слова")
     position += 1
     require(position < len(lines) and lines[position] == "NATIVE_SELECTED_COMPLETE=1",
-            "selected Native completion marker")
+            "Маркер завершення нативної перевірки вибору")
     position += 1
-    require(position == len(lines), "unexpected Native output fields")
+    require(position == len(lines), "Неочікувані поля нативного виводу")
 
     for depth, count in entries:
         dense_count = oracle.count_prefix(lengths, word[:depth])
-        require(dense_count == count, "independent dense prefix mismatch at " + str(depth))
-    require(entries[-1][1] == 1, "terminal unique-completion count")
+        require(dense_count == count, "Розбіжність незалежного щільного обчислення префікса на глибині " + str(depth))
+    require(entries[-1][1] == 1, "Кінцева кількість унікальних завершень")
     return word, entries
 
 
@@ -217,9 +217,9 @@ def self_test():
                 rank0 = rank1 - 1
                 require(rank1 == reference1 and 1 <= rank1 <= n and
                         0 <= rank0 < n and rank0 + 1 == rank1,
-                        "bridge rank1/rank0 conversion")
+                        "Перетворення rank1/rank0 під час узгодження")
                 bridge_index_cases += 1
-    require(bridge_index_cases == 30, "bridge index self-test cardinality")
+    require(bridge_index_cases == 30, "Кількість самоперевірок узгодження індексу")
     target = 1
     depths = (1, 2, 3, 4)
     positives = 0
@@ -227,7 +227,7 @@ def self_test():
     for direction in ("selected-unrank", "selected-rank"):
         raw = synthetic_trace(direction, word, root, target, lengths, depths)
         observed, entries = parse_trace(raw, direction, target, root, lengths, depths)
-        require(observed == word and len(entries) == 4, "positive selected trace")
+        require(observed == word and len(entries) == 4, "Позитивний журнал вибору")
         positives += 1
         variants = [
             raw[:-1],
@@ -257,14 +257,14 @@ def self_test():
                             b"NATIVE_SELECTED_RESULT_RANK0=0"),
             ])
         for variant in variants:
-            require(variant != raw, "self-test mutation must change transcript")
+            require(variant != raw, "Спотворення самоперевірки має змінювати журнал")
             try:
                 parse_trace(variant, direction, target, root, lengths, depths)
             except (AssertionError, ValueError):
                 rejects += 1
             else:
-                raise AssertionError("selected Native evidence mutation escaped")
-    require(positives == 2 and rejects == 20, "selected trace self-test cardinality")
+                raise AssertionError("Не виявлено спотворення нативних доказів вибору")
+    require(positives == 2 and rejects == 20, "Кількість самоперевірок журналу вибору")
     print("NATIVE_SELECTED_SELFTEST_POSITIVE=" + str(positives))
     print("NATIVE_SELECTED_SELFTEST_MUTATION_REJECTS=" + str(rejects))
     print("NATIVE_SELECTED_SELFTEST_BRIDGE_INDEX_CASES=" + str(bridge_index_cases))
@@ -277,11 +277,11 @@ def execute(args):
     source_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     require(source_sha == args.source_sha and
             re.fullmatch(r"[0-9a-f]{40}", source_sha) is not None,
-            "source SHA mismatch")
+            "Не збігається SHA джерела")
     version = subprocess.check_output(["chpl", "--version"], text=True).splitlines()[0]
-    require("2.10.0" in version, "unexpected Chapel version")
+    require("2.10.0" in version, "Неочікувана версія Chapel")
     binary = args.binary.resolve()
-    require(binary.is_file(), "Native adjoint binary missing")
+    require(binary.is_file(), "Бракує нативної програми спряженого обчислення")
     binary_sha = hashlib.sha256(binary.read_bytes()).hexdigest()
     probe_blob_sha = subprocess.check_output(
         ["git", "rev-parse", "HEAD:test/weaving_native_adjoint_probe.chpl"],
@@ -291,16 +291,16 @@ def execute(args):
     root_digest = hashlib.sha256(
         root.to_bytes((root.bit_length() + 7) // 8, "big")).hexdigest()
     require(root.bit_length() == 22470 and root_digest == oracle.ROOT_SHA256,
-            "independent exact full-year root lock")
+            "Зафіксований незалежний точний корінь повного року")
     require(len(LENGTHS) == 45 and sum(LENGTHS) == 4244,
-            "canonical 45-month/4244-day shape")
+            "Канонічна структура з 45 місяців і 4244 днів")
 
     bridge, target, bridge_json_sha, bridge_log_sha = load_bridge(
         args.bridge_json, args.bridge_log, source_sha, root, root_digest)
     args.outdir.mkdir(parents=True, exist_ok=True)
 
     import gmpy2
-    require(gmpy2.version() == "2.2.1", "unexpected GMP backend version")
+    require(gmpy2.version() == "2.2.1", "Неочікувана версія модуля GMP")
 
     provenance = {
         "schema": 1,
@@ -355,19 +355,19 @@ def execute(args):
 
     ranked_word, rank_entries = parse_trace(
         rank_path, "selected-rank", target, root, LENGTHS, DEPTHS)
-    require(word == ranked_word, "Native UNRANK/RANK witnesses differ")
+    require(word == ranked_word, "Нативні свідки UNRANK/RANK відрізняються")
 
     independent = independently_rank(word, root, target)
-    require(independent == target, "independent GMP reverse-rank mismatch")
+    require(independent == target, "Розбіжність незалежного зворотного рангу GMP")
     dense_checks = len(unrank_entries) + len(rank_entries)
-    require(dense_checks == 24, "independent dense checkpoint cardinality")
+    require(dense_checks == 24, "Кількість незалежних контрольних точок щільного подання")
 
     def direction_record(result, entries):
         require(result["wall_seconds"] <= TIME_LIMIT_SECONDS,
-                "Native direction exceeded wall-time budget")
+                "Нативна перевірка напрямку перевищила часовий ліміт")
         require(type(result["peak_rss_kib"]) is int and
                 0 < result["peak_rss_kib"] <= RSS_LIMIT_KIB,
-                "Native direction exceeded or missed RSS measurement")
+                "Нативна перевірка напрямку перевищила ліміт RSS або не надала виміру")
         return {
             "status": result["status"],
             "exit_code": result["exit_code"],
@@ -434,12 +434,12 @@ def main():
     if args.self_test:
         require(not any((args.binary, args.bridge_json, args.bridge_log,
                          args.source_sha, args.outdir)),
-                "self-test excludes live Native inputs")
+                "Самоперевірка виключає поточні вхідні дані нативної перевірки")
         self_test()
         return 0
     require(all((args.binary, args.bridge_json, args.bridge_log,
                  args.source_sha, args.outdir)),
-            "missing selected Native inputs")
+            "Бракує вибраних нативних вхідних даних")
     try:
         return execute(args)
     except (AssertionError, ValueError, OSError, subprocess.SubprocessError) as exc:

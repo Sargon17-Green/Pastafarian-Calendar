@@ -1,16 +1,16 @@
-# Етап 9 — PATCH 04: snapshot над послідовною мутацією каменів
+# Етап 9 — PATCH 04. Виправлення послідовної мутації каменів за знімком
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
-Base HEAD: 6e7296ae7ee2dacb394592f8f3e99e0c98f46a91  
-Stage 8 code/evidence HEAD: ba449af8b3c5956a288760a14afc4f47ceeb05df  
-Status: CLOSED_PASS
+Базовий HEAD 6e7296ae7ee2dacb394592f8f3e99e0c98f46a91  
+Stage 8 — HEAD коду й доказів ba449af8b3c5956a288760a14afc4f47ceeb05df  
+Статус CLOSED_PASS
 
 ## Канонічний контракт
 
-Джерело: оригінальний `06-implementation-prompt.md`, розділ про послідовну мутацію каменів і snapshot-корекцію, зокрема псевдокод `mutateStonesWrong`, `stonePatch` і 46-рядкового builder.
+Джерелом є оригінальний `06-implementation-prompt.md`, розділ про послідовну мутацію каменів і виправлення за знімком, зокрема псевдокод `mutateStonesWrong`, `stonePatch` і процедури побудови 46-рядкової таблиці.
 
 1. Не змінювати `mutateStonesWrong(i,S)`: він послідовно перезаписує wheat, barley, salt, bitter, red, і кожне наступне присвоєння бачить попередній новий результат.
-2. До legacy-виклику зафіксувати `old = clone(S)`.
+2. До виклику застарілої функції зафіксувати `old = clone(S)`.
 3. Викликати `mutateStonesWrong(i, clone(S))` на окремій копії та зберегти його результат у `garbage`.
 4. Перезаписати всі п'ять полів `garbage` виключно з `old`:
    - wheat = SAVE(old.wheat² + 3·old.barley + i)
@@ -18,39 +18,39 @@ Status: CLOSED_PASS
    - salt = SAVE(old.salt² + 7·old.bitter + old.barley)
    - bitter = SAVE(old.bitter² + 11·old.red + old.salt)
    - red = SAVE(old.red² + 13·old.wheat + old.bitter)
-5. Повернути `garbage`. Не видаляти legacy-виклик і не скорочувати snapshot-обхід до прямого чистого builder.
+5. Повернути `garbage`. Зберегти виклик застарілої функції. Не скорочувати обхід зі знімком до прямої побудови таблиці з нуля.
 
-## Канонічний builder та маршрут
+## Канонічна побудова таблиці та маршрут
 
-Seed row 1: `[17, 29, 43, 71, 101]`. Для кожного `i=2..46` викликати `stonePatch(i,S)`, зберігати результат у slot `i`, повернути 46 рядків.
+Початковий рядок 1 має значення `[17, 29, 43, 71, 101]`. Для кожного `i=2..46` викликати `stonePatch(i,S)`, зберігати результат у позиції `i`, повернути 46 рядків.
 
-Stage 8 `getStoneTableThroughLegacyBuilder`, `mutateStonesWrong` та `discovery04StoneTable` залишаються без змін. Новий `getStoneTableThroughPatch04Builder` будує окрему виправлену таблицю. `makePatch04Context` проходить через `makeDiscovery04Context`, перевіряє лише status/phase попереднього маршруту, зберігає всі Stage 8 дані й додає окремі Patch 04 status/phase, trace та observational metric. Metrics/trace не керують маршрутом. `NormativeOracle` не імпортується production-кодом.
+На Stage 8 функції `getStoneTableThroughLegacyBuilder`, `mutateStonesWrong` і таблиця `discovery04StoneTable` залишаються без змін. Нова функція `getStoneTableThroughPatch04Builder` будує окрему виправлену таблицю. Функція `makePatch04Context` проходить через `makeDiscovery04Context`, перевіряє лише поля status/phase попереднього маршруту, зберігає всі дані Stage 8 й додає для Patch 04 окремі поля status/phase, трасу та спостережну метрику. Метрики й траса не керують маршрутом. Виробничий код не імпортує `NormativeOracle`.
 
 ## Вимірювані перевірки
 
-- Chapel 2.10.0; compile ≤240 s; Native ≤60 s; virtual-memory cap 4 GiB.
-- Перший snapshot row 2: `[378,1073,2375,6195,10493]`.
-- Усі 46 рядків / 230 полів Patch 04 дорівнюють `NormativeOracle.buildStones()` у test-only тесті.
-- Незалежний Python oracle обчислює SAVE як `1 + ((x - 1) mod (2^127 - 1))` та звіряє кожне з 230 полів із Native output.
-- Stage 8 scar зберігається: 45 legacy rows diverge, 224 fields diverge, row 2 = 4/5.
-- Route isolation: Stage 8 legacy table та попередні status/phase, trace-prefix і metrics збережені; Patch 04 додає лише власну межу й спостережні поля.
-- CI запускає Stage 1–8 regressions до Stage 9 та canonical names lock.
-- Native exit 0, `STAGE_09_PATCH_04_RESULT=PASS`, independent differential PASS, artifact manifest valid.
+- Chapel 2.10.0, компіляція ≤240 с, нативний запуск ≤60 с, межа віртуальної пам’яті 4 ГіБ.
+- Перший результат за знімком у рядку 2 має дорівнювати `[378,1073,2375,6195,10493]`.
+- Усі 46 рядків / 230 полів Patch 04 збігаються з результатом `NormativeOracle.buildStones()`. Порівняння виконують лише в тесті.
+- Незалежний еталон на Python обчислює SAVE як `1 + ((x - 1) mod (2^127 - 1))` та звіряє кожне з 230 полів з нативним результатом.
+- Зберігається слід дефекту Stage 8. У старій таблиці відрізняються 45 рядків, 224 поля, для рядка 2 частка розбіжностей дорівнює 4/5.
+- Для ізоляції маршруту збережено застарілу таблицю Stage 8, попередні поля status/phase, префікс траси та метрики. Patch 04 додає лише власну межу й спостережні поля.
+- CI запускає регресійні перевірки Stage 1–8 перед Stage 9 і перевіряє незмінність канонічних назв.
+- Код нативного виконання 0, маркер `STAGE_09_PATCH_04_RESULT=PASS`, результат незалежної диференціальної перевірки PASS, маніфест артефакту дійсний.
 
 ## Межі
 
-Stage 9 не включає Stage 10, main, merge, release або зміну canonical names. Неповний exact-head Native gate означає NOT_ACCEPTED.
+Stage 9 не охоплює Stage 10, зміни main, злиття, випуск або зміну канонічних назв. Неповна нативна перевірка точного коміту означає NOT_ACCEPTED.
 
 
 ## Результат приймання
 
-- Implementation commit: `142e505e569241200aa21c359d6372793577f1ed`.
-- Exact tested HEAD/tree: `a2272b52cefea43f1e8301527291527f27440b8e` / `4861cb3a78e95e6cfa8f11aeb60d33364ef3eadc`.
-- Run `47496376142`; Native job `145600305896`; Stage 9 Native step COMPLETED/SUCCESS; verify job `145600306135` SUCCESS.
-- Chapel 2.10.0; 72 checks; compile succeeded; Native exit 0; runner exit 0.
-- Artifact `15921948645`, SHA-256 `c6eb0593aa71d3e15359ce69e28523f9cb6115db8adb83cc66bf7725a46dc776`; ZIP CRC PASS; inner manifest 7/7; source/tree exact.
-- Native output: 46 rows; independent audit 230 fields, 0 mismatches; test-only NormativeOracle PASS; independent Python integer oracle PASS.
-- Stage 8 expected-red scar remains 45 divergent rows, 224 fields, row 2 = 4/5.
-- Stage 1–8 regression steps and canonical names lock succeeded.
-- The overall run 47496376142 later completed SUCCESS; native-stage01 job145600305896, verify145600306135 and gmpy2-research145600306144 are all COMPLETED/SUCCESS.
-- Stage 10 DISCOVERY05 was subsequently authorized by the owner and is tracked separately in docs/STAGE10_DISCOVERY05_CONTRACT.md. No main, merge, or release.
+- Коміт реалізації `142e505e569241200aa21c359d6372793577f1ed`.
+- Точний перевірений HEAD і дерево `a2272b52cefea43f1e8301527291527f27440b8e` / `4861cb3a78e95e6cfa8f11aeb60d33364ef3eadc`.
+- Запуск `47496376142`, нативне завдання `145600305896`. Нативний крок Stage 9 отримав COMPLETED/SUCCESS, завдання verify `145600306135` — SUCCESS.
+- Chapel 2.10.0, 72 перевірки, компіляція пройшла успішно, код нативної програми 0, код сценарію 0.
+- Артефакт `15921948645`, SHA-256 `c6eb0593aa71d3e15359ce69e28523f9cb6115db8adb83cc66bf7725a46dc776`, ZIP CRC PASS, внутрішній маніфест 7/7. Джерела й дерево збігаються.
+- Нативна програма вивела 46 рядків. Незалежний аудит перевірив 230 полів і виявив 0 розбіжностей. Тестовий NormativeOracle дав PASS, незалежний цілочисельний еталон на Python — PASS.
+- Очікуваний слід дефекту Stage 8 збережено. Відрізняються 45 рядків, 224 поля, для рядка 2 частка розбіжностей дорівнює 4/5.
+- Регресійні перевірки Stage 1–8 пройдено, незмінність канонічних назв підтверджено.
+- Згодом увесь запуск 47496376142 завершився зі статусом SUCCESS. Усі завдання native-stage01 145600305896, verify145600306135 і gmpy2-research145600306144 отримали COMPLETED/SUCCESS.
+- Згодом власник дозволив Stage 10 DISCOVERY05. Цей етап окремо описано в docs/STAGE10_DISCOVERY05_CONTRACT.md. Змін main, злиття й випуску не було.

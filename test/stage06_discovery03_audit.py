@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent Python audit for Stage 6 DISCOVERY03 Native records."""
+"""Незалежна перевірка нативних записів DISCOVERY03 етапу 6 мовою Python."""
 import sys
 from pathlib import Path
 
@@ -49,32 +49,32 @@ def audit(path):
     ]
 
     if actual != expected:
-        raise SystemExit("Stage 6 Native records differ from the independent arithmetic oracle")
+        raise SystemExit("Нативні записи етапу 6 відрізняються від незалежного арифметичного еталона")
     if len(actual) != 42:
-        raise SystemExit(f"Expected 42 directed cases, got {len(actual)}")
+        raise SystemExit(f"Очікувалося 42 напрямлені випадки, отримано {len(actual)}")
     if "NATIVE_EXIT=1" not in lines:
-        raise SystemExit("The Discovery03 regression did not exit with the expected nonzero status")
+        raise SystemExit("Регресійна перевірка Discovery03 не повернула очікуваного ненульового коду")
     if "STAGE_06_DISCOVERY_03_EXPECTED_RED=CONFIRMED" not in lines:
-        raise SystemExit("The exact expected-red marker is missing")
+        raise SystemExit("Відсутній точний маркер очікуваного дефекту")
     if not any("DISCOVERY03_EXPECTED_RED:" in line for line in lines):
-        raise SystemExit("The regression did not fail for the specified historical divergence")
+        raise SystemExit("Регресійна перевірка не виявила зазначеної історичної розбіжності")
 
     divergences = sum(legacy != chronological for _, _, legacy, chronological in actual)
     controls = sum(legacy == chronological for _, _, legacy, chronological in actual)
     if (divergences, controls) != (26, 16):
-        raise SystemExit(f"Unexpected divergence/control counts: {divergences}/{controls}")
+        raise SystemExit(f"Неочікувані кількості розбіжностей і контрольних збігів {divergences}/{controls}")
 
     for index in range(0, len(actual), 2):
         left = actual[index]
         right = actual[index + 1]
         if left[0] != right[1] or left[1] != right[0]:
-            raise SystemExit("A directed pair is missing its reversal")
+            raise SystemExit("Для напрямленої пари бракує зворотної пари")
         if left[2:] != right[2:]:
-            raise SystemExit("The distance result is not symmetric under reversal")
+            raise SystemExit("Відстань несиметрична при зміні напрямку")
 
     print("STAGE_06_DIFFERENTIAL=42/42; CHRONOLOGY_DIVERGENCES=26; CONTROLS=16; EXPECTED_RED=CONFIRMED")
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        raise SystemExit("usage: stage06_discovery03_audit.py NATIVE_LOG")
+        raise SystemExit("Запускайте командою stage06_discovery03_audit.py NATIVE_LOG")
     audit(sys.argv[1])

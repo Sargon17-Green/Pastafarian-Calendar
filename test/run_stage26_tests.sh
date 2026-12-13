@@ -8,7 +8,7 @@ out="$(realpath -m "$out")"
 
 case "$out/" in
   "$root/"*)
-    echo "Stage 26 evidence must be outside the checkout." >&2
+    echo "Докази етапу 26 мають бути поза робочим деревом." >&2
     exit 2
     ;;
 esac
@@ -53,9 +53,16 @@ while read -r expected path; do
 done < CANONICAL_NAMES_LOCK.sha256
 echo 'CANONICAL_NAMES_LOCK=PASS' > "$out/verify.log"
 
+# Історичний і локалізований входи мають окремі обов’язкові контрольні суми.
+languageBase=765503bcdc4d4d4194c410be8424ef55a45d362f
+git merge-base --is-ancestor "$languageBase" HEAD
+test "$(git rev-parse "$languageBase:src")" = 716a5bddc8154fea2a550a26b7f67cdddade9dde
+test "$(git rev-parse HEAD:src)" = 0c5e7fecb79261ed4606852577c914aafc953691
 test "$(git rev-parse HEAD:src/ExactMath.chpl)" = efb2c550b1f357b95e5c1a830018631cfdeb7452
-test "$(git rev-parse HEAD:src/MonsterBootstrap.chpl)" = 2e4ede4e9b99786f9144a85cd7d5fcc73434af83
-test "$(git rev-parse HEAD:src/Patch12LatchedSuccessor.chpl)" = e1a1d1b41f63b3dc679f7cd68c39c4ec4e380c2c
+test "$(git rev-parse $languageBase:src/MonsterBootstrap.chpl)" = 2e4ede4e9b99786f9144a85cd7d5fcc73434af83
+test "$(git rev-parse HEAD:src/MonsterBootstrap.chpl)" = c6b9179f7d00bee01e39e18bc423c9e0f43dbba1
+test "$(git rev-parse $languageBase:src/Patch12LatchedSuccessor.chpl)" = e1a1d1b41f63b3dc679f7cd68c39c4ec4e380c2c
+test "$(git rev-parse HEAD:src/Patch12LatchedSuccessor.chpl)" = 501a4cec0ec6de302be7cd170e860dbb82247786
 if grep -Eq 'use NormativeOracle|patchedSmallPick|wideDetour' src/Discovery13BiasedSelector.chpl; then exit 1; fi
 grep -Fq 'return biasedLegacyPick(stream.first, n);' src/Discovery13BiasedSelector.chpl
 echo 'STAGE_26_SOURCE_ISOLATION=PASS' >> "$out/verify.log"
@@ -77,7 +84,7 @@ set -e
 printf 'NATIVE_EXIT=%s\n' "$native_exit" >> "$out/native.log"
 
 if [[ "$native_exit" -ne 1 ]]; then
-  echo "Stage 26 Discovery13 Native must exit 1; received $native_exit." >&2
+  echo "Очікуваний код завершення нативної перевірки Discovery13 на етапі 26 дорівнює 1. Отримано $native_exit." >&2
   exit 1
 fi
 grep -Fxq 'STAGE_26_DISCOVERY13_EXPECTED_RED=CONFIRMED' "$out/native.log"

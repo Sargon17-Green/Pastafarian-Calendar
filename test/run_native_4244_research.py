@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Bounded two-process Chapel research attempt; never claims Stage6 acceptance.
+"""Обмежена двопроцесна дослідницька проба Chapel без прийняття Stage6.
 
-Unrank is required to finish before reverse rank starts. Native stdout/stderr,
-OS time/RSS, process exit, source and executable SHA are retained. A timeout or
-partial result is INCONCLUSIVE, never PASS. Independent dense/FIFO validation
-is invoked only after both complete phases and exact witness identification.
+Зворотне ранжування починається лише після повного відновлення за рангом. Зберігаються
+потоки stdout і stderr нативного коду, час та RSS за даними ОС, код завершення й SHA джерела та програми.
+Перевищення часу чи неповний результат дає INCONCLUSIVE. Для PASS потрібні незалежні перевірки щільного подання й FIFO
+після завершення обох фаз і точної ідентифікації свідка.
 """
 import argparse
 import hashlib
@@ -53,11 +53,11 @@ def run_native(binary, outdir, direction, word=None, rank_delta=0, rank0=None):
         argv.append("--rankDelta=" + str(rank_delta))
     if direction in ("selected-unrank", "selected-rank"):
         if rank0 is None:
-            raise ValueError("selected Native mode requires rank0")
+            raise ValueError("Для вибраного нативного режиму потрібен rank0")
         argv.append("--rank0Input=" + str(rank0))
     if direction in ("rank", "selected-rank"):
         if word is None:
-            raise ValueError("Native rank mode requires a word")
+            raise ValueError("Для нативного ранжування потрібне слово")
         argv.append("--rankInput=" + ",".join(map(str, word)))
     command = ["/usr/bin/time", "-f", "OS_WALL_SECONDS=%e\\nOS_MAX_RSS_KIB=%M\\nOS_EXIT=%x",
                "-o", str(metrics_path), *argv]
@@ -75,7 +75,7 @@ def run_native(binary, outdir, direction, word=None, rank_delta=0, rank0=None):
     next_progress_sample = begin
 
     def observe_partial_stdout(elapsed_seconds, rss_kib):
-        """Diagnostic-only observation; no partial transcript can grant PASS."""
+        """Лише діагностика. Неповний журнал не може підтвердити PASS."""
         try:
             payload = stdout_path.read_bytes()
         except FileNotFoundError:
@@ -154,22 +154,22 @@ def run_native(binary, outdir, direction, word=None, rank_delta=0, rank0=None):
 def parse_trace(path, direction):
     raw = path.read_bytes()
     if not raw.endswith(b"\n") or b"\r" in raw or not raw.isascii():
-        raise ValueError("Missing canonical Native stdout")
+        raise ValueError("Відсутній канонічний стандартний вивід нативної програми")
     lines = raw.decode("ascii").splitlines()
     def single(key):
         values = [line[len(key):] for line in lines if line.startswith(key)]
         if len(values) != 1:
-            raise ValueError("missing or repeated " + key)
+            raise ValueError("Відсутнє або повторене поле " + key)
         return values[0]
     if single("NATIVE_MEDIAN_COMPLETE=") != "1":
-        raise ValueError("no complete marker")
+        raise ValueError("Відсутній маркер завершення")
     root = int(single("NATIVE_MEDIAN_ROOT="))
     wordstr = single("NATIVE_MEDIAN_WORD=")
     if not re.fullmatch(r"[1-9][0-9]*(,[1-9][0-9]*)*", wordstr):
-        raise ValueError("invalid word serialization")
+        raise ValueError("Хибний запис слова")
     word = tuple(int(x) for x in wordstr.split(","))
     if len(word) != 4244 or oracle.digest_word(word) != oracle.WITNESS_SHA256:
-        raise ValueError("complete witness identity failed")
+        raise ValueError("Не збігаються повні контрольні дані")
     oracle.verify_fifo_word(oracle.MONTH_LENGTHS,word)
     entries = []
     for line in lines:
@@ -177,22 +177,22 @@ def parse_trace(path, direction):
             d, count = line.split("=",1)[1].split(";",1)
             d = int(d)
             if not re.fullmatch(r"0|[1-9][0-9]*",count):
-                raise ValueError("noncanonical count")
+                raise ValueError("Неканонічна кількість")
             entries.append({"depth":d, "prefix_sha256":oracle.digest_word(word[:d]),
                             "count":count})
     if tuple(x["depth"] for x in entries) != DEPTHS:
-        raise ValueError("missing checkpoint(s)")
+        raise ValueError("Бракує контрольних точок")
     digest = hashlib.sha256(
         root.to_bytes((root.bit_length()+7)//8, "big")).hexdigest()
     if root.bit_length() != 22470 or digest != oracle.ROOT_SHA256:
-        raise ValueError("root fingerprint mismatch")
+        raise ValueError("Не збігається відбиток кореня")
     median = root // 2
     if direction == "unrank":
         if single("NATIVE_MEDIAN_RESIDUAL=") != "0":
-            raise ValueError("nonzero residual")
+            raise ValueError("Ненульовий залишок")
     else:
         if int(single("NATIVE_MEDIAN_RESULT_RANK=")) != median:
-            raise ValueError("reverse rank mismatch")
+            raise ValueError("Не збігається зворотний ранг")
     return root, word, entries
 
 
@@ -206,10 +206,10 @@ def main():
     binary = args.binary.resolve()
     actual = subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
     if actual != args.source_sha or not re.fullmatch(r"[0-9a-f]{40}",actual):
-        raise SystemExit("source SHA mismatch")
+        raise SystemExit("Не збігається SHA джерела")
     version = subprocess.check_output(["chpl","--version"],text=True).splitlines()[0]
     if "2.10.0" not in version:
-        raise SystemExit("unexpected Chapel version: "+version)
+        raise SystemExit("Неочікувана версія Chapel "+version)
     digest = hashlib.sha256(binary.read_bytes()).hexdigest()
     provenance = {"source_sha":actual, "binary_sha256":digest,
                   "chapel_version":version,
@@ -219,7 +219,7 @@ def main():
     records = {}
     for direction in ("unrank","rank"):
         if direction == "rank" and "unrank" not in records:
-            raise AssertionError("rank cannot run without complete unrank")
+            raise AssertionError("Для ранжування потрібно завершити відновлення за рангом")
         preceding_word = records["unrank"]["word"] if direction == "rank" else None
         result, path = run_native(binary,args.outdir,direction,preceding_word)
         if result["status"] != "COMPLETE":
@@ -246,12 +246,12 @@ def main():
         print("NATIVE_MEDIAN_4244_"+direction.upper()+"=COMPLETE")
     first=records["unrank"]; second=records["rank"]
     if first["word"] != second["word"]:
-        raise AssertionError("different direction witnesses")
+        raise AssertionError("Контрольні дані для напрямків різняться")
     checks=oracle.verify_pair(first["record"],second["record"],
           first["word"],actual,oracle.MONTH_LENGTHS,DEPTHS,root,
           oracle.ROOT_SHA256,oracle.WITNESS_SHA256)
     if checks != 24:
-        raise AssertionError("independent dense checkpoint coverage")
+        raise AssertionError("Неповне покриття незалежних контрольних точок щільного подання")
     print("NATIVE_MEDIAN_4244_INDEPENDENT_CHECKS=24")
     print("NATIVE_MEDIAN_4244_RESULT=PASS_RESEARCH_ONLY")
     print("NATIVE_MEDIAN_STAGE6=NOT_CLAIMED")

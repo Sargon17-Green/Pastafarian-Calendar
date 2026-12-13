@@ -1,33 +1,33 @@
-# Stage21 PATCH10 — snapshot/pending bowl correction
+# Stage21 PATCH10 — виправлення оновлення чаш за допомогою знімка й відкладеного запису
 
-## Authority and scope
+## Нормативне джерело й межі
 
-This stage implements Patch 10 from the authoritative implementation prompt, revision 3. Patch 10 requires a snapshot of the pre-stir bowls, writes into a separate pending array, and a single commit only after all six positions have been computed. The original prompt specifies this explicitly at the Patch 10 definition and in the historical stir pseudocode.
+Цей етап реалізує латку 10 з нормативного опису реалізації в редакції 3. Латка 10 вимагає зберегти знімок чаш до перемішування, записувати результати в окремий проміжний масив і фіксувати їх одночасно лише після обчислення всіх шести позицій. Це прямо передбачено у визначенні латки 10 та в історичному псевдокоді перемішування.
 
-Stage20 DISCOVERY10 remains preserved as the expected-red historical implementation. Stage21 does not delete or rewrite the Stage20 route, its test, its logs, or its scar.
+Stage20 DISCOVERY10 зберігається як історична реалізація з очікуваною розбіжністю. Stage21 не видаляє та не переписує маршрут Stage20, його тест, журнали чи слід дефекту.
 
-## Input and transition
+## Вхід і перехід
 
-Input is the accepted Stage19 context: the six existing branch-local date pairs, first actual drop i=1, accepted Patch08 order, Patch09 pours, and first stone row. makePatch10Context retains the Stage20 route and its discovery10WorkingBowls output as historical evidence, but initializes the corrected Patch10 output from the original discovery09OldBowls state.
+Вхідні дані — прийнятий контекст Stage19, шість наявних у цій гілці пар дат, перша справжня крапля i=1, прийнятий порядок Patch08, доливання Patch09 і перший рядок каменів. makePatch10Context зберігає маршрут Stage20 та його результат discovery10WorkingBowls як історичний доказ. Початковим станом для виправленого результату Patch10 є початкові значення discovery09OldBowls.
 
-For each position 1..6:
+Кожна позиція 1..6 обчислюється за наведеними правилами.
 - id = order[position]
 - prev = order[wrap1(position-1, 6)]
 - next = order[wrap1(position+1, 6)]
 - s = vaultOld[id] + 2*vaultOld[prev] + 3*vaultOld[next] + pour[position] + drop + stoneByPos[position]
 - pending[id] = SAVE(s*s + 5*vaultOld[prev]*vaultOld[next] + i*position)
 
-All reads of bowl state come from vaultOld; all writes go to pending; bowls = pending occurs only after the six-position loop. SAVE is the existing one-based modulo 2^127-1 operation.
+Усі значення чаш читаються з vaultOld. Усі записи надходять до pending. Присвоєння bowls = pending виконується лише після циклу за шістьма позиціями. SAVE зберігає чинну операцію за модулем 2^127-1 із відліком від одиниці.
 
-## Independent acceptance contract
+## Незалежні критерії прийняття
 
-- Exact-source Chapel 2.10.0.
-- Stage1–20 exact-head regression.
-- Compile <=240s; Native <=60s; VM <=4GiB; two Chapel threads.
-- Native exit 0 and STAGE_21_PATCH10_GREEN=CONFIRMED.
-- Independent Python oracle checks all six inputs and all 36 output rows, including bowl ID, old value, pour, patched value, snapshot value, and preserved Stage20 in-place value.
-- Patch10 matches the snapshot oracle 36/36.
-- Stage20 scar remains independently visible: position 1 controls 6/6, required positions 2,3,6 diverge 18/18, additional positions 4,5 diverge 12/12.
-- Runner exit 0, canonical names lock PASS, retained ZIP CRC and manifest verified.
+- Точний вихідний код, Chapel 2.10.0.
+- Регресії Stage1–20 на точному коміті.
+- Компіляція <=240s, нативне виконання <=60s, VM <=4GiB, два потоки Chapel.
+- Код виходу нативної програми 0 і маркер STAGE_21_PATCH10_GREEN=CONFIRMED.
+- Незалежний еталон на Python звіряє всі шість входів і всі 36 вихідних рядків, включно з ідентифікатором чаші (ID), попереднім значенням, доливанням, виправленим значенням, значенням зі знімка та збереженим результатом оновлення на місці зі Stage20.
+- Результати Patch10 збігаються з еталоном за знімком у 36/36 випадках.
+- Історичний дефект Stage20 видно окремо. Позиція 1 має контрольні збіги 6/6, обов’язкові позиції 2,3,6 розходяться у 18/18 випадках, додаткові позиції 4,5 — у 12/12.
+- Код виходу сценарію 0, перевірка незмінності канонічних назв PASS, для збереженого ZIP підтверджено CRC і маніфест.
 
-No Stage22, main, merge, release, or Stage6 acceptance is implied by this stage.
+Цей етап не передбачає Stage22, змін main, злиття, випуску чи прийняття Stage6.

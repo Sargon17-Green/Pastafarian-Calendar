@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare checked calendarDate output with the independent structure oracle."""
+"""Зіставлення перевіреного результату calendarDate з незалежним еталоном структури."""
 from pathlib import Path
 import sys
 
@@ -16,7 +16,7 @@ def read_markers(path: str) -> dict[str, str]:
 
 def main() -> int:
     if len(sys.argv) != 3:
-        print("usage: compare_calendar_date_results.py STRUCTURE_LOG API_LOG")
+        print("Запускайте командою compare_calendar_date_results.py STRUCTURE_LOG API_LOG")
         return 2
 
     structure = read_markers(sys.argv[1])

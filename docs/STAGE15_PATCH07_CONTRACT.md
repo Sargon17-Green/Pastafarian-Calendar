@@ -1,39 +1,39 @@
-# Stage 15 — PATCH 07: sentinel-corrected visible-grind table
+# Stage 15 — PATCH 07. Виправлення таблиці перетирання видимої краплі сторожовим рядком
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
-Base HEAD: 7e450250136623767ed1e7b33f3821e505741727  
-Status: CLOSED_PASS
+Базовий HEAD 7e450250136623767ed1e7b33f3821e505741727  
+Стан CLOSED_PASS
 
-## Canonical contract
+## Канонічний контракт
 
-Patch07 inserts exactly one sentinel row at table index 0. The eleven real grind rows remain at direct indexes 1..11. The loop and coefficient formulas are unchanged; only the table shape is corrected. The sentinel row is not consumed by the grind loop.
+Patch07 додає рівно один сторожовий рядок під індексом 0. Одинадцять справжніх рядків перетирання залишаються під прямими індексами 1..11. Змінюється лише форма таблиці. Цикл і формули коефіцієнтів збережено. Цикл перетирання не читає сторожового рядка.
 
-## Production route
+## Виробничий маршрут
 
-`makePatch07Context -> Patch07Dispatcher -> patchedVisibleDrop`, entered only from an accepted Stage14 Discovery07 context. It uses the accepted Stage13 `priorPatch` for p1, p3 and p7, the accepted Patch04 stone table, and Stage11 work counts. The first visible drop (i=1) is probed over the same four fixed day pairs.
+`makePatch07Context -> Patch07Dispatcher -> patchedVisibleDrop` починається лише з прийнятого контексту Stage14 Discovery07. Використовуються прийнята процедура Stage13 `priorPatch` для p1, p3 і p7, а також прийнята таблиця каменів Patch04 і лічильники роботи Stage11. Першу видиму краплю (i=1) перевіряємо на тих самих чотирьох фіксованих парах днів.
 
-The Stage14 expected-red evidence remains immutable in the context: ten shifted grind values and missing index 11 are retained. Patch07 separately computes the corrected eleven-grind value.
+У контексті зберігаються незмінні докази очікуваної помилки Stage14, зокрема десять зміщених значень перетирання й відсутній індекс 11. Patch07 окремо обчислює виправлене значення після одинадцяти перетирань.
 
-## Acceptance gate
+## Критерії прийняття
 
-- Chapel 2.10.0; compile timeout 240 s; Native timeout 60 s; VM cap 4 GiB.
-- Stage1–14 regression steps and canonical names lock pass on the exact source HEAD.
-- Sentinel table domain is exactly 0..11; index 0 is the all-zero sentinel; real rows occupy indexes 1..11.
-- Exactly 44/44 intermediate grind values match an independent Python implementation of the normative table.
-- Exactly 4/4 final visible-drop values match the normative oracle for i=1.
-- Base value is unchanged from Stage14; prior mapping and Stage12 scar are preserved.
-- Production modules do not import `NormativeOracle`; independent audit does not import Chapel code or fixtures.
-- Native exit 0; runner exit 0; source HEAD/tree, compiler, logs, differential output, exit codes and SHA-256 manifest retained.
+- Chapel 2.10.0, до 240 с на компіляцію, до 60 с на нативне виконання, ліміт VM 4 GiB.
+- Регресійні кроки Stage1–14 і перевірку захисту канонічних назв пройдено на точному HEAD джерел.
+- Діапазон індексів таблиці зі сторожовим рядком становить рівно 0..11. Під індексом 0 міститься повністю нульовий сторожовий рядок, а справжні рядки займають позиції 1..11.
+- Рівно 44/44 проміжних значення перетирання збігаються з незалежною реалізацією нормативної таблиці на Python.
+- Рівно 4/4 кінцевих значення видимої краплі збігаються з нормативним еталоном для i=1.
+- Базове значення зі Stage14 не змінено. Зіставлення попередніх значень і прояв історичної помилки Stage12 збережено.
+- Виробничі модулі не імпортують `NormativeOracle`. Незалежний аудит не імпортує код Chapel чи контрольні дані.
+- Native exit 0, виконавець exit 0. Зберігаємо HEAD і дерево джерел, дані компілятора, журнали, результат порівняння, коди завершення та маніфест SHA-256.
 
-## Boundaries
+## Межі
 
-Stage15 corrects only the visible-grind table indexing. It does not build the complete 46-drop timeline, reorder drops, or implement bowl/sauce stages. Stage16 DISCOVERY08 follows only after acceptance. No main, merge or release.
+Stage15 виправляє лише індексацію таблиці перетирання видимої краплі. Побудову повної послідовності з 46 крапель, зміну їхнього порядку, роботу з чашами та приготування соусу не реалізовано. Stage16 DISCOVERY08 починається лише після прийняття. Без змін у main, злиття чи випуску.
 
 
-## Acceptance evidence
+## Докази прийняття
 
-Exact code HEAD `40378eef2b9596a6b837d10e5e8679e280c11083`; tree `c0cc4c19f1c1fab531739bdc0cec4be9228ff7e0`; run `47509041955`. Native job `145639821286` completed Stage1–15 execution steps successfully; Stage15 execution and artifact-upload steps both COMPLETED/SUCCESS. Verify job `145639821075` and GMP research job `145639821319` completed SUCCESS. The Native job remained IN_PROGRESS on later research-only steps at adjudication time.
+Точний HEAD коду `40378eef2b9596a6b837d10e5e8679e280c11083`, дерево `c0cc4c19f1c1fab531739bdc0cec4be9228ff7e0`, запуск `47509041955`. Нативне завдання `145639821286` успішно виконало кроки Stage1–15. Кроки виконання Stage15 та завантаження артефакту мають статус COMPLETED/SUCCESS. Завдання Verify `145639821075` і дослідницьке завдання GMP `145639821319` завершилися зі статусом SUCCESS. На момент оцінки нативне завдання залишалося IN_PROGRESS через подальші дослідницькі кроки.
 
-Stage15 Native: Chapel 2.10.0; 81 checks; Native exit 0; runner exit 0. Independent Python audit: 44/44 grind values and 4/4 final visible drops exact. Stage14 expected-red regression passed again on this HEAD. Sentinel index 0, production-oracle isolation and Stage14 legacy discovery preservation PASS.
+Нативне виконання Stage15 у Chapel 2.10.0, 81 перевірка, Native exit 0, виконавець exit 0. Незалежний аудит на Python підтвердив точний збіг 44/44 значень перетирання й 4/4 кінцевих видимих крапель. Регресія очікуваної помилки Stage14 знову пройшла на цьому HEAD. Перевірки сторожового індексу 0, ізоляції еталона від виробничого коду та збереження історичного маршруту Stage14 отримали PASS.
 
-Artifact `15928360659`, SHA256 `e65dbfe92eabf91b267afcff0880a25b0bb2b551e5d7744efc783fa068f57989`; ZIP CRC PASS; manifest 7/7. Stage15 is CLOSED_PASS. Stage16 DISCOVERY08 is the next stage.
+Артефакт `15928360659`, SHA256 `e65dbfe92eabf91b267afcff0880a25b0bb2b551e5d7744efc783fa068f57989`, ZIP CRC PASS, маніфест 7/7. Stage15 CLOSED_PASS. Наступний етап Stage16 DISCOVERY08.

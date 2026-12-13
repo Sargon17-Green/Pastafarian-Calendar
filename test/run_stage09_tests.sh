@@ -8,7 +8,7 @@ out="$(realpath -m "$out")"
 
 case "$out/" in
   "$root/"*)
-    echo "Stage 9 evidence must be outside the checkout." >&2
+    echo "Докази етапу 9 мають бути поза робочим деревом." >&2
     exit 2
     ;;
 esac
@@ -46,7 +46,7 @@ echo 'CANONICAL_NAMES_LOCK=PASS' > "$out/verify.log"
 
 if grep -Fq 'use NormativeOracle' \
     src/MonsterBootstrap.chpl src/LegacyStoneMutation.chpl src/Patch04Adapter.chpl; then
-  echo "NormativeOracle must remain test-only." >&2
+  echo "Використання NormativeOracle дозволено лише в тестах." >&2
   exit 1
 fi
 echo 'PRODUCTION_ORACLE_ISOLATION=PASS' >> "$out/verify.log"
@@ -68,7 +68,7 @@ set -e
 printf 'NATIVE_EXIT=%s\n' "$native_exit" >> "$out/native.log"
 
 if [[ "$native_exit" -ne 0 ]]; then
-  echo "Stage 9 Native failed with exit $native_exit." >&2
+  echo "Нативна перевірка етапу 9 завершилася з помилкою. Код завершення $native_exit." >&2
   exit 1
 fi
 grep -Fxq 'STAGE_09_PATCH_04_RESULT=PASS' "$out/native.log"

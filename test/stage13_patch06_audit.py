@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent Stage 13 Patch06 audit: priorPatch maps nonpositive slots to hidden history."""
+"""Незалежна перевірка Patch06 етапу 13. Функція priorPatch зіставляє недодатні позиції з прихованою історією."""
 
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ def hidden_values(calculation_day: int, target_day: int,
 
 def main() -> int:
     if len(sys.argv) != 2:
-        raise SystemExit("usage: stage13_patch06_audit.py NATIVE_LOG")
+        raise SystemExit("Запускайте командою stage13_patch06_audit.py NATIVE_LOG")
     log = Path(sys.argv[1]).read_text(encoding="utf-8")
 
     mapped: dict[tuple[int, int], int] = {}
@@ -86,38 +86,38 @@ def main() -> int:
         if line.startswith("STAGE_13_MAPPED|"):
             parts = line.split("|")
             if len(parts) != 4:
-                raise SystemExit("malformed STAGE_13_MAPPED")
+                raise SystemExit("Хибний формат запису STAGE_13_MAPPED")
             key = (int(parts[1]), int(parts[2]))
             if key in mapped:
-                raise SystemExit(f"duplicate mapped hidden value {key}")
+                raise SystemExit(f"Повторене відображення прихованого значення {key}")
             mapped[key] = int(parts[3])
         elif line.startswith("STAGE_13_POSITIVE|"):
             parts = line.split("|")
             if len(parts) != 7:
-                raise SystemExit("malformed STAGE_13_POSITIVE")
+                raise SystemExit("Хибний формат запису STAGE_13_POSITIVE")
             case_number = int(parts[1])
             positive[case_number] = tuple(int(x) for x in parts[2:])
         elif line.startswith("STAGE_13_HELPER_VALID|"):
             parts = line.split("|")
             if len(parts) != 6:
-                raise SystemExit("malformed STAGE_13_HELPER_VALID")
+                raise SystemExit("Хибний формат запису STAGE_13_HELPER_VALID")
             helper_valid.append(tuple(int(x) for x in parts[1:]))
         elif line.startswith("STAGE_13_HELPER_HIDDEN|"):
             parts = line.split("|")
             if len(parts) != 6:
-                raise SystemExit("malformed STAGE_13_HELPER_HIDDEN")
+                raise SystemExit("Хибний формат запису STAGE_13_HELPER_HIDDEN")
             helper_hidden.append(tuple(int(x) for x in parts[1:]))
         elif line.startswith("STAGE_13_COUNTS|"):
             parts = line.split("|")
             if len(parts) != 4:
-                raise SystemExit("malformed STAGE_13_COUNTS")
+                raise SystemExit("Хибний формат запису STAGE_13_COUNTS")
             counts[int(parts[1])] = (int(parts[2]), int(parts[3]))
 
     expected_keys = {(case_number, k) for case_number in CASES for k in range(1, 8)}
     if set(mapped) != expected_keys:
-        raise SystemExit("Native output must contain exactly 28 mapped hidden values")
+        raise SystemExit("Нативний вивід має містити рівно 28 відображених прихованих значень")
     if set(positive) != set(CASES) or set(counts) != set(CASES):
-        raise SystemExit("Native output must contain four positive probes and four count summaries")
+        raise SystemExit("Нативний вивід має містити чотири проби додатних позицій і чотири підсумки кількостей")
 
     expected_valid = [
         (2, 1, 1, 101, 1),
@@ -126,23 +126,23 @@ def main() -> int:
         (46, 1, 45, 4545, 1),
     ]
     if sorted(helper_valid) != sorted(expected_valid):
-        raise SystemExit("positive LegacyPrior delegation probes mismatch")
+        raise SystemExit("Розбіжність проб делегування додатних позицій до LegacyPrior")
 
     expected_hidden_fixture = [(k, 1-k, k, k*1000, 2) for k in range(1, 8)]
     if sorted(helper_hidden) != expected_hidden_fixture:
-        raise SystemExit("negative priorPatch hidden-index mapping fixture mismatch")
+        raise SystemExit("Розбіжність контрольного відображення від’ємних індексів priorPatch у приховану історію")
 
     stones = build_stones()
     for case_number, (calculation_day, target_day) in CASES.items():
         expected_hidden = hidden_values(calculation_day, target_day, stones)
         for k in range(1, 8):
             if mapped[(case_number, k)] != expected_hidden[k-1]:
-                raise SystemExit(f"hidden mapping mismatch at case={case_number}, k={k}")
+                raise SystemExit(f"Розбіжність відображення прихованих позицій у випадку {case_number}, k={k}")
         expected_positive = (2, 1, 1, expected_hidden[0], 1)
         if positive[case_number] != expected_positive:
-            raise SystemExit(f"positive branch mismatch in case {case_number}")
+            raise SystemExit(f"Розбіжність гілки додатних позицій у випадку {case_number}")
         if counts[case_number] != (7, 1):
-            raise SystemExit(f"Patch06 branch counts mismatch in case {case_number}")
+            raise SystemExit(f"Розбіжність кількостей за гілками Patch06 у випадку {case_number}")
 
     print("STAGE_13_INDEPENDENT_AUDIT|mapped=28/28|positive=4/4|helper_valid=4/4|helper_hidden=7/7")
     print("STAGE_13_DIFFERENTIAL_RESULT=PASS")

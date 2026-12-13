@@ -1,82 +1,82 @@
 # Етап 11 — PATCH 05: переклад індексу прихованих коефіцієнтів
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
-Base HEAD: e40efe736f0355531b7ff0ea4ea3c20b753dda8d
-Attempt 1 HEAD: ea6618737215c74ce53814b2c902858fff71759a (run47499354138: compile syntax failure)
-Attempt 2 HEAD: d28d61f9f4dc50c21918739308c8ad8164f07e2c (run47499655366: compile syntax failure)
-Accepted code HEAD: 349395aa93c321598662b9a88ffdcdded03ebdd3; tree 66a84146de689f8c219811f572c39f8453712bd2
-Exact-head CI run: 47499977348 (Stage11 step COMPLETED_SUCCESS)
-Status: CLOSED_PASS  
+Базовий HEAD e40efe736f0355531b7ff0ea4ea3c20b753dda8d
+Спроба 1, HEAD ea6618737215c74ce53814b2c902858fff71759a (запуск 47499354138, синтаксична помилка під час компіляції)
+Спроба 2, HEAD d28d61f9f4dc50c21918739308c8ad8164f07e2c (запуск 47499655366, синтаксична помилка під час компіляції)
+HEAD прийнятого коду 349395aa93c321598662b9a88ffdcdded03ebdd3, дерево 66a84146de689f8c219811f572c39f8453712bd2
+Запуск CI на точному коміті 47499977348 (крок Stage11 COMPLETED_SUCCESS)
+Стан CLOSED_PASS  
 Попередній етап: Stage10 DISCOVERY05 CLOSED_EXPECTED_RED
 
 ## Канонічний контракт
 
 Оригінальне джерело: `06-implementation-prompt.md`, розділ 3. Patch05 додає:
-- `coeffForHidden(k)`: повертає `LEGACY_HIDDEN_COEFF_REVERSED[8-k]`; k=1 — найближча крапля, а legacy[1] відповідає найдальшій.
-- `hiddenStoneKind(grind)`: послідовність wheat, barley, salt, bitter, red, wheat, barley. Реалізація вже існує в Stage10 і не змінюється.
-- `makeHiddenPatched(k, counts, stones)`: обчислює corrected hidden value з виправленими коефіцієнтами.
+- `coeffForHidden(k)` повертає `LEGACY_HIDDEN_COEFF_REVERSED[8-k]`. Для k=1 маємо найближчу краплю, а legacy[1] відповідає найдальшій.
+- `hiddenStoneKind(grind)` задає послідовність wheat, barley, salt, bitter, red, wheat, barley. Реалізація вже існує в Stage10 і не змінюється.
+- `makeHiddenPatched(k, counts, stones)` обчислює значення прихованої краплі з виправленими коефіцієнтами.
 - `buildHiddenWithBackwardStorage`: записує `patchedHidden[8-k]`.
-- `hiddenByNearness`: зчитує `storage[8-k]`; accessor із Stage10 повторно використовується без змін.
+- `hiddenByNearness` зчитує `storage[8-k]`. Процедуру доступу зі Stage10 використовуємо без змін.
 
 ## Обчислення
 
 Для кожного k=1..7:
-1. Взяти A/B/C/D із зворотної legacy-таблиці за індексом 8-k.
+1. Взяти A/B/C/D зі старої таблиці зі зворотним порядком за індексом 8-k.
 2. Обчислити action + A·target + B·distance + C·connection + D·direction.
 3. Додати п'ять каменів рядка k.
 4. Застосувати SAVE.
 5. Виконати сім кроків SAVE(x² + 3x + stones[k][hiddenStoneKind(g)] + g).
 
-WorkCounts та 46-рядкова таблиця каменів походять із прийнятого Stage10/Stage9 context. Production code не імпортує `NormativeOracle`. Stage10 `discovery05HiddenStorage` залишається незмінним; corrected output зберігається окремо у `patch05HiddenStorage`.
+WorkCounts і таблицю каменів із 46 рядків беремо з прийнятого контексту Stage10/Stage9. Виробничий код не імпортує `NormativeOracle`. У Stage10 сховище `discovery05HiddenStorage` залишається незмінним. Виправлений результат зберігаємо окремо у `patch05HiddenStorage`.
 
-## Вимірюваний GREEN gate
+## Вимірювані умови прийняття GREEN
 
-- Chapel 2.10.0; compile timeout 240 s; Native timeout 60 s; VM cap 4 GiB.
+- Chapel 2.10.0, до 240 с на компіляцію, до 60 с на нативне виконання, ліміт VM 4 GiB.
 - Ті самі чотири фіксовані пари Stage10: (F,F+1), (F+2,F-3), (F+12345,F+67890), (F,F), F=-15055671.
-- Для кожної пари всі 7 patched values мають збігтися з test-only `NormativeOracle.buildHiddenDrops`: 28/28.
-- Stage10 legacy route має зберегти 6/7 розбіжностей та центральний k=4 control у кожній парі: 24/28 divergences, 4 controls.
-- Native route isolation: status/phase boundary, trace prefix, metrics, Stage8 legacy table, Stage9 Patch04 table, Stage10 legacy storage та попередні outputs не змінюються.
-- Незалежний Python oracle перебудовує snapshot stones і обчислює corrected та legacy arrays самостійно.
-- CI запускає regressions Stage1–10 і canonical names lock на exact HEAD.
-- Native exit0; runner exit0; artifact з compiler, source HEAD/tree, logs, differential, exit codes та SHA-256 manifest.
+- Для кожної пари всі 7 виправлених значень мають збігтися з результатом тестового еталона `NormativeOracle.buildHiddenDrops`. Разом 28/28 збігів.
+- Старий маршрут Stage10 має зберегти 6/7 розбіжностей і центральний контрольний збіг при k=4 у кожній парі. Разом 24/28 розбіжностей і 4 контрольні збіги.
+- Ізоляція нативного маршруту зберігає межу status/phase, префікс журналу, метрики, стару таблицю Stage8, таблицю Stage9 Patch04, старе сховище Stage10 та попередні результати.
+- Незалежний еталон на Python відтворює знімок каменів і самостійно обчислює виправлений та старий масиви.
+- CI запускає регресії Stage1–10 та перевірку захисту канонічних назв на точному HEAD.
+- Native exit0, виконавець exit0. Артефакт містить дані компілятора, HEAD і дерево джерел, журнали, результати порівняння, коди завершення та маніфест SHA-256.
 
 ## Межі
 
-Це лише Stage11/PATCH05. Не відкривати Stage12 у межах цього commit. Без змін Stage10 legacy code, NormativeOracle production import, canonical names, main, merge або release.
+Лише Stage11/PATCH05. Не відкривати Stage12 у цьому коміті. Зберегти старий код Stage10, не імпортувати NormativeOracle до виробничого коду, не змінювати канонічні назви й main, не зливати й не випускати.
 
 
-## Перша спроба exact-head CI
+## Перша спроба CI на точному коміті
 
-Run47499354138 на HEAD `ea6618737215c74ce53814b2c902858fff71759a`: Stage1–10 regressions SUCCESS; Stage11 compile зупинився до Native через пропущене `do` у single-statement loop у testRouteIsolation. Артефакт15924231263 SHA256 `f02938d256234a2f785c93840bf243a0ea1e916fa1f71a5ef4204327da46077d`, CRC PASS, runner1; canonical names lock та production-oracle isolation PASS. Native NOT_RUN. Виправлено лише синтаксис тесту; новий exact-head запуск потрібен.
-
-
-## תיקוני harness — שני ניסיונות compile
-
-Attempt 1 נכשל לפני Native בשל missing `do` בלולאת שימור Stage10. Attempt 2 תיקן זאת, אך נכשל לפני Native משום שלולאת metrics השתמשה ב-`do` ובכל זאת נסגרה ב-`}`, מה שגרם ל-parser cascade. תוקן כעת opener של לולאת metrics ל-`{`. שני הכשלים הם בקובץ הבדיקות בלבד; אין תוצאה סמנטית של Stage11 משני הניסיונות. נדרשת ריצת exact-head חדשה.
+Запуск 47499354138 на HEAD `ea6618737215c74ce53814b2c902858fff71759a`. Регресії Stage1–10 SUCCESS. Компіляція Stage11 зупинилася до нативного виконання через пропущене `do` у циклі з однією інструкцією в testRouteIsolation. Артефакт 15924231263 SHA256 `f02938d256234a2f785c93840bf243a0ea1e916fa1f71a5ef4204327da46077d`, CRC PASS, runner1. Захист канонічних назв та ізоляція еталона від виробничого коду PASS. Native NOT_RUN. Виправлено лише синтаксис тесту. Потрібен новий запуск на точному коміті.
 
 
-## Третій exact-head запуск
+## Виправлення тестового сценарію після двох спроб компіляції
 
-Після переведення всіх однорядкових циклів у testRouteIsolation на явні блоки створено HEAD `349395aa93c321598662b9a88ffdcdded03ebdd3`. Run47499977348 IN_PROGRESS: verify145611564297 SUCCESS; native145611564608 та GMP145611564663 IN_PROGRESS на етапі завантаження Chapel. Stage11 Native ще не виконувався; результат не заявляється.
-
-
-## קבלת Stage 11 — ראיות exact-head
-
-Run47499977348 על HEAD `349395aa93c321598662b9a88ffdcdded03ebdd3` / tree `66a84146de689f8c219811f572c39f8453712bd2`:
-- verify job145611564297 SUCCESS; gmpy2 job145611564663 SUCCESS.
-- Native job145611564608: כל שלבי Stage1–11 הושלמו SUCCESS; ה-job נשאר IN_PROGRESS רק על זנב מחקרי נפרד של 4244, שאינו חלק משערי Stage11.
-- Stage11 Native step SUCCESS; Chapel2.10.0; 140 checks; Native exit0; runner exit0.
-- Patched output 28/28 תואם test-only normative oracle; Stage10 legacy scar נשמר: 24 divergences ו-4 controls.
-- Independent Python audit: `STAGE_11_DIFFERENTIAL_RESULT=PASS`.
-- Canonical names lock ו-production-oracle isolation PASS.
-- Artifact15924371432 SHA256 `350183c0af8c786c365cd514a940d1cc24048beb35577b51dafa88c09cd5909a`; ZIP CRC PASS; inner manifest7/7; SOURCE_HEAD/tree תואמים.
-
-Stage11 נסגר כ-`CLOSED_PASS`. אין לטעון שה-workflow כולו הסתיים; הזנב המחקרי נשאר נפרד. Stage12 DISCOVERY06 הוא השלב הבא לפי המפה המקורית.
+Спроба 1 зупинилася до нативного виконання через пропущене `do` у циклі перевірки збереження Stage10. У спробі 2 це виправили, проте до нативного виконання знову не дійшло. Цикл метрик починався з `do` і завершувався `}`, що спричинило каскад помилок синтаксичного аналізу. Тепер тіло циклу метрик відкривається `{`. Обидві помилки були лише у файлі тестів. Жодна спроба не дала результатів щодо семантики Stage11. Потрібен новий запуск на точному коміті.
 
 
+## Третій запуск на точному коміті
 
-## Stage 11 acceptance evidence
+Після переведення всіх однорядкових циклів у testRouteIsolation на явні блоки створено HEAD `349395aa93c321598662b9a88ffdcdded03ebdd3`. Запуск 47499977348 IN_PROGRESS. Завдання verify145611564297 SUCCESS, native145611564608 та GMP145611564663 IN_PROGRESS на етапі завантаження Chapel. Нативний тест Stage11 ще не виконувався, результат не заявлено.
 
-Exact code HEAD `349395aa93c321598662b9a88ffdcdded03ebdd3`; tree `66a84146de689f8c219811f572c39f8453712bd2`; run `47499977348`; Native job `145611564608`; Stage11 step COMPLETED/SUCCESS. Verify145611564297 and GMP145611564663 SUCCESS. Native job/run overall remains IN_PROGRESS only on independent research-only tail; no overall workflow SUCCESS claim.
 
-Artifact15924371432 SHA256 `350183c0af8c786c365cd514a940d1cc24048beb35577b51dafa88c09cd5909a`; ZIP CRC PASS; manifest7/7; source/tree exact. Chapel2.10.0; 140 checks; Native0; runner0; patched28/28; Stage10 scar24/4; independent Python recompute PASS; canonical names lock and production-oracle isolation PASS. Stage11 CLOSED_PASS. Stage12 is a separate Discovery06 stage.
+## Прийняття Stage 11 за доказами точного коміту
+
+Запуск 47499977348 на HEAD `349395aa93c321598662b9a88ffdcdded03ebdd3`, дерево `66a84146de689f8c219811f572c39f8453712bd2`.
+- Завдання verify 145611564297 SUCCESS, завдання gmpy2 145611564663 SUCCESS.
+- У нативному завданні 145611564608 усі кроки Stage1–11 завершилися зі статусом SUCCESS. Завдання залишалося IN_PROGRESS лише через окреме дослідження 4244 наприкінці, яке не входить до критеріїв прийняття Stage11.
+- Нативний крок Stage11 SUCCESS, Chapel2.10.0, 140 перевірок, Native exit0, виконавець exit0.
+- Виправлені значення 28/28 збігаються з тестовим нормативним еталоном. Історичну помилку Stage10 збережено, 24 розбіжності й 4 контрольні збіги.
+- Незалежний аудит на Python дав `STAGE_11_DIFFERENTIAL_RESULT=PASS`.
+- Захист канонічних назв та ізоляція еталона від виробничого коду PASS.
+- Артефакт 15924371432 SHA256 `350183c0af8c786c365cd514a940d1cc24048beb35577b51dafa88c09cd5909a`, ZIP CRC PASS, внутрішній маніфест 7/7, SOURCE_HEAD і дерево збігаються.
+
+Stage11 закрито зі статусом `CLOSED_PASS`. Загальне завершення автоматичної перевірки не заявлено. Додаткове дослідження виконується окремо. Stage12 DISCOVERY06 є наступним етапом за первинною картою.
+
+
+
+## Докази прийняття Stage 11
+
+Точний HEAD коду `349395aa93c321598662b9a88ffdcdded03ebdd3`, дерево `66a84146de689f8c219811f572c39f8453712bd2`, запуск `47499977348`, нативне завдання `145611564608`, крок Stage11 COMPLETED/SUCCESS. Завдання Verify145611564297 і GMP145611564663 SUCCESS. Нативне завдання та запуск загалом залишаються IN_PROGRESS лише через незалежне додаткове дослідження наприкінці. Загальний статус SUCCESS не заявлено.
+
+Артефакт 15924371432 SHA256 `350183c0af8c786c365cd514a940d1cc24048beb35577b51dafa88c09cd5909a`, ZIP CRC PASS, маніфест 7/7, точний збіг джерел і дерева. Chapel2.10.0, 140 перевірок, Native0, runner0, виправлені значення 28/28, історичний результат Stage10 24/4, незалежний перерахунок на Python PASS, захист канонічних назв та ізоляція еталона від виробничого коду PASS. Stage11 CLOSED_PASS. Stage12 є окремим етапом Discovery06.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Незалежна перевірка Patch05 та збереження legacy scar Stage10."""
+"""Незалежна перевірка Patch05 та збереження історичного дефекту Stage10."""
 
 from __future__ import annotations
 
@@ -95,7 +95,7 @@ def main() -> int:
                 raise SystemExit("неправильний рядок STAGE_11_PATCHED")
             key = (int(parts[1]), int(parts[2]))
             if key in patched:
-                raise SystemExit(f"повторний patched індекс: {key}")
+                raise SystemExit(f"повторений індекс виправленої послідовності: {key}")
             patched[key] = int(parts[3])
         elif line.startswith("STAGE_11_LEGACY|"):
             parts = line.split("|")
@@ -103,7 +103,7 @@ def main() -> int:
                 raise SystemExit("неправильний рядок STAGE_11_LEGACY")
             key = (int(parts[1]), int(parts[2]))
             if key in legacy:
-                raise SystemExit(f"повторний legacy індекс: {key}")
+                raise SystemExit(f"повторений індекс історичної послідовності: {key}")
             legacy[key] = int(parts[3])
         elif line.startswith("STAGE_11_COUNTS|"):
             parts = line.split("|")
@@ -116,9 +116,9 @@ def main() -> int:
 
     expected_keys = {(case_number, k) for case_number in CASES for k in range(1, 8)}
     if set(patched) != expected_keys or set(legacy) != expected_keys:
-        raise SystemExit("Native output не містить рівно 28 patched та 28 legacy значень")
+        raise SystemExit("Нативний вивід має містити рівно 28 виправлених та 28 історичних значень")
     if set(counts) != set(CASES):
-        raise SystemExit("Native output не містить підсумків усіх чотирьох випадків")
+        raise SystemExit("Нативний вивід не містить підсумків усіх чотирьох випадків")
 
     stones = build_snapshot_stones()
     for case_number, (calculation_day, target_day) in CASES.items():
@@ -129,18 +129,18 @@ def main() -> int:
         legacy_controls = 0
         for k in range(1, 8):
             if patched[(case_number, k)] != correct[k - 1]:
-                raise SystemExit(f"Patch05 mismatch at case={case_number}, k={k}")
+                raise SystemExit(f"Розбіжність Patch05 у випадку {case_number}, k={k}")
             patched_matches += 1
             if legacy[(case_number, k)] != reversed_values[k - 1]:
-                raise SystemExit(f"Stage10 legacy mismatch at case={case_number}, k={k}")
+                raise SystemExit(f"Розбіжність історичного маршруту Stage10 у випадку {case_number}, k={k}")
             if legacy[(case_number, k)] != correct[k - 1]:
                 legacy_divergent += 1
             else:
                 legacy_controls += 1
         if (patched_matches, legacy_divergent, legacy_controls) != (7, 6, 1):
-            raise SystemExit(f"unexpected differential at case={case_number}")
+            raise SystemExit(f"Неочікувана різниця у випадку {case_number}")
         if counts[case_number] != (7, 6, 1):
-            raise SystemExit(f"Native count marker mismatch at case={case_number}")
+            raise SystemExit(f"Хибний нативний маркер кількості у випадку {case_number}")
 
     print("STAGE_11_INDEPENDENT_AUDIT|cases=4|patched=28/28|legacy_divergent=24|controls=4")
     print("STAGE_11_DIFFERENTIAL_RESULT=PASS")

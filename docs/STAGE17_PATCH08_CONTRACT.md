@@ -1,12 +1,12 @@
-# Stage 17 — PATCH 08: normalize one-based order before zero-based unrank
+# Етап 17 — PATCH 08. Нормалізація порядкового номера від одиниці перед відновленням перестановки за рангом від нуля
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
-Base HEAD: c5e1dfd793a30353bd17f88687fbd2b43f0f246c  
-Status: IMPLEMENTED_CI_PENDING
+Базовий HEAD: c5e1dfd793a30353bd17f88687fbd2b43f0f246c  
+Стан: IMPLEMENTED_CI_PENDING
 
-## Canonical patch chain
+## Канонічна послідовність дій латки
 
-Preserve the exact three-step chain; do not algebraically collapse it:
+Зберегти всі три кроки в точному порядку без алгебричного згортання.
 
 ```text
 oneBased = regularMod(drop-1,720)+1
@@ -14,23 +14,23 @@ legacyRank0 = oneBased-1
 order = oldPermutationUnrank0(legacyRank0)
 ```
 
-The zero-based legacy unranker remains unchanged and continues to accept only 0..719. Patch08 changes only the caller's rank normalization.
+Історична процедура відновлення перестановки за рангом з нуля залишається незмінною і приймає лише значення 0..719. Patch08 змінює лише нормалізацію рангу в процедурі виклику.
 
-## Production route
+## Виробничий маршрут
 
-`makePatch08Context -> Patch08Dispatcher -> patchedOrderFromDrop`, entered only from the accepted Stage16 Discovery08 expected-red context. It records the raw drop value, one-based order number, normalized zero-based rank, and resulting six-ID permutation separately.
+`makePatch08Context -> Patch08Dispatcher -> patchedOrderFromDrop` доступний лише з прийнятого контексту Stage16 Discovery08 з очікуваною розбіжністю. Окремо записуються початкове значення краплі, порядковий номер від одиниці, нормалізований ранг від нуля та отримана перестановка шести ідентифікаторів (ID).
 
-## Acceptance gate
+## Критерії прийняття
 
-- Chapel 2.10.0; compile timeout 240 s; Native timeout 60 s; VM cap 4 GiB.
-- Stage1–16 regression steps and canonical names lock pass on the exact source HEAD.
-- Four fixed day pairs reuse the accepted Stage15 first visible-drop values.
-- Exactly 4/4 one-based order numbers lie in 1..720; exactly 4/4 legacy ranks lie in 0..719.
-- Exactly 4/4 returned orders are permutations of IDs 1..6 and match `NormativeOracle.permutationUnrank1(oneBased)`.
-- Independent Python audit recomputes visible drops, the explicit modulo/one-based/zero-based chain and factoradic permutations; it imports no Chapel code.
-- Stage16 raw-rank expected-red evidence remains preserved; Stage15 sentinel and Stage12/13 history remain unchanged.
-- Production modules do not import `NormativeOracle`; Native exit 0; runner exit 0; source HEAD/tree, compiler, logs, differential output, exit codes and SHA-256 manifest retained.
+- Chapel 2.10.0. На компіляцію відведено 240 с, на нативне виконання 60 с. Межа віртуальної пам’яті (VM) становить 4 ГіБ.
+- На точному HEAD вихідного коду пройдено регресійні перевірки Stage1–16 і перевірку незмінності канонічних назв.
+- Для чотирьох фіксованих пар днів повторно використано прийняті на Stage15 значення першої видимої краплі.
+- Рівно 4/4 порядкових номерів від одиниці належать до 1..720. Рівно 4/4 історичних рангів належать до 0..719.
+- Рівно 4/4 повернених порядків є перестановками ідентифікаторів 1..6 та збігаються з `NormativeOracle.permutationUnrank1(oneBased)`.
+- Незалежна перевірка на Python повторно обчислює видимі краплі, явно виконує послідовність дій з остачею, номером від одиниці та рангом від нуля й відновлює перестановки за факторіальною системою числення. Код Chapel не імпортується.
+- Збережено докази очікуваної розбіжності для необробленого рангу Stage16. Контрольне значення Stage15 та історія Stage12/13 незмінні.
+- Виробничі модулі не імпортують `NormativeOracle`. Код виходу нативної програми 0, сценарію 0. Збережено HEAD і дерево вихідного коду, дані про компілятор, журнали, результат диференційного порівняння, коди виходу та маніфест SHA-256.
 
-## Boundaries
+## Межі етапу
 
-Stage17 applies only the rank normalization chain. It does not alias or reorder bowl contents, pour, stir, or implement later stages. Stage18 DISCOVERY09 follows only after acceptance. No main, merge or release.
+На Stage17 застосовується лише послідовність нормалізації рангу. Тут не вводяться псевдоніми чаш, не змінюється порядок їхнього вмісту, немає доливання, перемішування чи реалізації подальших етапів. Stage18 DISCOVERY09 розпочинається лише після прийняття. Зміни main, злиття та випуск не дозволені.

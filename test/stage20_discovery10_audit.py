@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent arithmetic oracle using the accepted branch-local Stage19 input reconstruction."""
+"""Незалежний арифметичний еталон із прийнятим у цій гілці відновленням вхідних даних Stage19."""
 from pathlib import Path
 import sys
 from stage18_discovery09_audit import independent_visible_drop, make_stones, save
@@ -34,21 +34,21 @@ def main():
     other = sum(row[-1] != row[-2] for (_,p),row in rows.items() if p in (4,5))
     controls = sum(row[-1] == row[-2] for (_,p),row in rows.items() if p == 1)
     if (len(inputs),len(rows),required,other,controls) != (6,36,18,12,6):
-        raise ValueError("Unexpected independent predicted coverage")
+        raise ValueError("Неочікуване покриття за незалежним прогнозом")
     if len(sys.argv) == 2:
         lines = Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()
         for marker in ("NATIVE_EXIT=1","STAGE_20_DISCOVERY10_EXPECTED_RED=CONFIRMED"):
             if lines.count(marker) != 1:
-                raise ValueError(f"Missing/duplicate {marker}")
+                raise ValueError(f"Відсутній або повторений маркер {marker}")
         if parse_rows(lines,"STAGE_20_INPUT",1,4) != inputs:
-            raise ValueError("Stage19 handoff mismatch")
+            raise ValueError("Розбіжність переданих зі Stage19 даних")
         if parse_rows(lines,"STAGE_20_BOWL",2,5) != rows:
-            raise ValueError("Stage20 bowl value mismatch")
+            raise ValueError("Розбіжність значення чаші на Stage20")
         print("STAGE_20_DIFFERENTIAL_RESULT=PASS_EXPECTED_RED")
     elif len(sys.argv) == 1:
         print("PREDICTION_ONLY; NATIVE_NOT_RUN")
     else:
-        raise SystemExit("usage: stage20_discovery10_audit.py [NATIVE_LOG]")
+        raise SystemExit("Запускайте командою stage20_discovery10_audit.py [NATIVE_LOG]")
     print(f"STAGE_20_COVERAGE|controls={controls}/6|required_red={required}/18|additional_red={other}/12")
 
 if __name__ == "__main__":

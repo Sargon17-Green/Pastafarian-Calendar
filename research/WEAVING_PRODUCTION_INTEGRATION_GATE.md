@@ -1,82 +1,82 @@
-# Checked weaving integration gate — pre-integration audit
+# Аудит перед інтеграцією плетіння з увімкненими перевірками
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN
-Date: 2026-12-04
-Historical pre-integration audit below; current status: PRODUCTION_INTEGRATION_GATE=PASS on exact HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901. Stage 8 DISCOVERY04 is now authorized separately.
+Дата: 2026-12-04
+Нижче збережено історичний аудит перед інтеграцією. Стан на час цього запису — PRODUCTION_INTEGRATION_GATE=PASS на точному HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901. Етап 8 DISCOVERY04 окремо дозволено.
 
-## Source and evidence
-Audited live HEAD ef4b2f2617cf9d4502c887ab3d3874dfc41ac9f2. NormativeOracle.chpl blob 001bdbb47f048ef84e72c377ee7d8f7fabb9ef51 is byte-identical at HEAD and 6c2ce8dab19ae668ac18854610e70fa210eaca4d. UTF-8 source: 50949 bytes; SHA256 099aa935f44a1c7eb1c75d498f308f9916d0b8d9edaa4f7b4f0bbd158e1435f5.
-Reconstructed transform from test/weaving_checked_adapter.py blob dcacc02d268fb9114842ae4c883b6f6f2ae60455 using exactly one ANCHOR, one OLD, three transfer and one transpose substitutions after ANCHOR. Result 56088 bytes, SHA256 d847308444044e1e6a10bc2b29c649005a3523dcaa48bf6531025ed39a8d1bec matches V5 receipt. SHA implementation checked against SHA256("abc"). This is a static reproduction, not an independent re-audit of the V5 raw ZIP (unavailable) or new Native run.
-Run 47362300354 native job 145142803330: exact checkout, Stage6 PASS_EXPECTED_RED, Stage7 PASS; checked structure exit124 at 240.021s, CPU 100.04%, last phase STRUCTURE_MONTH_WEAVING_BEGIN; checked API exit124 at 240.019s, CPU 100.08%, target-year lookup 0.003082s. Verify job 145142802637 and GMP job 145142803193 success. Artifact 15857401730 metadata SHA256 59c25fc28233725de75cde51e696c9e9f7f2a6cf1c08cbdd7aa3cc58b78832b1 matches prior byte audit. No artifact re-download claimed. Current selected-rank artifact 15856633465 API digest 36d5b765feeb60ef5866c53d12fab3663b48bb2ffcf700c6090908324647e4b3; bridge 15854629668 digest 65873e0b8de31e99a665825f5335979e543a875aa14ab9c0a1e165d536e67c8a. These are metadata only, not yet independently downloaded/validated.
+## Вихідний код і докази
+Перевірено фактичний HEAD ef4b2f2617cf9d4502c887ab3d3874dfc41ac9f2. Об’єкт NormativeOracle.chpl 001bdbb47f048ef84e72c377ee7d8f7fabb9ef51 побайтно однаковий на HEAD та 6c2ce8dab19ae668ac18854610e70fa210eaca4d. Вихідний код у UTF-8 має 50949 байтів, SHA256 099aa935f44a1c7eb1c75d498f308f9916d0b8d9edaa4f7b4f0bbd158e1435f5.
+Відтворено перетворення з test/weaving_checked_adapter.py, об’єкт dcacc02d268fb9114842ae4c883b6f6f2ae60455. Використано рівно один ANCHOR, один OLD, три заміни переходу та одну заміну транспонування після ANCHOR. Результат обсягом 56088 байтів із SHA256 d847308444044e1e6a10bc2b29c649005a3523dcaa48bf6531025ed39a8d1bec збігається із записом V5. Реалізацію SHA перевірено за SHA256("abc"). Це статичне відтворення. Первинний ZIP V5 був недоступний для повторного незалежного аудиту. Нового нативного запуску не було.
+У запуску 47362300354 нативне завдання 145142803330 отримало точний код, Stage6 PASS_EXPECTED_RED та Stage7 PASS. Перевірка структури завершилася з exit124 через 240.021s, CPU 100.04%, остання фаза STRUCTURE_MONTH_WEAVING_BEGIN. Перевірка API завершилася з exit124 через 240.019s, CPU 100.08%, пошук цільового року тривав 0.003082s. Завдання перевірки 145142802637 та GMP 145142803193 успішні. Для артефакту 15857401730 метадані SHA256 59c25fc28233725de75cde51e696c9e9f7f2a6cf1c08cbdd7aa3cc58b78832b1 збігаються з попереднім побайтовим аудитом. Повторного завантаження не заявлено. Для поточного артефакту вибраного рангу 15856633465 API повернув контрольну суму 36d5b765feeb60ef5866c53d12fab3663b48bb2ffcf700c6090908324647e4b3, для проміжного артефакту 15854629668 — 65873e0b8de31e99a665825f5335979e543a875aa14ab9c0a1e165d536e67c8a. Поки що це лише метадані без незалежного завантаження й перевірки.
 
-## Call graph and proposed minimal integration
-NormativeOracle lines 1318–1323: chooseMonthWeaving calls counter.countAll() then counter.unrank1(chooseRank(...)); both initialize sparseWeavingSetup independently (1283,1297). calendarDate (1383–1389) -> findTargetYear -> buildYearStructure (1333–1348) -> chooseMonthWeaving -> sparseWeavingSetup / sparseWeavingUnrankFromState -> sparseWeavingCandidateBlocks and sparseWeavingTake. The latter two call transfer and transpose over dense allocations even with packed support. Preserve exact bigint arithmetic, stream seal/ordinal, 1-based external rank and rank0=rank1-1, lexicographic block choice, eligibility, partition conservation and terminal invariants. Use the exact reproduced research kernels (singleton and forward-window with original fallback; transpose restricted to nonzero support plus constant lower suffix) and one setup shared by root and unranking in chooseMonthWeaving. Three transfer sites are setup, candidate trial, take; one transpose site is candidate blocks. Keep public counter countAll/unrank1/rank1 contract. No global cache or fast build. Do not copy debug writeln markers or adapterCsv into production; evidence via separate test-only observer/driver that does not influence control flow. Keep source diff isolated from MonsterBootstrap, Stage1–7 logic, canonical names and historical scars. Do not run the old research wrapper unchanged: its BASE diff guard intentionally rejects later legitimate Stage6/7 changes and its reference pin is historical. Reuse its independent oracle and validated semantics, not bypass its guard.
+## Граф викликів і запропонована мінімальна інтеграція
+У NormativeOracle, рядки 1318–1323, chooseMonthWeaving спочатку викликає counter.countAll(), потім counter.unrank1(chooseRank(...)). Обидві процедури незалежно запускають sparseWeavingSetup (1283,1297). Послідовність викликів calendarDate (1383–1389) -> findTargetYear -> buildYearStructure (1333–1348) -> chooseMonthWeaving -> sparseWeavingSetup / sparseWeavingUnrankFromState -> sparseWeavingCandidateBlocks і sparseWeavingTake. Останні дві процедури виконують переходи й транспонування над щільними масивами навіть за стислого зберігання ненульових позицій. Зберегти точну арифметику bigint, печатку й порядковий номер потоку, зовнішній ранг від 1 і rank0=rank1-1, лексикографічний вибір блоку, допустимість, збереження розбиття та кінцеві інваріанти. Використати точно відтворені дослідницькі процедури для однієї позиції та прямого вікна з початковим резервним шляхом. Транспонування обмежити ненульовими позиціями й сталим нижнім суфіксом. У chooseMonthWeaving спільно ініціалізувати підрахунок кореня й відновлення за рангом. Три місця прямого переходу — ініціалізація, проба кандидата та вибір. Єдине місце транспонування — блоки кандидатів. Зберегти публічний контракт лічильника countAll/unrank1/rank1. Не додавати глобального кешу чи прискореної збірки. Не копіювати діагностичні маркери writeln чи adapterCsv до виробничого коду. Збирати докази окремою тестовою програмою спостереження без впливу на керування. Ізолювати зміни від MonsterBootstrap, логіки Stage1–7, канонічних назв та історичних дефектів. Не запускати старий дослідницький сценарій без змін. Його перевірка різниці від BASE навмисно відхиляє пізніші правомірні зміни Stage6/7, а зафіксований еталон є історичним. Використати незалежний еталон і перевірені правила, не обходячи захисну умову.
 
-## Acceptance matrix for a distinct future integration commit
-1. Static: exact parent and clean checkout; compare source blobs, review the four call-site changes and single initialization; reverse-diff production candidate to the reproduced V5 kernel (explicitly account for marker removal/renaming). Verify no debug output, no policy changes, no stage changes. Record candidate source SHA256/tree and source/build commands.
-2. Independent finite: checked Chapel 2.10.0; exhaustive occurrence-poset oracle from branch-local weaving_small_exact_oracle.py, 137 families/991 words/1982 directions; exact 1129-line output including cardinality marker; root/rank/unrank and packed support/candidate-partition invariants. Include existing independent transfer-matrix checks; do not count --fast as acceptance. Nonpositive/empty family and rank0/rank1 out-of-range rejected in isolated negative controls.
-3. Full independent selection: verify historical selected-rank artifact 15265091052 ZIP SHA256 7178d5d68bb3dcba8bd823d675aea463b7b9816f24dc199f21301e775cf626e3, or independently download and validate source-fresh 15856633465 plus 15854629668 provenance and GMP rank before substituting as new reference. Require exact root (22470 bits, frozen ROOT_SHA256 from weaving_native_median_evidence_gate.py), selected rank0 digest 8e0af63f025b7bd47520a13164a458484687e2c983137dfaec6546cb6e905c22, rank1=rank0+1, all 45 lengths, all 4244 symbols, FIFO order, terminal residual0/total1. Compare against independent GMP not merely the same kernel or the other API path.
-4. Full checked structure and separate public calendarDate process (actual production source), each wall <=240s, RSS <=524288 KiB, each compile <=120s (existing checked runner, stricter than V5 150s). No --fast, no retries to select a passing result, no shared cache across processes. Record monotonic elapsed, sampled process-tree RSS and OS peak RSS, exit code, CPU and cgroup statistics; hard watchdog process group termination, fail closed on missing evidence. Require structure 147/0, five date comparisons and API 7/0, then all six independent decomposition/API fields equal (target day, year, cutlet name/day, month name/day). Require root/rank/word proof from production-path test-only instrumentation, not by adding stdout to public API.
-5. Retain original Stage1–5 318/318, Stage6 42/42 expected RED 26/16, Stage7 42/42 corrected, 14 same-day rows and route/metric isolation, and canonical names lock on the new code SHA; retain all other existing gates. Accepted old SHA runs not rerun. No weakening of existing workflow or thresholds. One automatic exact-head CI only after implementation; no duplicate dispatch. Retain logs, manifest, hashes, exit codes and independent artifact audit. Any incomplete gate = NOT_ACCEPTED; no Stage8/main/merge/release.
-6. V5 proof was research-only; matching source hash does not prove timing of the integrated version. No new Native, CI or acceptance claimed by this documentation commit.
+## Критерії прийняття окремого майбутнього коміту інтеграції
+1. Статично перевірити точного предка й чистий робочий каталог. Зіставити об’єкти коду, оглянути чотири змінені місця виклику та одноразову ініціалізацію. Зворотним порівнянням звірити виробничий кандидат із відтвореною процедурою V5, явно врахувати вилучення та перейменування маркерів. Підтвердити відсутність діагностичного виводу, змін політики й етапів. Записати SHA256 і дерево вихідного коду кандидата та команди отримання коду й збирання.
+2. Незалежна скінченна перевірка потребує Chapel 2.10.0 з увімкненими перевірками та вичерпного еталона на частково впорядкованій множині появ із weaving_small_exact_oracle.py цієї гілки. Перевірити 137 родин, 991 слово, 1982 напрямки, точний вивід із 1129 рядків із маркером потужності, корінь, обчислення рангу й відновлення за ним, інваріанти стислого зберігання ненульових позицій і розбиття за кандидатами. Додати наявні незалежні перевірки матриці переходів. Результати --fast не зараховувати до прийняття. Недодатні довжини, порожню родину та недопустимі rank0/rank1 відхиляти в ізольованих негативних пробах.
+3. Для повного незалежного вибору перевірити історичний артефакт вибраного рангу 15265091052, ZIP SHA256 7178d5d68bb3dcba8bd823d675aea463b7b9816f24dc199f21301e775cf626e3, або перед заміною еталона незалежно завантажити й перевірити новий 15856633465, походження 15854629668 та ранг GMP. Вимагати точного кореня (22470 біт, зафіксований ROOT_SHA256 з weaving_native_median_evidence_gate.py), контрольної суми вибраного rank0 8e0af63f025b7bd47520a13164a458484687e2c983137dfaec6546cb6e905c22, rank1=rank0+1, усіх 45 довжин, усіх 4244 символів, порядку FIFO і кінцевих residual0/total1. Зіставити з незалежним GMP. Однієї й тієї самої процедури або іншого маршруту API недостатньо.
+4. Перевірити повну структуру й окремий процес публічної функції calendarDate на справжньому виробничому коді з увімкненими перевірками. Для кожного час <=240s, RSS <=524288 KiB, компіляція <=120s (чинний сценарій суворіший за V5 з межею 150s). Без --fast, повторів для вибору успішного результату або спільного кешу між процесами. Записувати тривалість за монотонним годинником, вибіркові значення RSS дерева процесів і за даними системи (OS) піковий RSS, код виходу, статистику CPU та cgroup. Сторожовий процес має примусово завершувати групу процесів. За браку доказів відмовляти в прийнятті. Вимагати 147/0 для структури, п’ять порівнянь дат та 7/0 для API, потім незалежний збіг усіх шести полів розкладу й API (цільовий день, рік, назва та день котлети, назва та день місяця). Докази кореня, рангу та слова отримувати тестовим спостереженням за виробничим маршрутом без додавання виводу stdout до публічного API.
+5. Зберегти початкові перевірки Stage1–5 318/318, Stage6 42/42 з очікуваним RED 26/16, виправлений Stage7 42/42, 14 рядків однакових днів, ізоляцію маршрутів і метрик та незмінність канонічних назв на новому SHA коду. Зберегти решту перевірок. Прийняті запуски старого SHA не повторювати. Не послаблювати наявного процесу чи порогів. Після реалізації лише один автоматичний запуск CI на точному коміті без дублювання. Зберегти журнали, маніфест, контрольні суми, коди виходу та незалежний аудит артефактів. Будь-яка незавершена перевірка означає NOT_ACCEPTED. Без Stage8, зміни main, злиття чи випуску.
+6. Доказ V5 належить до дослідження. Збіг контрольної суми коду не доводить часу виконання інтегрованої версії. Цей документальний коміт не заявляє нового нативного запуску, CI чи прийняття.
 
 
-## 2026-12-04 — source-fresh reference audit and bounded production integration
+## 2026-12-04 — перевірка еталонів на актуальному коді й обмежена виробнича інтеграція
 
-Implementation starts from branch \`Chapel+Українська-мова\`, HEAD
-\`1d92348a0037ff40ae2235de1133058051c50c81\`, parent
-\`ef4b2f2617cf9d4502c887ab3d3874dfc41ac9f2\`. Independently downloaded and
-rehash-verified references:
-- Historical selected-rank artifact 15265091052, ZIP SHA-256
+Реалізацію розпочато з гілки \`Chapel+Українська-мова\`, HEAD
+\`1d92348a0037ff40ae2235de1133058051c50c81\`, батьківський коміт
+\`ef4b2f2617cf9d4502c887ab3d3874dfc41ac9f2\`. Незалежно завантажено еталони й
+повторно обчислено їхні контрольні суми.
+- Історичний артефакт вибраного рангу 15265091052, ZIP SHA-256
   \`7178d5d68bb3dcba8bd823d675aea463b7b9816f24dc199f21301e775cf626e3\`.
-- Source-fresh selected-rank artifact 15856633465, ZIP SHA-256
+- Артефакт вибраного рангу на актуальному коді 15856633465, ZIP SHA-256
   \`36d5b765feeb60ef5866c53d12fab3663b48bb2ffcf700c6090908324647e4b3\`,
-  source \`ef4b2f2617cf9d4502c887ab3d3874dfc41ac9f2\`, Chapel 2.10.0,
-  independent GMP rank PASS, 24 independent dense comparisons; unrank exit 0,
-  84.797254s / 424144 KiB; rank exit 0, 85.894953s / 424216 KiB.
-- Rank bridge artifact 15854629668, ZIP SHA-256
+  вихідний код \`ef4b2f2617cf9d4502c887ab3d3874dfc41ac9f2\`, Chapel 2.10.0,
+  незалежний ранг GMP PASS, 24 незалежні щільні зіставлення, відновлення за рангом із кодом 0,
+  84.797254s / 424144 KiB. Обчислення рангу завершилося кодом 0, 85.894953s / 424216 KiB.
+- Проміжний артефакт обчислення рангу 15854629668, ZIP SHA-256
   \`65873e0b8de31e99a665825f5335979e543a875aa14ab9c0a1e165d536e67c8a\`,
-  same source, exit 0, 11.104465s / 30724 KiB,
-  proof \`NORMATIVE_SELECTION_EQUALS_INDEPENDENT_ARITHMETIC\`.
+  той самий код, код виходу 0, 11.104465s / 30724 KiB,
+  доказ \`NORMATIVE_SELECTION_EQUALS_INDEPENDENT_ARITHMETIC\`.
 
-The two selected-rank ZIPs contain byte-identical 4244-symbol words and
-selected-rank0 SHA-256
+Обидва архіви вибраного рангу містять побайтно однакові слова з 4244 символів і
+мають для вибраного rank0 контрольну суму SHA-256
 \`8e0af63f025b7bd47520a13164a458484687e2c983137dfaec6546cb6e905c22\`.
-The selected word SHA-256 is
+Контрольна сума вибраного слова SHA-256 дорівнює
 \`7093c6c666dc19642d650fe7fd8a9bbe43cd12238ac4f563ebe668d370eacdda\`.
-The independent Python transfer oracle recomputes the 45-month root at 22470
-bits with SHA-256
+Незалежний еталон переходів на Python обчислює для 45 місяців корінь завдовжки 22470
+біт із контрольною сумою SHA-256
 \`925c8a377ab6e61ed5d71f5ca7b7b5b184923308a0b7a27113bbd0085af0c5da\`.
-The word has the exact 45 multiplicities and strictly increasing first/last
-occurrences. These are research references, not production or Stage 6 acceptance.
+Слово має точні 45 кратностей і строго зростаючі позиції перших та останніх
+появ. Ці еталони стосуються дослідження. Прийняття виробничої версії чи етапу 6 вони не підтверджують.
 
-Integration contract: install V5 singleton-forward, bounded forward-window and
-packed-support transpose kernels with exact bigint weights and original
-constrained-state fallback; route exactly three forward sites and one transpose
-site; share one setup between root and unrank; preserve askBowl/seal/chooseRank,
-1-based rank and public counter methods. The production helper returns a value
-record and emits no debug output. A checked test driver observes root/rank/word.
-Checked Chapel 2.10.0 finite/matrix tests exercise production kernels. Full
-structure and public calendarDate are separate checked processes, each with
-240s wall and 512 MiB process-tree/OS RSS caps; compile budget 120s. CPU, wall,
-RSS and cgroup metrics are retained. Static gate requires exact parent, clean
-checkout, unchanged counter record, exact changed-path allowlist and no research
-markers in production. Exact-head CI is pending at commit creation; no Stage 6,
-Stage 8, main, merge or release is authorized by research evidence alone.
+Контракт інтеграції вимагає встановити процедури V5 для прямого переходу з однієї позиції, обмеженого прямого вікна та
+транспонування зі стислим поданням ненульових позицій, точними вагами bigint і початковим
+резервним шляхом для станів з обмеженнями. Передбачено рівно три місця прямого переходу й одне місце транспонування.
+Корінь і відновлення за рангом мають спільну ініціалізацію. Зберегти askBowl/seal/chooseRank,
+ранг від 1 та публічні методи лічильника. Виробнича допоміжна процедура повертає
+запис зі значеннями без діагностичного виводу. Тестова програма з перевірками спостерігає корінь, ранг і слово.
+Скінченні та матричні тести Chapel 2.10.0 з перевірками викликають виробничі процедури. Повна
+структура й публічна функція calendarDate виконуються в окремих процесах з перевірками, кожен із межами
+240s часу й 512 MiB для дерева процесів і системи (OS) за RSS. На компіляцію відведено 120s. Дані CPU, часу,
+RSS і cgroup зберігаються. Статична перевірка вимагає точного батьківського коміту, чистого
+робочого каталогу, незмінного запису лічильника, точного переліку дозволених змін шляхів і відсутності дослідницьких
+маркерів у виробничому коді. На час створення коміту очікується CI для точного коду. Самі дослідницькі докази не дозволяють етапу 6,
+етапу 8, змін main, злиття чи випуску.
 
-## 2026-12-04 — exact-head production integration acceptance
+## 2026-12-04 — прийняття виробничої інтеграції на точному коміті
 
-The isolated production integration was implemented from the source-fresh candidate and accepted on exact HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901 (parent 1d92348a0037ff40ae2235de1133058051c50c81; tree 26c5a49e4b2d3b4ba7037d404fce9a7f78c916e6).
+Ізольовану виробничу інтеграцію реалізовано на основі кандидата з актуальним кодом і прийнято на точному HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901 (батьківський коміт 1d92348a0037ff40ae2235de1133058051c50c81, дерево 26c5a49e4b2d3b4ba7037d404fce9a7f78c916e6).
 
-Run https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/47415289854 completed SUCCESS:
-- verify job 145329252501 SUCCESS;
-- native-stage01 job 145329252627 SUCCESS;
-- gmpy2-research job 145329252655 SUCCESS.
+Запуск https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/47415289854 завершився зі статусом SUCCESS.
+- Завдання verify 145329252501 SUCCESS.
+- Завдання native-stage01 145329252627 SUCCESS.
+- Завдання gmpy2-research 145329252655 SUCCESS.
 
-The exact-head static gate passed with the 9-file allowlist and source SHA-256 0b448af85f9d15f023884fe01cce8e68d10a19929ae8fcfab1e6a6d96f06c250. Checked production kernels, full structure, public calendarDate API and six-field differential passed. Structure: 147 checks / 0 failures, five date comparisons, zero full builds and five structure reuses. API: 7/0. Root: 22470 bits; 45 month lengths sum to 4244; terminal residual=0 and total=1. Root/rank0/word SHA-256 values match the independent references.
+Статична перевірка точного коміту пройшла за переліком із 9 дозволених файлів і SHA-256 вихідного коду 0b448af85f9d15f023884fe01cce8e68d10a19929ae8fcfab1e6a6d96f06c250. Успішно перевірено виробничі процедури з увімкненими перевірками, повну структуру, публічний виклик calendarDate через API і диференційне порівняння за шістьма полями. Для структури отримано 147 перевірок / 0 помилок, п’ять зіставлень дат, жодної повної побудови й п’ять повторних використань структури. Для API отримано 7/0. Корінь має 22470 біт. Сума довжин 45 місяців дорівнює 4244. Кінцеві значення residual=0 і total=1. Контрольні суми кореня, rank0 та слова за SHA-256 збіглися з незалежними еталонами.
 
-Resource evidence:
-- structure: 61.793438991 s, sampled process-tree peak RSS 235968 KiB;
-- calendarDate API: 61.359019517 s, sampled process-tree peak RSS 237544 KiB;
-- both within 240 s and 524288 KiB; checked compiles 8.19 s and 7.78 s.
+Виміряні витрати ресурсів наведено нижче.
+- Для структури 61.793438991 с, вибірковий пік RSS дерева процесів 235968 KiB.
+- Для calendarDate через API 61.359019517 с, вибірковий пік RSS дерева процесів 237544 KiB.
+- Обидва процеси вклалися в 240 с та 524288 KiB. Компіляції з перевірками тривали 8.19 с і 7.78 с.
 
-The Stage 6 expected-red and Stage 7 pass gates also completed on this exact HEAD. Production integration PASS is a separate gate; it does not change Stage 6's CLOSED_EXPECTED_RED state or authorize main/merge/release.
+На тому самому HEAD завершено перевірки очікуваної розбіжності етапу 6 та успішного результату етапу 7. Виробнича інтеграція зі статусом PASS є окремим критерієм. Вона не змінює стану етапу 6 CLOSED_EXPECTED_RED й не дозволяє змінювати main, здійснювати злиття чи випуск.

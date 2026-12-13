@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Незалежний аудит походження first/step і rejection sampling Stage36."""
+"""Незалежна перевірка походження first/step та вибору з відхиленням на Stage36."""
 from pathlib import Path
 from math import factorial
 import sys
@@ -116,7 +116,7 @@ def rank_trace(first, step, n):
 
 def parse(path):
     lines = Path(path).read_text(encoding="utf-8").splitlines()
-    req(lines and lines[-1] == MARKER and lines.count(MARKER) == 1, "Невірний Native-маркер")
+    req(lines and lines[-1] == MARKER and lines.count(MARKER) == 1, "Хибний маркер нативної перевірки")
     streams, years, probes = {}, {}, []
     for line in lines[:-1]:
         f = line.split("|")
@@ -133,7 +133,7 @@ def parse(path):
 
 
 def main():
-    req(len(sys.argv)==2, "Вкажіть шлях до Native-журналу")
+    req(len(sys.argv)==2, "Вкажіть шлях до нативного журналу")
     streams, years, native_probes = parse(sys.argv[1])
     routes = ("YEAR5000", "NEXT1", "NEXT2", "PREV1", "PREV2")
     req(set(streams)==set(routes) and set(years)==set(routes), "Неповний набір маршрутів")
@@ -150,7 +150,7 @@ def main():
         req(rank==reported, f"Невірний ранг {route}")
         live_rejected += rejected
     expected = [(43,1,1),(43,-1,43),(5,1,1),(5,-1,5),(6,1,1),(6,-1,6)]
-    req(native_probes==expected, "Native rejection probes не збігаються")
+    req(native_probes==expected, "Нативні проби з відхиленням не збігаються")
     python_probes=[]
     for n in (43,5,6):
         rem, limit = M%n, (M//n)*n
@@ -158,9 +158,9 @@ def main():
         for step in (1,-1):
             rank, rejected, accepted = rank_trace(M,step,n)
             er, ek, ev = (1,1,1) if step==1 else (n,rem,limit)
-            req((rank,rejected,accepted)==(er,ek,ev), f"Помилка rejection sampling n={n}, step={step}")
+            req((rank,rejected,accepted)==(er,ek,ev), f"Помилка вибору з відхиленням для n={n}, step={step}")
             python_probes.append((n,step,rank))
-    req(python_probes==expected, "Python rejection oracle не збігається з Native")
+    req(python_probes==expected, "Еталон вибору з відхиленням мовою Python відрізняється від нативного результату")
     print(f"STAGE_36_STREAM_ORIGIN_AUDIT=PASS|streams=5/5|live_rejections={live_rejected}|rejection_probes={len(python_probes)}/6")
 
 

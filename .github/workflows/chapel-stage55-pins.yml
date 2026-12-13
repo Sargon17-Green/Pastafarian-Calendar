@@ -1,0 +1,60 @@
+name: Chapel — контроль історичних і перекладених входів
+on:
+  push:
+    branches:
+      - 'qa/chapel-ukrainian-stage55-language-20261213'
+    paths:
+      - '.github/workflows/chapel-stage55-pins.yml'
+permissions:
+  contents: read
+jobs:
+  pins:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Перевірити обидва набори та незмінні докази
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=765503bcdc4d4d4194c410be8424ef55a45d362f
+          out="$RUNNER_TEMP/chapel-pins"
+          mkdir "$out"
+          finish() {
+            rc=$?
+            trap - EXIT
+            printf '%s\n' "$rc" > "$out/runner.exit"
+            (cd "$out" && find . -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 sha256sum > manifest.sha256)
+            exit "$rc"
+          }
+          trap finish EXIT
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          git merge-base --is-ancestor "$base" HEAD
+          printf '%s\n' "$GITHUB_SHA" "$(git rev-parse HEAD^{tree})" "$(git rev-parse HEAD^)" "$base" > "$out/source.txt"
+          test "$(git rev-parse "$base:src")" = 716a5bddc8154fea2a550a26b7f67cdddade9dde
+          test "$(git rev-parse HEAD:src)" = 0c5e7fecb79261ed4606852577c914aafc953691
+          git diff --exit-code "$base" HEAD -- src/SourceLanguageCatalog.chpl CANONICAL_NAMES_LOCK.sha256 docs/STAGE55_EVIDENCE_20261212.json docs/STAGE55_YEAR_WALK.txt docs/STAGE55_UKRAINIAN_TEXT_DELTA.json test/fixtures
+          sha256sum --strict -c CANONICAL_NAMES_LOCK.sha256 > "$out/catalog.log"
+          git diff --no-renames --name-only --diff-filter=M "$base" HEAD | LC_ALL=C sort > "$out/modified.txt"
+          test -z "$(git diff --no-renames --name-only --diff-filter=DRTUXB "$base" HEAD)"
+          test "$(wc -l < "$out/modified.txt")" = 204
+          git diff --no-renames --name-only --diff-filter=A "$base" HEAD | LC_ALL=C sort > "$out/added.txt"
+          cut -c 67- docs/STAGE55_BASE_20261213.sha256 | diff -u "$out/modified.txt" -
+          cut -c 67- docs/STAGE55_QA_20261213.sha256 | diff -u "$out/modified.txt" -
+          mkdir "$RUNNER_TEMP/source-base"
+          git archive "$base" | tar -xf - -C "$RUNNER_TEMP/source-base"
+          (cd "$RUNNER_TEMP/source-base" && sha256sum --strict -c "$GITHUB_WORKSPACE/docs/STAGE55_BASE_20261213.sha256") > "$out/base.log"
+          sha256sum --strict -c docs/STAGE55_QA_20261213.sha256 > "$out/qa.log"
+          git ls-files -z 'test/*.sh' | xargs -0 -n1 bash -n
+          echo 'STAGE55_PIN_PAIRS=PASS|204'
+      - name: Зберегти результат перевірки
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapel-stage55-pins
+          path: ${{ runner.temp }}/chapel-pins/
+          if-no-files-found: error
+          retention-days: 30

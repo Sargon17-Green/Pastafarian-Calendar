@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Bounded, branch-only 4244-symbol median rank/unrank feasibility diagnostic.
+"""Обмежене дослідження ранжування та відновлення медіанного слова з 4244 символів лише в цій гілці.
 
-This is NOT a production implementation and not Stage 6 acceptance. Each
-direction receives an independent 180-second process and 512 MiB RSS ceiling.
-An independent dense recurrence checks selected exact prefix counts. A memory
-safety guard stops at 496 MiB, reporting INCONCLUSIVE (never PASS).
+Дослідницький код не застосовують у виробничому маршруті та для прийняття етапу 6. Для кожного
+напрямку виділено окремий процес з обмеженнями у 180 секунд і 512 МіБ RSS.
+Незалежна щільна рекуренція перевіряє вибрані точні кількості префіксів. При досягненні
+496 МіБ захисний механізм зупиняє виконання з результатом INCONCLUSIVE, без PASS.
 """
 import hashlib
 import resource
@@ -34,14 +34,14 @@ def rss_kib():
 
 def digest_root(root):
     bits = root.bit_length()
-    assert bits == 22470, "unexpected exact root size"
+    assert bits == 22470, "Неочікуваний розмір точного кореня"
     actual = hashlib.sha256(root.to_bytes((bits + 7) // 8, "big")).hexdigest()
-    assert actual == EXPECTED_ROOT_SHA256, "unexpected exact root hash"
+    assert actual == EXPECTED_ROOT_SHA256, "Неочікуваний хеш точного кореня"
 
 
 def check_prefix(state, prefix):
     reference = g.dual.count_prefix(LENGTHS, tuple(prefix))
-    assert reference == int(state.total), ("independent dense prefix mismatch", len(prefix))
+    assert reference == int(state.total), ("Розбіжність незалежного щільного обчислення префікса", len(prefix))
     print("WEAVING_GMP_FULL_GATE_DENSE_CHECKPOINT=" + str(len(prefix)) + ":EQUAL", flush=True)
 
 
@@ -58,7 +58,7 @@ def bounded_phase(mode, word_path):
     result_rank = 0
 
     def alarm(_signal, _frame):
-        raise TimeoutError("full-year phase reached bounded time limit")
+        raise TimeoutError("Для повнорічної фази досягнуто ліміту часу")
 
     print("WEAVING_GMP_FULL_GATE_MODE=" + mode, flush=True)
     print("WEAVING_GMP_FULL_GATE_TARGET=" + str(TARGET), flush=True)
@@ -120,7 +120,7 @@ def bounded_phase(mode, word_path):
                 status = "COMPLETE_UNRANK_ONLY"
             else:
                 assert tuple(completed) == word
-                assert result_rank == median, "reverse rank did not recover median"
+                assert result_rank == median, "Зворотне ранжування не відновило медіану"
                 status = "COMPLETE_RANK_ONLY"
     except TimeoutError:
         status = "INCONCLUSIVE_TIME_BUDGET"
@@ -130,7 +130,7 @@ def bounded_phase(mode, word_path):
         g.dual.sparse_transfer = saved
 
     assert len(completed) >= 6 and dense_checks >= 1, (
-        "regression before minimal independent checkpoint", len(completed), dense_checks, status)
+        "Регресія до мінімальної незалежної контрольної точки", len(completed), dense_checks, status)
     elapsed = time.monotonic() - started
     prefix_digest = hashlib.sha256(",".join(map(str, completed)).encode("ascii")).hexdigest()
     print("WEAVING_GMP_FULL_GATE_STATUS=" + status, flush=True)
@@ -147,7 +147,7 @@ def main():
         bounded_phase(sys.argv[1][2:], Path(sys.argv[2]))
         return
     if len(sys.argv) != 1:
-        raise SystemExit("usage: weaving_gmp_full_year_gate.py [--unrank|--rank wordpath]")
+        raise SystemExit("Запускайте командою weaving_gmp_full_year_gate.py [--unrank|--rank wordpath]")
 
     print("WEAVING_GMP_FULL_GATE_CONTRACT=4244_EXACT_MEDIAN_TWO_ISOLATED_DIRECTIONS", flush=True)
     test_small_exhaustive()

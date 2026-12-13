@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent exact arithmetic oracle for Patch13; no candidate imports."""
+"""Незалежний еталон точної арифметики для Patch13. Код кандидата не імпортується."""
 from pathlib import Path
 import sys
 from stage18_pours_audit import parse_rows
@@ -26,9 +26,9 @@ def main():
     lines = Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()
     for marker in ("NATIVE_EXIT=0", "STAGE_27_PATCH13_GREEN=CONFIRMED"):
         if lines.count(marker) != 1:
-            raise ValueError("missing/duplicate "+marker)
+            raise ValueError("Відсутній або повторений маркер "+marker)
     if any("STAGE_27_UNEXPECTED_FAILURE" in line for line in lines):
-        raise ValueError("Native failure")
+        raise ValueError("Помилка нативної перевірки")
     _, _, _, _, successors, bowls, _, _, _ = expected_records()
     natural = {}
     for c in range(1,7):
@@ -47,7 +47,7 @@ def main():
     assert sum(row[3]>0 for row in tails.values())==14
     for tag, expected, width in (("NATURAL",natural,6),("TAIL",tails,5),("DOMAIN",domains,5)):
         if parse_rows(lines,"STAGE_27_"+tag,2,width)!=expected:
-            raise ValueError(tag+" differential")
+            raise ValueError(tag+" — розбіжність порівняння")
     print("STAGE_27_DIFFERENTIAL_RESULT=PASS")
     print("STAGE_27_ORACLE|natural=36/36|tail=16/16|domains=8/8|scar=13/3|rejected=14|positive=15|negative=21")
 

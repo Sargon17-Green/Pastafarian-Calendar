@@ -4,7 +4,7 @@ root="$(git rev-parse --show-toplevel)"
 cd "$root"
 out="${1:-${RUNNER_TEMP:-$(dirname "$root")}/chapel-stage17-evidence}"
 out="$(realpath -m "$out")"
-case "$out/" in "$root/"*) echo "Stage17 evidence must be outside checkout." >&2; exit 2;; esac
+case "$out/" in "$root/"*) echo "Докази етапу 17 мають бути поза робочим деревом." >&2; exit 2;; esac
 mkdir -p "$out"
 test -z "$(ls -A "$out")"
 scratch="$(mktemp -d)"
@@ -27,10 +27,10 @@ while read -r expected path; do
 done < CANONICAL_NAMES_LOCK.sha256
 echo 'CANONICAL_NAMES_LOCK=PASS' > "$out/verify.log"
 if grep -Fq 'use NormativeOracle' src/MonsterBootstrap.chpl src/Patch08Adapter.chpl src/LegacyPermutationOrder.chpl src/Patch07Adapter.chpl src/Patch06Adapter.chpl src/LegacyVisibleDrop.chpl src/LegacyPrior.chpl; then
-  echo "NormativeOracle must remain test-only." >&2; exit 1
+  echo "Використання NormativeOracle дозволено лише в тестах." >&2; exit 1
 fi
 if grep -E 'hiddenByNearness|priorPatch|hiddenK' src/LegacyPrior.chpl; then
-  echo "LegacyPrior must remain raw visible-only history." >&2; exit 1
+  echo "LegacyPrior має зберігати первісну історію лише видимих крапель." >&2; exit 1
 fi
 grep -Fq 'dropStore[i-back]' src/LegacyPrior.chpl
 grep -Fq 'PATCH07_GRIND_TABLE_WITH_SENTINEL: [0..11]' src/Patch07Adapter.chpl
@@ -52,7 +52,7 @@ timeout --kill-after=10s 60s "$scratch/stage17-patch08" > "$out/native.log" 2>&1
 native_exit=$?
 set -e
 printf 'NATIVE_EXIT=%s\n' "$native_exit" >> "$out/native.log"
-if [[ "$native_exit" -ne 0 ]]; then echo "Stage17 Native must exit 0; received $native_exit." >&2; exit 1; fi
+if [[ "$native_exit" -ne 0 ]]; then echo "Очікуваний код завершення нативної перевірки етапу 17 дорівнює 0. Отримано $native_exit." >&2; exit 1; fi
 grep -Fxq 'STAGE_17_PATCH08_GREEN=PASS' "$out/native.log"
 python3 test/stage17_patch08_audit.py "$out/native.log" > "$out/differential.log"
 grep -Fxq 'STAGE_17_DIFFERENTIAL_RESULT=PASS' "$out/differential.log"

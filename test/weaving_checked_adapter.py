@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Research adapter only. Requires Linux, Chapel 2.10.0, original selected-rank artifact ZIP."""
+"""Дослідницький адаптер. Потрібні Linux, Chapel 2.10.0 і первісний архів ZIP для вибраного рангу."""
 import argparse
 import hashlib
 import json
@@ -37,10 +37,10 @@ def git(*args):
     return subprocess.check_output(["git", *args])
 
 def transform(src):
-    require(src.count(ANCHOR) == 1 and src.count(OLD) == 1, "Source anchors changed")
+    require(src.count(ANCHOR) == 1 and src.count(OLD) == 1, "Змінилися контрольні фрагменти джерела")
     before, tail = src.split(ANCHOR, 1)
     require(tail.count("sparseWeavingTransfer(") == 3 and
-            tail.count("sparseWeavingTranspose(") == 1, "Kernel call sites changed")
+            tail.count("sparseWeavingTranspose(") == 1, "Змінилися місця виклику ядра")
     tail = tail.replace("sparseWeavingTransfer(", "adapterForward(")
     tail = tail.replace("sparseWeavingTranspose(", "researchSparseTransposeWindowed(")
     return before + EXTRA + "\n" + ANCHOR + tail.replace(OLD, NEW)
@@ -94,16 +94,16 @@ def run(argv, out, label, seconds, runtime=True):
 
 def one(lines, key):
     matches = [x[len(key)+1:] for x in lines if x.startswith(key+"=")]
-    require(len(matches) == 1, "Missing or duplicate marker: "+key)
+    require(len(matches) == 1, "Відсутній або повторений маркер "+key)
     return matches[0]
 
 def reference(path):
     raw = path.read_bytes()
-    require(sha(raw) == ZIP_SHA, "Historical selected artifact digest mismatch")
+    require(sha(raw) == ZIP_SHA, "Не збігається контрольна сума історичного артефакту вибору")
     with zipfile.ZipFile(path) as z:
         def member(basename):
             names = [n for n in z.namelist() if n.rsplit("/",1)[-1] == basename]
-            require(len(names) == 1, "Missing/duplicate artifact member: "+basename)
+            require(len(names) == 1, "Відсутній або повторений елемент архіву "+basename)
             return z.read(names[0])
         data = json.loads(member("validated.json"))
         raw_word = member("selected.word")
@@ -113,9 +113,9 @@ def reference(path):
             and data["independent_gmp_rank"] == data["selected_rank0"]
             and data["root_sha256"] == ROOT_SHA256
             and sha(data["selected_rank0"].encode("ascii")) == RANK0_SHA,
-            "Selected reference provenance mismatch")
+            "Не збігається походження еталона вибору")
     word = tuple(map(int, raw_word.decode("ascii").strip().split(",")))
-    require(len(word)==4244 and digest_word(word)==data["witness_sha256"], "Reference word identity")
+    require(len(word)==4244 and digest_word(word)==data["witness_sha256"], "Не збігається еталонне слово")
     verify_fifo_word(MONTH_LENGTHS,word)
     return data, word
 
@@ -138,19 +138,19 @@ def finite_expected(families):
         for i,word in enumerate(words,1):
             lines.append(f"WORD={family};{i};{csv(word)};{i}")
             checks += 2
-    require(len(families)==137 and checks==1982,"Independent finite domain mismatch")
+    require(len(families)==137 and checks==1982,"Розбіжність незалежного скінченного діапазону")
     return lines+[f"FINITE_CHECKS={checks}"]
 
 def full_validate(log, data, word, marker):
     lines=log.read_text(encoding="utf-8").splitlines()
-    require(one(lines,marker)=="PASS", "Missing checked pass")
+    require(one(lines,marker)=="PASS", "Бракує підтвердження успіху перевірки")
     root=int(one(lines,"ADAPTER_ROOT"))
     require(root.bit_length()==22470 and sha(root.to_bytes((root.bit_length()+7)//8,"big"))==ROOT_SHA256,
-            "Canonical root mismatch")
-    require(int(one(lines,"ADAPTER_RANK1"))==int(data["selected_rank0"])+1,"Rank1 mismatch")
-    require(tuple(map(int,one(lines,"ADAPTER_LENGTHS").split(",")))==tuple(MONTH_LENGTHS),"45 lengths mismatch")
+            "Не збігається канонічний корінь")
+    require(int(one(lines,"ADAPTER_RANK1"))==int(data["selected_rank0"])+1,"Не збігається rank1")
+    require(tuple(map(int,one(lines,"ADAPTER_LENGTHS").split(",")))==tuple(MONTH_LENGTHS),"Не збігаються 45 довжин")
     actual=tuple(map(int,one(lines,"ADAPTER_WORD").split(",")))
-    require(actual==word,"Selected word mismatch")
+    require(actual==word,"Не збігається вибране слово")
     verify_fifo_word(MONTH_LENGTHS,actual)
 
 def main():
@@ -164,11 +164,11 @@ def main():
     out=args.outdir.resolve()
     out.mkdir(parents=True,exist_ok=False)
     source_sha=git("rev-parse","HEAD").decode().strip()
-    require(not git("status","--porcelain","--untracked-files=no").strip(),"Dirty tracked source")
+    require(not git("status","--porcelain","--untracked-files=no").strip(),"Незбережені зміни у відстежуваних джерелах")
     for directory in ("src","test"):
         require(not git("diff","--name-only",BASE,"HEAD","--",directory).decode().strip().replace(
             "test/weaving_checked_adapter.py","").replace("test/weaving_adapter_finite.chpl","").strip(),
-            "Unexpected source change from reference base")
+            "Неочікувана зміна джерела відносно еталонної бази")
     original=Path("src/NormativeOracle.chpl").read_text(encoding="utf-8")
     modified=transform(original)
     families=cases()
@@ -184,10 +184,10 @@ def main():
     if args.static_only:
         print("ADAPTER_NATIVE=NOT_RUN")
         return 0
-    require(args.reference_zip is not None,"Reference ZIP required")
+    require(args.reference_zip is not None,"Потрібен еталонний архів ZIP")
     data,word=reference(args.reference_zip)
     version=subprocess.check_output(["chpl","--version"],text=True)
-    require("2.10.0" in version,"Unexpected Chapel version")
+    require("2.10.0" in version,"Неочікувана версія Chapel")
     (out/"chapel-version.txt").write_text(version)
     with tempfile.TemporaryDirectory(prefix="chapel-adapter-") as tmp:
         scratch=Path(tmp)
@@ -200,14 +200,14 @@ def main():
             binary=scratch/name
             ok,_=run(["chpl","-M",scratch/"src","-M",scratch/"test",
                       scratch/"test"/file,"-o",binary],out,name+".compile",150,False)
-            require(ok,name+" checked compilation failed")
+            require(ok,name+" — помилка компіляції з перевірками")
             (out/(name+".binary.sha256")).write_text(sha(binary.read_bytes())+"\n")
             opts={"finite":["--casesInput="+";".join(map(csv,families))],
                   "structure":["--structureOnly=true"],"api":[]}[name]
             ok,log=run([binary,*opts],out,name,240)
-            require(ok,name+" checked execution not accepted")
+            require(ok,name+" — виконання з перевірками не прийнято")
             if name=="finite":
-                require(log.read_text().splitlines()==expected,"Finite exact oracle mismatch")
+                require(log.read_text().splitlines()==expected,"Розбіжність точного скінченного еталона")
                 print("ADAPTER_FINITE_137_1982=PASS",flush=True)
             else:
                 full_validate(log,data,word,{"structure":"YEAR_BOUNDARY_STRUCTURE_RESULT",
@@ -215,7 +215,7 @@ def main():
                 print("ADAPTER_"+name.upper()+"=PASS_RESEARCH_ONLY",flush=True)
         ok,_=run([sys.executable,repo/"test/compare_calendar_date_results.py",
                   out/"structure.stdout",out/"api.stdout"],out,"calendar-differential",30)
-        require(ok,"Structure/API field differential failed")
+        require(ok,"Розбіжність полів структури та API")
     print("ADAPTER_RESULT=PASS_RESEARCH_ONLY")
     print("PRODUCTION_GATE=NOT_ACCEPTED")
     print("STAGE6=NOT_CLAIMED")

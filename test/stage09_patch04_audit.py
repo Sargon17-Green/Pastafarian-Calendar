@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Незалежна перевірка Stage 9 PATCH04 за виведеними Native-рядками."""
+"""Незалежна перевірка Stage 9 PATCH04 за рядками нативного виводу."""
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def build_legacy_rows() -> dict[int, tuple[int, ...]]:
 
 def main() -> int:
     if len(sys.argv) != 2:
-        raise SystemExit("usage: stage09_patch04_audit.py NATIVE_LOG")
+        raise SystemExit("Запускайте командою stage09_patch04_audit.py NATIVE_LOG")
     log = Path(sys.argv[1]).read_text(encoding="utf-8")
     actual_rows: dict[int, tuple[int, ...]] = {}
     legacy_row_2 = None
@@ -53,31 +53,31 @@ def main() -> int:
         if line.startswith("PATCH04_ROW|"):
             parts = line.split("|")
             if len(parts) != 7:
-                raise SystemExit("malformed PATCH04_ROW line")
+                raise SystemExit("Хибний формат рядка PATCH04_ROW")
             index = int(parts[1])
             if index in actual_rows:
-                raise SystemExit(f"duplicate PATCH04_ROW index: {index}")
+                raise SystemExit(f"Повторений індекс PATCH04_ROW {index}")
             actual_rows[index] = tuple(int(value) for value in parts[2:])
         elif line.startswith("STAGE08_ROW2|"):
             parts = line.split("|")
             if len(parts) != 7 or legacy_row_2 is not None:
-                raise SystemExit("malformed or duplicate STAGE08_ROW2 line")
+                raise SystemExit("Хибний або повторений рядок STAGE08_ROW2")
             legacy_row_2 = tuple(int(value) for value in parts[2:])
 
     expected = build_snapshot_rows()
     legacy = build_legacy_rows()
     if set(actual_rows) != set(range(1, 47)):
-        raise SystemExit("Native output must contain each patched row 1..46 exactly once")
+        raise SystemExit("Кожний виправлений рядок 1..46 має бути в нативному виводі рівно раз")
     if actual_rows != expected:
         mismatches = [
             index for index in range(1, 47)
             if actual_rows.get(index) != expected[index]
         ]
-        raise SystemExit(f"independent snapshot mismatch at rows: {mismatches}")
+        raise SystemExit(f"Розбіжність із незалежним знімком у рядках {mismatches}")
     if legacy_row_2 != EXPECTED_LEGACY_ROW_2 or legacy[2] != EXPECTED_LEGACY_ROW_2:
-        raise SystemExit("Stage 8 legacy row 2 scar was not preserved")
+        raise SystemExit("Не збережено історичний дефект рядка 2 етапу 8")
     if expected[2] != (378, 1073, 2375, 6195, 10493):
-        raise SystemExit("independent first snapshot transition is inconsistent")
+        raise SystemExit("Перший перехід незалежного знімка неузгоджений")
 
     divergent_rows = sum(legacy[i] != expected[i] for i in range(1, 47))
     divergent_fields = sum(
@@ -89,7 +89,7 @@ def main() -> int:
         left != right for left, right in zip(legacy[2], expected[2])
     )
     if (divergent_rows, divergent_fields, row2_divergent_fields) != (45, 224, 4):
-        raise SystemExit("Stage 8 expected-red scar changed unexpectedly")
+        raise SystemExit("Неочікувано змінився відтворюваний дефект етапу 8")
 
     print("STAGE_09_INDEPENDENT_AUDIT|rows=46|fields=230|mismatches=0")
     print(

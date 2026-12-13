@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Install exact Chapel 2.10.0
+      - name: Встановити точну версію Chapel 2.10.0
         shell: bash
         run: |
           set -euo pipefail
@@ -30,10 +30,10 @@ jobs:
           sudo timeout --kill-after=10s 300s apt-get update -qq
           sudo timeout --kill-after=10s 1800s apt-get install -y "./$package"
           rm -- "$package"
-      - name: Exact-source research QA and regression
+      - name: Перевірити точний вихідний код і виконати дослідні та регресійні тести
         shell: bash
         run: bash test/run_discovery03_distance_qa.sh "$GITHUB_SHA" "$RUNNER_TEMP/chapel-distance-evidence"
-      - name: Preserve evidence
+      - name: Зберегти докази
         if: always()
         uses: actions/upload-artifact@v4
         with:

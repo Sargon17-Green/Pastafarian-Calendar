@@ -26,7 +26,9 @@ CANONICAL_STAGE52_DISCOVERY26_ACCEPTANCE=ACCEPTED_EXPECTED_RED
 CANONICAL_STAGE53_PATCH26_ACCEPTANCE=ACCEPTED
 CANONICAL_STAGE54_INTEGRATION_ACCEPTANCE=ACCEPTED
 CANONICAL_SEQUENCE_NOTE=Історичні записи Stage37 DISCOVERY19 та Stage38 INTERNAL BOUNDARIES нижче збережено як додаткові дослідження відповідно до рішення 13.
-FOREIGN_LANGUAGE_USAGE=NONE
+FOREIGN_LANGUAGE_USAGE=HISTORICAL_QA_PYTHON_BASH
+PRODUCTION_LANGUAGE=Chapel
+STAGE55_LANGUAGE_SCOPE=OPEN
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
 CROSS_IMPLEMENTATION_ARTIFACTS_USED=NO
 CROSS_IMPLEMENTATION_HASH_CHECKS=NO
@@ -62,7 +64,7 @@ STAGE_03_STATE=CLOSED_PASS
 STAGE_03_FIX_APPLIED=YES_VERIFIED_NATIVE
 STAGE_03_LEGACY_SCAR_PRESERVED=YES
 STAGE_03_PRODUCTION_ROUTE=makePatch01Context
-STAGE_03_ACCEPTANCE=Native Patch01 tests; Stage02 regression; Stage01 regression; canonical names verify
+STAGE_03_ACCEPTANCE=Нативні тести Patch01, регресії Stage02 та Stage01, перевірка канонічних назв
 STAGE_03_NATIVE_COMPILER=Chapel 2.10.0
 STAGE_03_NATIVE_TESTS=115/115
 STAGE_03_REGRESSION_STAGE02_TESTS=27/27
@@ -76,7 +78,7 @@ STAGE_04_STATE=CLOSED_PASS
 STAGE_04_LEGACY_SCAR=oldDayTag_ignores_foundation_day_parity
 STAGE_04_PRODUCTION_ROUTE=makeDiscovery02Context
 STAGE_04_FIX_APPLIED=NO
-STAGE_04_ACCEPTANCE=Native stage04 tests for foundation F-2..F+2, exactly 3 normative divergences, >256-bit inputs, route isolation, Stage01-03 regression and canonical names verify
+STAGE_04_ACCEPTANCE=Нативні тести stage04 для днів заснування F-2..F+2, рівно 3 розбіжності з нормою, вхідні дані завдовжки >256 бітів, ізоляція маршрутів, регресії Stage01-03 і перевірка канонічних назв
 STAGE_04_NATIVE_COMPILER=Chapel 2.10.0
 STAGE_04_NATIVE_TESTS=48/48
 STAGE_04_REGRESSION_STAGE03_TESTS=115/115
@@ -89,13 +91,13 @@ STAGE_05_AUTHORIZED=YES
 STAGE_05_PATCH=02
 STAGE_05_STATE=CLOSED_PASS
 STAGE_05_LEGACY_SCAR_PRESERVED=YES
-STAGE_05_REQUIRED_CORRECTION=Odd day-tag parity for d>=FOUNDATION_DAY, while preserving oldDayTag and all previous routes
+STAGE_05_REQUIRED_CORRECTION=Непарність мітки дня для d>=FOUNDATION_DAY зі збереженням oldDayTag та всіх попередніх маршрутів
 STAGE_05_PLANNED_ROUTE=makePatch02Context
 STAGE_05_FIX_APPLIED=YES_VERIFIED_NATIVE
-STAGE_05_ACCEPTANCE=Adapter fixes F,F+1,F+2 without changing F-2,F-1; huge positive/negative day values >256 bits; original discovery remains demonstrably defective; independent route isolation and native Stage01-04 regressions plus verify
+STAGE_05_ACCEPTANCE=Адаптер виправляє F,F+1,F+2 без зміни F-2,F-1. Перевіряємо великі додатні й від’ємні значення дня завдовжки >256 бітів, відтворення первісного дефекту, незалежну ізоляцію маршрутів, нативні регресії Stage01-04 та verify
 
 STAGE_05_PRODUCTION_ROUTE=makePatch02Context
-STAGE_05_IMPLEMENTATION=Patch02Adapter adds 1 only from FOUNDATION_DAY onward; LegacyDayTag and previous routes unchanged
+STAGE_05_IMPLEMENTATION=Patch02Adapter додає 1 лише починаючи з FOUNDATION_DAY. LegacyDayTag та попередні маршрути не змінено
 STAGE_05_TEST_SCRIPT=bash test/run_stage05_tests.sh
 STAGE_05_NATIVE_RESULT=PASS
 STAGE_05_CLOSURE=CLOSED_PASS
@@ -108,7 +110,7 @@ STAGE_05_REGRESSION_STAGE01_TESTS=51/51
 STAGE_05_CANONICAL_NAMES_LOCK=PASS
 STAGE_05_NATIVE_CI_HEAD=6b91cce0bf2d5f36e05b9d242f09c3004d7599b5
 STAGE_05_NATIVE_CI_RUN=https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/41097490914
-STAGE_05_NEXT_ACTION=Stage 6 CLOSED_EXPECTED_RED and Stage 7 CLOSED_PASS; Stage 8 DISCOVERY04 is authorized and in progress.
+STAGE_05_NEXT_ACTION=Stage 6 CLOSED_EXPECTED_RED і Stage 7 CLOSED_PASS. Stage 8 DISCOVERY04 дозволено, робота триває.
 
 STAGE_06_AUTHORIZED=YES
 STAGE_06_DISCOVERY=03
@@ -116,9 +118,9 @@ STAGE_06_STATE=CLOSED_EXPECTED_RED
 STAGE_06_LEGACY_SCAR=oldDistance_abs_difference_of_Patch02_day_tags
 STAGE_06_PRODUCTION_ROUTE=makeDiscovery03Context
 STAGE_06_FIX_APPLIED=NO
-STAGE_06_ACCEPTANCE=Native Stage06 expected-red regression (42 directed cases; 26 inclusive-chronology divergences; 16 controls); Stage01-05 regressions 318/318; canonical names lock; independent Python audit
+STAGE_06_ACCEPTANCE=Нативна регресія Stage06 з очікуваною помилкою (42 спрямовані випадки, 26 розбіжностей за включного підрахунку днів, 16 контрольних випадків), регресії Stage01-05 318/318, захист канонічних назв, незалежний аудит на Python
 STAGE_06_NATIVE_RESULT=PASS_EXPECTED_RED
-STAGE_06_NEXT_ACTION=Closed on exact HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901; preserve the expected historical divergence; Stage 7 is separately accepted.
+STAGE_06_NEXT_ACTION=Закрито на точному HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901. Зберегти очікувану історичну розбіжність. Stage 7 прийнято окремо.
 
 STAGE_06_NATIVE_CI_HEAD=9d12944f78bed5f667cc13c0a6f4de87cadc5901
 STAGE_06_NATIVE_CI_RUN=https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/47415289854
@@ -131,7 +133,7 @@ STAGE_07_PATCH=03
 STAGE_07_STATE=CLOSED_PASS
 STAGE_07_FIX_APPLIED=YES_VERIFIED_NATIVE
 STAGE_07_LEGACY_SCAR_PRESERVED=YES
-STAGE_07_ACCEPTANCE=Native 42/42; Stage06 EXPECTED_RED preserved; 26 historical divergences; 16 controls; reversal and same-day=1; route/metric isolation; canonical names lock
+STAGE_07_ACCEPTANCE=Нативні перевірки 42/42, збережено Stage06 EXPECTED_RED, 26 історичних розбіжностей і 16 контрольних випадків, зворотний напрямок та same-day=1, ізоляція маршрутів і метрик, захист канонічних назв
 STAGE_07_NATIVE_COMPILER=Chapel 2.10.0
 STAGE_07_NATIVE_TESTS=42/42
 STAGE_07_NATIVE_CI_HEAD=9d12944f78bed5f667cc13c0a6f4de87cadc5901
@@ -144,19 +146,19 @@ PRODUCTION_INTEGRATION_GATE=PASS
 PRODUCTION_INTEGRATION_HEAD=9d12944f78bed5f667cc13c0a6f4de87cadc5901
 PRODUCTION_INTEGRATION_SOURCE_SHA256=0b448af85f9d15f023884fe01cce8e68d10a19929ae8fcfab1e6a6d96f06c250
 PRODUCTION_INTEGRATION_CI_RUN=https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/47415289854
-PRODUCTION_INTEGRATION_STRUCTURE=147/0; 5 calendarDate comparisons; 0 full builds; 5 structure reuses
-PRODUCTION_INTEGRATION_API=7/0; six-field differential PASS
-PRODUCTION_INTEGRATION_WEAVING=45 months; 4244 symbols; root 22470 bits; terminal residual=0; total=1
-PRODUCTION_INTEGRATION_RESOURCE_LIMITS=structure 61.793s/235968KiB; API 61.359s/237544KiB; each <=240s/512MiB
+PRODUCTION_INTEGRATION_STRUCTURE=147/0, 5 порівнянь calendarDate, 0 повних побудов, 5 повторних використань структури
+PRODUCTION_INTEGRATION_API=7/0, диференціальне порівняння шести полів PASS
+PRODUCTION_INTEGRATION_WEAVING=45 місяців, 4244 символи, кореневе значення завдовжки 22470 бітів, кінцеві показники residual=0 та total=1
+PRODUCTION_INTEGRATION_RESOURCE_LIMITS=Структура 61.793s/235968KiB, API 61.359s/237544KiB, для кожного <=240s/512MiB
 STAGE_08_AUTHORIZED=YES
 STAGE_08_DISCOVERY=04
 STAGE_08_STATE=CLOSED_EXPECTED_RED
 STAGE_08_LEGACY_SCAR=mutateStonesWrong_sequential_in_place_updates
 STAGE_08_PRODUCTION_ROUTE=makeDiscovery04Context->getStoneTableThroughLegacyBuilder
 STAGE_08_FIX_APPLIED=NO
-STAGE_08_ACCEPTANCE=Chapel 2.10.0; 46-row legacy builder; row2 has 4/5 divergences; test-only snapshot oracle; Stage01-07 regressions; canonical names lock; production integration preserved
+STAGE_08_ACCEPTANCE=Chapel 2.10.0, старий побудовник на 46 рядків, для row2 зафіксовано 4/5 розбіжностей, еталон за знімком лише для тестів, регресії Stage01-07, захист канонічних назв, збережено виробничу інтеграцію
 STAGE_08_NATIVE_RESULT=PASS_EXPECTED_RED
-STAGE_08_NEXT_ACTION=Stage 8 remains CLOSED_EXPECTED_RED; Stage 9 Patch04 is CLOSED_PASS. Stage 10 DISCOVERY05 is now authorized and implemented; await its exact-head Native expected-red gate.
+STAGE_08_NEXT_ACTION=Stage 8 залишається CLOSED_EXPECTED_RED. Stage 9 Patch04 має статус CLOSED_PASS. Stage 10 DISCOVERY05 дозволено й реалізовано. Очікується нативна перевірка відтворення помилки на точному коміті.
 
 STAGE_08_ATTEMPT_1_RUN=47440508391
 STAGE_08_ATTEMPT_1_HEAD=34ccc4e6dea97b6443c53c7ed4ad58ca2d94de72
@@ -164,8 +166,8 @@ STAGE_08_ATTEMPT_1_RESULT=RUNNER_PREFLIGHT_FAILED_BEFORE_NATIVE
 STAGE_08_ATTEMPT_1_ARTIFACT_ID=15898470391
 STAGE_08_ATTEMPT_1_ARTIFACT_SHA256=1bf2403915e2889ad2fc496b5321c83db1908ff0c1c57dc2fc9a4e81159d1ec1
 STAGE_08_NATIVE_EXECUTED=NO
-STAGE_08_FAILURE_CAUSE=Attempt1: outer tee wrote untracked log in checkout. Attempt2: late git-status preflight also saw legitimate untracked Stage01-07 workflow logs and release metadata; Native still NOT_RUN.
-STAGE_08_HARNESS_FIX=Verify clean checkout immediately after checkout before generated files; Stage08 runner checks tracked diffs only and writes evidence outside checkout.
+STAGE_08_FAILURE_CAUSE=Спроба 1. Зовнішня команда tee записала невідстежуваний журнал у робочу копію. Спроба 2. Запізніла перевірка git-status виявила також передбачені невідстежувані журнали Stage01-07 і метадані випуску. Стан Native досі NOT_RUN.
+STAGE_08_HARNESS_FIX=Перевіряти чистоту робочої копії одразу після отримання, до створення файлів. Виконавець Stage08 перевіряє лише зміни відстежуваних файлів і записує докази поза робочою копією.
 
 STAGE_08_ATTEMPT_2_RUN=47441159978
 STAGE_08_ATTEMPT_2_HEAD=c4f09662b704063e804da7c365b96b3488692292
@@ -173,24 +175,24 @@ STAGE_08_ATTEMPT_2_RESULT=RUNNER_PREFLIGHT_FAILED_BEFORE_NATIVE
 STAGE_08_ATTEMPT_2_ARTIFACT_ID=15899006264
 STAGE_08_ATTEMPT_2_ARTIFACT_SHA256=8ea4e4adc0c90ed15ce13a4cb8a91c2a8d5a459b4efff282fab994c42add7d34
 STAGE_08_ATTEMPT_2_NATIVE_EXECUTED=NO
-STAGE_08_ATTEMPT_2_FAILURE_CAUSE=Late git-status check ran after Stage01-07 and package metadata had created expected untracked workflow outputs in checkout; Native compile was not reached.
+STAGE_08_ATTEMPT_2_FAILURE_CAUSE=Перевірка git-status відбулася після того, як Stage01-07 і підготовка метаданих пакета вже створили в робочій копії передбачені невідстежувані файли. До нативної компіляції справа не дійшла.
 
 STAGE_08_NATIVE_HEAD=ba449af8b3c5956a288760a14afc4f47ceeb05df
 STAGE_08_NATIVE_RUN=47441727944
 STAGE_08_NATIVE_JOB=145420898032
-STAGE_08_NATIVE_STEP=Execute Stage 8 Discovery 04 expected-red Native regression; completed SUCCESS
+STAGE_08_NATIVE_STEP=Крок «Execute Stage 8 Discovery 04 expected-red Native regression» завершено зі статусом SUCCESS
 STAGE_08_NATIVE_JOB_STATUS=COMPLETED_SUCCESS
 STAGE_08_NATIVE_ARTIFACT_ID=15897407812
 STAGE_08_NATIVE_ARTIFACT_SHA256=be63ac7d01f606a492c29cb4b463142099806c5054bc43050ea720482a124105
 STAGE_08_NATIVE_COMPILER=Chapel 2.10.0
 STAGE_08_NATIVE_CHECKS=30
-STAGE_08_NATIVE_COUNTS=46 rows; 45 divergent rows; 224 divergent fields; row2=4
+STAGE_08_NATIVE_COUNTS=46 рядків, 45 рядків і 224 поля з розбіжностями, row2=4
 STAGE_08_NATIVE_EXIT=1_EXPECTED
 STAGE_08_RUNNER_EXIT=0
-STAGE_08_NATIVE_MANIFEST=7/7; CRC PASS; source HEAD/tree exact
+STAGE_08_NATIVE_MANIFEST=7/7, CRC PASS, точний збіг HEAD і дерева джерел
 STAGE_08_CANONICAL_NAMES_LOCK=PASS
 STAGE_08_PRODUCTION_ORACLE_ISOLATION=PASS
-STAGE_08_ACCEPTANCE_SCOPE=Run 47441727944: native-stage01 145420898032, verify 145420898210 and gmpy2-research 145420897701 all COMPLETED_SUCCESS; Stage08 expected-red Native artifact 15897407812 SHA256 be63ac7d01f606a492c29cb4b463142099806c5054bc43050ea720482a124105; CRC/manifest7/7; 30 checks; 46 rows; 45 divergent rows; 224 divergent fields; row2=4/5; Native exit1 expected; runner0
+STAGE_08_ACCEPTANCE_SCOPE=Запуск 47441727944. Усі завдання native-stage01 145420898032, verify 145420898210 і gmpy2-research 145420897701 завершено зі статусом COMPLETED_SUCCESS. Нативний артефакт очікуваної помилки Stage08 15897407812 SHA256 be63ac7d01f606a492c29cb4b463142099806c5054bc43050ea720482a124105, CRC і маніфест 7/7, 30 перевірок, 46 рядків, 45 рядків і 224 поля з розбіжностями, row2=4/5, очікуваний Native exit1, runner0
 STAGE_09_STATE=CLOSED_PASS
 STAGE_09_KIND=PATCH
 STAGE_09_PATCH=04
@@ -215,30 +217,30 @@ STAGE_09_NATIVE_COMPILER=Chapel 2.10.0
 STAGE_09_NATIVE_EXIT=0
 STAGE_09_RUNNER_EXIT=0
 STAGE_09_CHECKS=72
-STAGE_09_DIFFERENTIAL=46/46 rows; 230/230 fields; 0 mismatches; independent Python oracle PASS
-STAGE_09_STAGE08_SCAR=45 divergent rows; 224 divergent fields; row2=4/5
+STAGE_09_DIFFERENTIAL=46/46 рядків, 230/230 полів, 0 розбіжностей, незалежний еталон на Python PASS
+STAGE_09_STAGE08_SCAR=45 рядків і 224 поля з розбіжностями, row2=4/5
 STAGE_09_CANONICAL_NAMES_LOCK=PASS
 STAGE_09_PRODUCTION_ORACLE_ISOLATION=PASS
-STAGE_09_ACCEPTANCE=Exact-head Native step SUCCESS; Stage01-08 regressions SUCCESS; 46-row/230-field differential GREEN; Stage08 expected-red scar preserved; artifact independently rehashed and manifest verified
+STAGE_09_ACCEPTANCE=Нативний крок на точному коміті SUCCESS, регресії Stage01-08 SUCCESS, порівняння 46 рядків і 230 полів GREEN. Історичну помилку Stage08 збережено. Хеш артефакту незалежно перераховано, маніфест перевірено
 STAGE_09_FIRST_ATTEMPT_RUN=47496150673
-STAGE_09_FIRST_ATTEMPT_RESULT=Native runner and independent differential PASS; workflow wrapper failed only because printf emitted a literal escaped newline; fixed by workflow-only commit a2272b52cefea43f1e8301527291527f27440b8e
-STAGE_09_NEXT_ACTION=Stage 10 DISCOVERY05 and Stage 11 Patch05 are now accepted/under validation as recorded below. No Stage12 before Stage11 acceptance; no main/merge/release.
+STAGE_09_FIRST_ATTEMPT_RESULT=Нативний виконавець і незалежне порівняння PASS. Обгортка завершилася помилкою лише через те, що printf вивів екрановане позначення нового рядка буквально. Коміт a2272b52cefea43f1e8301527291527f27440b8e виправив тільки сценарій автоматизації
+STAGE_09_NEXT_ACTION=Stage 10 DISCOVERY05 і Stage 11 Patch05 відповідно прийнято та передано на перевірку, як зазначено нижче. Не починати Stage12 до прийняття Stage11. Не змінювати main, не зливати й не випускати.
 
 ## Етап 9 — Patch 04 (CLOSED_PASS)
 
-Patch04Adapter.stonePatch фіксує snapshot п'яти каменів до виклику mutateStonesWrong на окремій копії. Після legacy-виклику всі п'ять полів перезаписуються лише з початкового snapshot через SAVE. getStoneTableThroughPatch04Builder створює окрему 46-рядкову виправлену таблицю. Старий mutateStonesWrong і getStoneTableThroughLegacyBuilder не змінені; makePatch04Context зберігає таблицю Stage 8 та додає окремі status/phase, trace і спостережну метрику.
+Patch04Adapter.stonePatch фіксує знімок п'яти каменів до виклику mutateStonesWrong на окремій копії. Після виклику старої процедури всі п'ять полів перезаписуються лише з початкового знімка через SAVE. getStoneTableThroughPatch04Builder створює окрему виправлену таблицю з 46 рядків. Старі mutateStonesWrong і getStoneTableThroughLegacyBuilder не змінено. makePatch04Context зберігає таблицю Stage 8 та додає окремі поля status/phase, журнал trace і спостережну метрику.
 
-Точний Native HEAD: a2272b52cefea43f1e8301527291527f27440b8e; tree 4861cb3a78e95e6cfa8f11aeb60d33364ef3eadc. Run 47496376142, Native job145600305896, Stage9 step COMPLETED_SUCCESS; verify145600306135 SUCCESS. Chapel 2.10.0, 72 checks, Native exit0, runner0. Артефакт15921948645 SHA256 c6eb0593aa71d3e15359ce69e28523f9cb6115db8adb83cc66bf7725a46dc776, ZIP CRC PASS, manifest7/7, source/tree exact. Differential: 46/46 rows, 230/230 fields, 0 mismatches מול test-only NormativeOracle та незалежний Python oracle. Stage8 scar збережено: 45 divergent rows, 224 divergent fields, row2=4/5. Stage1–8 regressions та canonical names lock пройшли.
+Точний HEAD нативної перевірки a2272b52cefea43f1e8301527291527f27440b8e, дерево 4861cb3a78e95e6cfa8f11aeb60d33364ef3eadc. Запуск 47496376142, нативне завдання 145600305896, крок Stage9 COMPLETED_SUCCESS, verify145600306135 SUCCESS. Chapel 2.10.0, 72 перевірки, Native exit0, runner0. Артефакт 15921948645 SHA256 c6eb0593aa71d3e15359ce69e28523f9cb6115db8adb83cc66bf7725a46dc776, ZIP CRC PASS, маніфест 7/7, точний збіг джерел і дерева. У 46/46 рядках і 230/230 полях виявлено 0 розбіжностей із тестовим NormativeOracle та незалежним еталоном на Python. Історичну помилку Stage8 збережено у 45 рядках і 224 полях, row2=4/5. Регресії Stage1–8 і перевірку захисту канонічних назв пройдено.
 
-Run 47496376142 завершився COMPLETED/SUCCESS; native-stage01 job145600305896, verify145600306135 і gmpy2-research145600306144 — COMPLETED/SUCCESS. Stage9 прийнято. Stage10 DISCOVERY05 авторизовано та відкрито; exact-head Native gate очікує CI. Main/merge/release не виконувалися.
+Запуск 47496376142 завершився зі статусом COMPLETED/SUCCESS. Завдання native-stage01 145600305896, verify145600306135 і gmpy2-research145600306144 мають статус COMPLETED/SUCCESS. Stage9 прийнято. Stage10 DISCOVERY05 дозволено та відкрито. Очікується нативна перевірка точного коміту в CI. Змін у main, злиття чи випуску не було.
 STAGE_10_AUTHORIZED=YES
 STAGE_10_KIND=DISCOVERY
 STAGE_10_DISCOVERY=05
 STAGE_10_STATE=CLOSED_EXPECTED_RED
-STAGE_10_LEGACY_SCAR=LEGACY_HIDDEN_COEFF_REVERSED read directly by near-first index without near/far translation
+STAGE_10_LEGACY_SCAR=LEGACY_HIDDEN_COEFF_REVERSED читається безпосередньо за індексом від найближчої краплі без перерахунку між ближнім і дальнім краями
 STAGE_10_PRODUCTION_ROUTE=makeDiscovery05Context->LegacyHiddenDrops.buildHiddenDropsWithLegacyReversedCoefficients
 STAGE_10_FIX_APPLIED=NO
-STAGE_10_ACCEPTANCE=Chapel 2.10.0; four directed input pairs; seven hidden drops per pair; 6/7 coefficient divergences and middle k=4 control per pair; 24/28 total divergences; independent Python oracle; Stage01-09 regressions; canonical names lock; production oracle isolation
+STAGE_10_ACCEPTANCE=Chapel 2.10.0, чотири спрямовані пари входів, по сім прихованих крапель. У кожній парі 6/7 розбіжностей коефіцієнтів і контроль посередині при k=4. Разом 24/28 розбіжностей, незалежний еталон на Python, регресії Stage01-09, захист канонічних назв, ізоляція еталона від виробничого коду
 STAGE_10_NATIVE_RESULT=PASS_EXPECTED_RED
 STAGE_10_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB
 STAGE_10_BASE_HEAD=ced2d6ba8fc6bbb61959203cb10b6bceea175ec3
@@ -251,7 +253,7 @@ STAGE_10_ATTEMPT_1_RESULT=COMPILE_SYNTAX_FAILURE_BEFORE_NATIVE
 STAGE_10_ATTEMPT_1_ARTIFACT_ID=15923397610
 STAGE_10_ATTEMPT_1_ARTIFACT_SHA256=56bd1f4936e3a2956035d72f50a682d8b27f2b78279663e41e5c30a184b17ae5
 STAGE_10_ATTEMPT_1_NATIVE=NOT_RUN
-STAGE_10_ATTEMPT_1_CAUSE=Chapel test used reserved identifier index in select functions and had one unmatched closing brace after a single-statement for loop; production modules parsed without reported errors
+STAGE_10_ATTEMPT_1_CAUSE=У тесті Chapel функції вибору використовували зарезервований ідентифікатор index, а після циклу for з однією інструкцією стояла зайва закривна фігурна дужка. Під час розбору виробничих модулів помилок не виявлено
 
 STAGE_10_ATTEMPT_2_RUN=47498620520
 STAGE_10_ATTEMPT_2_HEAD=4d73654272df7fd17e9157e6d1486463b3619d8d
@@ -281,11 +283,11 @@ STAGE_10_INDEPENDENT_PYTHON_AUDIT=PASS
 STAGE_11_STATE=CLOSED_PASS
 STAGE_11_KIND=PATCH
 STAGE_11_PATCH=05
-STAGE_11_CORRECTION=coeffForHidden(k) reads LEGACY_HIDDEN_COEFF_REVERSED[8-k]; makeHiddenPatched builds a separate corrected hidden array
-STAGE_11_ACCEPTANCE=Four input pairs; patched hidden outputs 28/28 match normative; Stage10 legacy outputs remain 24/28 divergent with 4 controls; independent Python oracle; Stage01-10 regressions; canonical names lock; production oracle isolation
+STAGE_11_CORRECTION=coeffForHidden(k) читає LEGACY_HIDDEN_COEFF_REVERSED[8-k], а makeHiddenPatched створює окремий виправлений масив прихованих крапель
+STAGE_11_ACCEPTANCE=Чотири пари входів, виправлені приховані значення 28/28 збігаються з нормативними. Для старих результатів Stage10 збережено 24/28 розбіжностей із 4 контрольними збігами. Незалежний еталон на Python, регресії Stage01-10, захист канонічних назв, ізоляція еталона від виробничого коду
 STAGE_11_NATIVE_RESULT=PASS
 STAGE_11_BASE_HEAD=e40efe736f0355531b7ff0ea4ea3c20b753dda8d
-STAGE_11_NEXT_ACTION=Stage12 DISCOVERY06 implemented; exact-head Native expected-red gate and independent audit pending.
+STAGE_11_NEXT_ACTION=Stage12 DISCOVERY06 реалізовано. Очікуються нативна перевірка відтворення помилки на точному коміті й незалежний аудит.
 
 STAGE_10_VERIFY_JOB=145607321195_COMPLETED_SUCCESS
 STAGE_10_GMP_JOB=145607321385_COMPLETED_SUCCESS
@@ -293,13 +295,13 @@ STAGE_10_ARTIFACT_ZIP_CRC=PASS
 STAGE_10_ARTIFACT_SHA256_RECOMPUTED=PASS
 STAGE_10_INDEPENDENT_RECOMPUTE=PASS
 STAGE_10_NATIVE_CHECKS=124
-STAGE_10_NATIVE_STEP=Execute Stage 10 Discovery 05 expected-red Native regression; completed SUCCESS
-STAGE_10_RUNNER_EVIDENCE=compile PASS; Chapel2.10.0; canonical names PASS; production oracle isolation PASS; Native exit1 expected; runner0
+STAGE_10_NATIVE_STEP=Крок «Execute Stage 10 Discovery 05 expected-red Native regression» завершено зі статусом SUCCESS
+STAGE_10_RUNNER_EVIDENCE=Компіляція PASS, Chapel2.10.0, канонічні назви PASS, ізоляція еталона від виробничого коду PASS, очікуваний Native exit1, runner0
 STAGE_11_AUTHORIZED_BY_SEQUENCE=YES
 STAGE_11_PRODUCTION_ROUTE=makePatch05Context->Patch05Adapter.buildHiddenWithBackwardStorage
-STAGE_11_LEGACY_SCAR_PRESERVATION=Stage10 discovery05HiddenStorage unchanged
+STAGE_11_LEGACY_SCAR_PRESERVATION=У Stage10 процедуру discovery05HiddenStorage не змінено
 
-STAGE_10_NEXT_ACTION=Stage10 CLOSED_EXPECTED_RED with independently verified 28 values, 24 divergences and 4 controls. Stage11 PATCH05 is implemented; exact-head CI run47499354138 is in progress.
+STAGE_10_NEXT_ACTION=Stage10 CLOSED_EXPECTED_RED. Незалежно перевірено 28 значень, 24 розбіжності й 4 контрольні випадки. Stage11 PATCH05 реалізовано, триває перевірка точного коміту в CI, запуск 47499354138.
 STAGE_11_IMPLEMENTATION_HEAD=349395aa93c321598662b9a88ffdcdded03ebdd3
 STAGE_11_CI_RUN=47499977348
 STAGE_11_CI_STATUS=STAGE11_STEP_COMPLETED_SUCCESS; OVERALL_RUN_IN_PROGRESS_ON_RESEARCH_ONLY_TAIL
@@ -312,7 +314,7 @@ STAGE_11_ATTEMPT_1_RESULT=COMPILE_SYNTAX_FAILURE_BEFORE_NATIVE
 STAGE_11_ATTEMPT_1_ARTIFACT_ID=15924231263
 STAGE_11_ATTEMPT_1_ARTIFACT_SHA256=f02938d256234a2f785c93840bf243a0ea1e916fa1f71a5ef4204327da46077d
 STAGE_11_ATTEMPT_1_NATIVE=NOT_RUN
-STAGE_11_ATTEMPT_1_CAUSE=Missing do after for k in 1..7 in testRouteIsolation; compile errors at lines 133,173,186 were parser cascade; production adapter and oracle-isolation checks reported no errors
+STAGE_11_ATTEMPT_1_CAUSE=У testRouteIsolation пропущено do після for k in 1..7. Помилки компіляції у рядках 133,173,186 були наслідками цієї помилки розбору. Перевірки виробничого адаптера й ізоляції еталона не виявили помилок
 
 STAGE_11_ATTEMPT_2_RUN=47499655366
 STAGE_11_ATTEMPT_2_HEAD=d28d61f9f4dc50c21918739308c8ad8164f07e2c
@@ -321,7 +323,7 @@ STAGE_11_ATTEMPT_2_STATUS=COMPLETED_COMPILE_FAILURE_BEFORE_NATIVE
 STAGE_11_ATTEMPT_2_NATIVE=NOT_RUN
 STAGE_11_ATTEMPT_2_ARTIFACT_ID=15924446329
 STAGE_11_ATTEMPT_2_ARTIFACT_SHA256=549b33db613d5e6f078d62fcdda9ef7afa677694828eacaf1e0e37de8104ac82
-STAGE_11_ATTEMPT_2_FAILURE=metrics loop used do while closed with }; compiler parser cascade at lines136,173,186. Corrected test-only loop delimiter to {.
+STAGE_11_ATTEMPT_2_FAILURE=У циклі метрик використали do і закрили цикл дужкою }. Це спричинило каскад помилок розбору на рядках 136,173,186. У тесті початок тіла циклу виправлено на {.
 
 STAGE_11_ATTEMPT_3_RUN=47499977348
 STAGE_11_ATTEMPT_3_HEAD=349395aa93c321598662b9a88ffdcdded03ebdd3
@@ -349,19 +351,19 @@ STAGE_11_CANONICAL_NAMES_LOCK=PASS
 STAGE_11_PRODUCTION_ORACLE_ISOLATION=PASS
 STAGE_11_STAGE01_10_REGRESSIONS=PASS
 STAGE_11_INDEPENDENT_PYTHON_AUDIT=PASS
-STAGE_11_ACCEPTANCE=Exact-head Native Stage11 step SUCCESS; 140 checks; patched 28/28; Stage10 scar preserved 24/4; independent Python PASS; artifact CRC/manifest and canonical names lock PASS
+STAGE_11_ACCEPTANCE=Нативний крок Stage11 на точному коміті SUCCESS, 140 перевірок, виправлено 28/28, збережено історичні результати Stage10 24/4, незалежне порівняння на Python PASS, CRC і маніфест артефакту та захист канонічних назв PASS
 STAGE_11_NEXT_STAGE=12_DISCOVERY06
 STAGE_11_SOURCE_HEAD=349395aa93c321598662b9a88ffdcdded03ebdd3
 STAGE_12_STATE=CLOSED_EXPECTED_RED
 STAGE_12_KIND=DISCOVERY
 STAGE_12_DISCOVERY=06
-STAGE_12_CONTRACT=legacyPrior(dropStore,i,back) reads visible dropStore[i-back] only; slots 0,-2,-6 return missing; one valid production probe i=2/back=1/slot1 reads corrected Patch05 hidden1; no hidden fallback or priorPatch.
+STAGE_12_CONTRACT=legacyPrior(dropStore,i,back) читає лише видиму краплю dropStore[i-back]. Позиції 0,-2,-6 повертають missing. Одна допустима виробнича проба i=2/back=1/slot1 читає виправлену в Patch05 краплю hidden1. Немає резервного переходу до прихованих крапель чи priorPatch.
 STAGE_12_EXPECTED_RED_COUNT=3
 STAGE_12_MATCH_COUNT=0
 STAGE_12_PRODUCTION_PROBE_SLOT=1
 STAGE_12_NATIVE_RESULT=PASS_EXPECTED_RED
 STAGE_12_BASE_HEAD=8da55057d34ae25f442b46caacad0b24383547aa
-STAGE_12_NEXT_ACTION=Stage12 CLOSED_EXPECTED_RED. Stage13 PATCH06 is the next separate correction; recover its exact canonical contract before implementation. No main/merge/release.
+STAGE_12_NEXT_ACTION=Stage12 CLOSED_EXPECTED_RED. Наступне окреме виправлення Stage13 PATCH06 потребує відновлення точного канонічного контракту до реалізації. Не змінювати main, не зливати й не випускати.
 
 STAGE_11_VERIFY_JOB=145611564297_COMPLETED_SUCCESS
 STAGE_11_GMP_JOB=145611564663_COMPLETED_SUCCESS
@@ -372,7 +374,7 @@ STAGE_11_ARTIFACT_ZIP_CRC=PASS
 STAGE_11_ARTIFACT_SHA256_RECOMPUTED=PASS
 STAGE_11_INDEPENDENT_RECOMPUTE=PASS
 STAGE_11_NATIVE_CHECKS=140
-STAGE_11_RUNNER_EVIDENCE=compile PASS; Chapel2.10.0; canonical names PASS; production oracle isolation PASS; Native0; runner0
+STAGE_11_RUNNER_EVIDENCE=Компіляція PASS, Chapel2.10.0, канонічні назви PASS, ізоляція еталона від виробничого коду PASS, Native0, runner0
 STAGE_12_PRODUCTION_ROUTE=makeDiscovery06Context->Discovery06Dispatcher->legacyPrior
 STAGE_12_NO_HIDDEN_FALLBACK=PASS
 STAGE_12_NO_PRIOR_PATCH=TRUE
@@ -398,7 +400,7 @@ STAGE_12_INDEPENDENT_PYTHON_AUDIT=PASS
 STAGE_13_STATE=IMPLEMENTED_CI_PENDING
 STAGE_13_KIND=PATCH
 STAGE_13_PATCH=06
-STAGE_13_NEXT_ACTION=Audit exact-head CI: Stage1–12 regressions, Native exit0, 28/28 hidden mappings, positive slots1,3,43,45, Stage12 scar preservation, independent Python differential, artifact CRC/manifest and canonical names lock. No Stage14/main/merge/release.
+STAGE_13_NEXT_ACTION=Перевірити CI на точному коміті, регресії Stage1–12, Native exit0, 28/28 відповідностей прихованих крапель, додатні позиції 1,3,43,45, збереження історичної помилки Stage12, незалежне порівняння на Python, CRC і маніфест артефакту та захист канонічних назв. Не починати Stage14, не змінювати main, не зливати й не випускати.
 
 STAGE_12_VERIFY_JOB=145617264467_COMPLETED_SUCCESS
 STAGE_12_GMP_JOB=145617264724_COMPLETED_SUCCESS
@@ -409,7 +411,7 @@ STAGE_12_OVERALL_RUN_STATUS=IN_PROGRESS_RESEARCH_ONLY_TAIL
 STAGE_12_ARTIFACT_ZIP_CRC=PASS
 STAGE_12_ARTIFACT_SHA256_RECOMPUTED=PASS
 STAGE_12_INDEPENDENT_RECOMPUTE=PASS
-STAGE_12_RUNNER_EVIDENCE=compile PASS; Chapel2.10.0; canonical names PASS; production oracle isolation PASS; Native1 expected; runner0
+STAGE_12_RUNNER_EVIDENCE=Компіляція PASS, Chapel2.10.0, канонічні назви PASS, ізоляція еталона від виробничого коду PASS, очікуваний Native1, runner0
 
 STAGE_12_ACCEPTED_HEAD=19d5e0e065b4406914bfce56919484c7435b95d2
 STAGE_12_ACCEPTED_TREE=712363b37ce94e9e8972fe568c072eb4052b178f
@@ -434,21 +436,21 @@ STAGE_12_NATIVE_JOB=145617264661_IN_PROGRESS_RESEARCH_ONLY_TAIL
 STAGE_12_OVERALL_RUN_STATUS=IN_PROGRESS_RESEARCH_ONLY_TAIL
 STAGE_12_NEXT_STAGE=13_PATCH06
 STAGE_13_STATE=NOT_STARTED
-STAGE_13_NEXT_ACTION=Audit exact-head CI: Stage1–12 regressions, Native exit0, 28/28 hidden mappings, positive slots1,3,43,45, Stage12 scar preservation, independent Python differential, artifact CRC/manifest and canonical names lock. No Stage14/main/merge/release.
+STAGE_13_NEXT_ACTION=Перевірити CI на точному коміті, регресії Stage1–12, Native exit0, 28/28 відповідностей прихованих крапель, додатні позиції 1,3,43,45, збереження історичної помилки Stage12, незалежне порівняння на Python, CRC і маніфест артефакту та захист канонічних назв. Не починати Stage14, не змінювати main, не зливати й не випускати.
 
 STAGE_13_AUTHORIZED_BY_SEQUENCE=YES
 STAGE_13_KIND=PATCH
 STAGE_13_PATCH=06
 STAGE_13_PRODUCTION_ROUTE=makePatch06Context->Patch06Dispatcher->priorPatch
-STAGE_13_PATCH_RULE=slot>=1 delegates to full-range legacyPrior; slot<=0 maps hiddenK=1-slot through hiddenByNearness
-STAGE_13_FIX_SCOPE=priorPatch only; no visible-drop grind or later-stage logic
+STAGE_13_PATCH_RULE=За slot>=1 викликаємо legacyPrior для повного діапазону, за slot<=0 обчислюємо hiddenK=1-slot і звертаємося до hiddenByNearness
+STAGE_13_FIX_SCOPE=Лише priorPatch, без перетирання видимих крапель або логіки наступних етапів
 STAGE_13_STAGE12_SCAR_PRESERVED=YES
-STAGE_13_ACCEPTANCE=Chapel2.10.0; four fixed day pairs; 7 hidden mappings per pair (28/28); positive slots1,3,43,45 delegate to legacyPrior; Stage12 raw missing slots0,-2,-6 preserved; independent Python audit; Stage01-12 regressions; canonical names lock; no production oracle import
+STAGE_13_ACCEPTANCE=Chapel2.10.0, чотири фіксовані пари днів, 7 відповідностей прихованих крапель на пару (28/28). Додатні позиції 1,3,43,45 передаються до legacyPrior. Старий маршрут Stage12, як і раніше, не знаходить значень у позиціях 0,-2,-6. Незалежний аудит на Python, регресії Stage01-12, захист канонічних назв, без імпорту еталона до виробничого коду
 STAGE_13_EXPECTED_RESULT=GREEN
 STAGE_13_NATIVE_RESULT=NOT_RUN_AT_COMMIT
 STAGE_13_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB
 STAGE_13_BASE_HEAD=35a3fffe5b62d51f9408c1231f5b26d8de2f7fab
-STAGE_13_NEXT_ACTION=Audit exact-head automatic run, 28 mapped values, positive branch probes, Stage12 scar, independent Python audit, Stage01-12 regressions, artifact CRC/manifest and canonical names lock. No Stage14 until Stage13 accepted. No main/merge/release.
+STAGE_13_NEXT_ACTION=Перевірити автоматичний запуск точного коміту, 28 зіставлених значень, проби додатної гілки, історичну помилку Stage12, незалежний аудит на Python, регресії Stage01-12, CRC і маніфест артефакту та захист канонічних назв. Не починати Stage14 до прийняття Stage13. Не змінювати main, не зливати й не випускати.
 
 
 [2026-12-05 | STAGE13_PATCH06_CLOSED_PASS_VERIFIED]
@@ -468,7 +470,7 @@ STAGE_13_ARTIFACT_ID=15925287473
 STAGE_13_ARTIFACT_SHA256=f26222c73301ed23c4049632c42a80a0084473588a252fcfdd0045ee7f34246d
 STAGE_13_ARTIFACT_CRC=PASS
 STAGE_13_ARTIFACT_MANIFEST=7/7
-STAGE_13_INDEPENDENT_AUDIT=28/28 hidden; 4/4 positive probes; 4/4 positive helper; 7/7 hidden helper
+STAGE_13_INDEPENDENT_AUDIT=28/28 прихованих значень, 4/4 додатних проб, 4/4 перевірок допоміжної процедури для додатних позицій, 7/7 для прихованих
 STAGE_13_STAGE12_SCAR_PRESERVED=PASS
 STAGE_13_CANONICAL_NAMES_LOCK=PASS
 STAGE_13_PRODUCTION_ORACLE_ISOLATION=PASS
@@ -476,23 +478,23 @@ STAGE_12_SAME_RUN_ARTIFACT_ID=15925851738
 STAGE_12_SAME_RUN_ARTIFACT_SHA256=350ab8c07f8c90283e11497584b51c1134f03056af3928c90a04af76e8b2c88a
 STAGE_12_SAME_RUN_CHECKS=54
 STAGE_12_SAME_RUN_EXPECTED_RED=3; slots=0,-2,-6; Native=1_EXPECTED; runner=0; manifest=7/7
-WEAVING_GMP_RESEARCH_ONLY=4244 rank and unrank directions completed; 12 dense checkpoints each; 36.474835s/36.571296s; RSS 249164/248928 KiB; Stage6 acceptance NOT_CLAIMED; production change NONE.
+WEAVING_GMP_RESEARCH_ONLY=Для 4244 завершено ранжування і відновлення за рангом, по 12 контрольних точок щільного подання для кожного напрямку, 36.474835s/36.571296s, RSS 249164/248928 KiB. Прийняття Stage6 NOT_CLAIMED, зміни виробничого коду NONE.
 
 [2026-12-05 | STAGE14_DISCOVERY07_IMPLEMENTED_CI_PENDING]
 STAGE_14_STATE=IMPLEMENTED_CI_PENDING
 STAGE_14_KIND=DISCOVERY
 STAGE_14_DISCOVERY=07
 STAGE_14_BASE_HEAD=a6de3584baf85dd0547d47b0cb88f52247e8a68e
-STAGE_14_CONTRACT=legacy visible-grind table indexes 0..10; direct loop indexes 1..11; 10 shifted rows and missing grind 11
+STAGE_14_CONTRACT=У старій таблиці перетирання видимої краплі індекси 0..10, у прямому циклі 1..11. Зміщено 10 рядків, відсутнє перетирання 11
 STAGE_14_ROUTE=makeDiscovery07Context->Discovery07Dispatcher->legacyVisibleDrop
-STAGE_14_SCOPE=i=1 probe over four fixed day pairs; no 46-drop timeline or bowl logic
-STAGE_14_EXPECTED_RED=40/40 shifted intermediate values; 4/4 missing final grind index 11
+STAGE_14_SCOPE=Проба i=1 на чотирьох фіксованих парах днів, без послідовності з 46 крапель і логіки чаш
+STAGE_14_EXPECTED_RED=40/40 зміщених проміжних значень, 4/4 відсутніх останніх перетирань з індексом 11
 STAGE_14_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB
-STAGE_14_NEXT_ACTION=Audit exact-head Native expected-red, independent Python differential, Stage1-13 regressions, artifact CRC/manifest and canonical names lock. Stage15 PATCH07 only after Stage14 acceptance. No main/merge/release.
+STAGE_14_NEXT_ACTION=Перевірити нативне відтворення очікуваної помилки на точному коміті, незалежне порівняння на Python, регресії Stage1-13, CRC і маніфест артефакту та захист канонічних назв. Stage15 PATCH07 лише після прийняття Stage14. Не змінювати main, не зливати й не випускати.
 
 
 [2026-12-05 | STAGE14_ATTEMPT1_COMPILE_ONLY_FAILURE]
-Exact source HEAD dc3c81475fbd98a10d7cc26b43adf663f9f7b6a4; run 47507824466 COMPLETED/FAILURE. Verify job145636040998 SUCCESS; Native job145636041254 FAILURE at Stage14 compile; GMP job145636041381 SUCCESS. Stage1–13 execution steps completed SUCCESS. Stage14 Native NOT_RUN. Artifact15927687435 SHA256 2471b2f9c0ca8d8c9be52e87888c20bf6960f0a4da9ff452f3426f929124aaac; ZIP CRC PASS; manifest5/5; runner.exit=1; compiler Chapel2.10.0. Exact compile error: test/stage14_discovery07_tests.chpl:38, HiddenWorkCounts undeclared. Fixed test-only import from LegacyHiddenDrops; new exact-head run required. Stage14 remains NOT_ACCEPTED.
+Точний HEAD джерел dc3c81475fbd98a10d7cc26b43adf663f9f7b6a4, запуск 47507824466 COMPLETED/FAILURE. Завдання Verify 145636040998 SUCCESS, нативне завдання 145636041254 FAILURE під час компіляції Stage14, завдання GMP 145636041381 SUCCESS. Кроки виконання Stage1–13 завершилися зі статусом SUCCESS. Stage14 Native NOT_RUN. Артефакт 15927687435 SHA256 2471b2f9c0ca8d8c9be52e87888c20bf6960f0a4da9ff452f3426f929124aaac, ZIP CRC PASS, маніфест 5/5, runner.exit=1, компілятор Chapel2.10.0. У test/stage14_discovery07_tests.chpl:38 компілятор не знайшов оголошення HiddenWorkCounts. Виправлено лише імпорт до тесту з LegacyHiddenDrops. Потрібен новий запуск на точному коміті. Stage14 залишається NOT_ACCEPTED.
 
 
 [2026-12-05 | STAGE14_DISCOVERY07_CLOSED_EXPECTED_RED]
@@ -500,7 +502,7 @@ STAGE_14_STATE=CLOSED_EXPECTED_RED
 STAGE_14_CODE_HEAD=7e450250136623767ed1e7b33f3821e505741727
 STAGE_14_TREE=ce316e073565c47b9e9e9dccd7cfdaab2845378a
 STAGE_14_CI_RUN=47508270573
-STAGE_14_NATIVE_JOB=145637429332; Stage1-14 steps COMPLETED_SUCCESS
+STAGE_14_NATIVE_JOB=145637429332, кроки Stage1-14 COMPLETED_SUCCESS
 STAGE_14_EXECUTION_STEP=COMPLETED_SUCCESS
 STAGE_14_ARTIFACT_UPLOAD_STEP=COMPLETED_SUCCESS
 STAGE_14_VERIFY_JOB=145637429348_COMPLETED_SUCCESS
@@ -508,7 +510,7 @@ STAGE_14_GMP_RESEARCH_JOB=145637429168_COMPLETED_SUCCESS
 STAGE_14_NATIVE_CHECKS=72
 STAGE_14_NATIVE_EXIT=1_EXPECTED_RED
 STAGE_14_RUNNER_EXIT=0
-STAGE_14_INDEPENDENT_AUDIT=40/40 shifted; 4/4 missing index11; 0/4 complete
+STAGE_14_INDEPENDENT_AUDIT=40/40 зміщень, 4/4 випадків відсутнього індексу 11, 0/4 повних результатів
 STAGE_14_ARTIFACT_ID=15927459042
 STAGE_14_ARTIFACT_SHA256=792368f70ac1418bfa41c9ab13dddcd88a57cc25d906df7fab4da2263d46227c
 STAGE_14_ARTIFACT_CRC=PASS
@@ -516,19 +518,19 @@ STAGE_14_ARTIFACT_MANIFEST=7/7
 STAGE_14_CANONICAL_NAMES_LOCK=PASS
 STAGE_14_PRODUCTION_ORACLE_ISOLATION=PASS
 STAGE_14_STAGE12_LEGACY_PRIOR_PRESERVED=PASS
-STAGE_14_RUN_OVERALL=IN_PROGRESS_ON_LATER_RESEARCH_ONLY_STEPS; Stage6 acceptance NOT_CLAIMED.
+STAGE_14_RUN_OVERALL=IN_PROGRESS_ON_LATER_RESEARCH_ONLY_STEPS. Прийняття Stage6 NOT_CLAIMED.
 
 [2026-12-05 | STAGE15_PATCH07_IMPLEMENTED_CI_PENDING]
 STAGE_15_STATE=IMPLEMENTED_CI_PENDING
 STAGE_15_KIND=PATCH
 STAGE_15_PATCH=07
 STAGE_15_BASE_HEAD=7e450250136623767ed1e7b33f3821e505741727
-STAGE_15_CONTRACT=sentinel row at index0; real grind rows remain indexes1..11
+STAGE_15_CONTRACT=Сторожовий рядок з індексом 0, рядки перетирання зберігають індекси 1..11
 STAGE_15_ROUTE=makePatch07Context->Patch07Dispatcher->patchedVisibleDrop
-STAGE_15_SCOPE=i=1 visible-drop probe over four fixed day pairs; no 46-drop timeline or bowl logic
-STAGE_15_EXPECTED_GREEN=44/44 grind values and 4/4 final visible drops
+STAGE_15_SCOPE=Проба видимої краплі i=1 на чотирьох фіксованих парах днів, без послідовності з 46 крапель і логіки чаш
+STAGE_15_EXPECTED_GREEN=44/44 значень перетирання і 4/4 кінцевих видимих крапель
 STAGE_15_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB
-STAGE_15_NEXT_ACTION=Audit exact-head Stage1-14 regressions, Stage15 Native green, independent Python differential, canonical lock, artifact CRC/manifest. Stage16 DISCOVERY08 only after Stage15 acceptance. No main/merge/release.
+STAGE_15_NEXT_ACTION=Перевірити на точному коміті регресії Stage1-14, успішний нативний результат Stage15, незалежне порівняння на Python, захист канонічних назв, CRC і маніфест артефакту. Stage16 DISCOVERY08 лише після прийняття Stage15. Не змінювати main, не зливати й не випускати.
 
 
 [2026-12-05 | STAGE15_PATCH07_CLOSED_PASS]
@@ -536,7 +538,7 @@ STAGE_15_STATE=CLOSED_PASS
 STAGE_15_CODE_HEAD=40378eef2b9596a6b837d10e5e8679e280c11083
 STAGE_15_TREE=c0cc4c19f1c1fab531739bdc0cec4be9228ff7e0
 STAGE_15_CI_RUN=47509041955
-STAGE_15_NATIVE_JOB=145639821286; Stage1-15 steps COMPLETED_SUCCESS
+STAGE_15_NATIVE_JOB=145639821286, кроки Stage1-15 COMPLETED_SUCCESS
 STAGE_15_EXECUTION_STEP=COMPLETED_SUCCESS
 STAGE_15_ARTIFACT_UPLOAD_STEP=COMPLETED_SUCCESS
 STAGE_15_VERIFY_JOB=145639821075_COMPLETED_SUCCESS
@@ -544,29 +546,29 @@ STAGE_15_GMP_RESEARCH_JOB=145639821319_COMPLETED_SUCCESS
 STAGE_15_NATIVE_CHECKS=81
 STAGE_15_NATIVE_EXIT=0
 STAGE_15_RUNNER_EXIT=0
-STAGE_15_INDEPENDENT_AUDIT=44/44 grind values; 4/4 visible drops
+STAGE_15_INDEPENDENT_AUDIT=44/44 значень перетирання, 4/4 видимих крапель
 STAGE_15_ARTIFACT_ID=15928360659
 STAGE_15_ARTIFACT_SHA256=e65dbfe92eabf91b267afcff0880a25b0bb2b551e5d7744efc783fa068f57989
 STAGE_15_ARTIFACT_CRC=PASS
 STAGE_15_ARTIFACT_MANIFEST=7/7
 STAGE_15_CANONICAL_NAMES_LOCK=PASS
 STAGE_15_PRODUCTION_ORACLE_ISOLATION=PASS
-STAGE_15_RUN_OVERALL=IN_PROGRESS_ON_LATER_RESEARCH_ONLY_STEPS; Stage6 acceptance NOT_CLAIMED.
+STAGE_15_RUN_OVERALL=IN_PROGRESS_ON_LATER_RESEARCH_ONLY_STEPS. Прийняття Stage6 NOT_CLAIMED.
 
 [2026-12-05 | STAGE16_DISCOVERY08_IMPLEMENTED_CI_PENDING]
 STAGE_16_STATE=IMPLEMENTED_CI_PENDING
 STAGE_16_KIND=DISCOVERY
 STAGE_16_DISCOVERY=08
 STAGE_16_BASE_HEAD=40378eef2b9596a6b837d10e5e8679e280c11083
-STAGE_16_CONTRACT=raw dropValue-1 passed to zero-based oldPermutationUnrank0, valid domain0..719
+STAGE_16_CONTRACT=Початкове значення dropValue-1 передається до oldPermutationUnrank0 з нумерацією від нуля й допустимим діапазоном 0..719
 STAGE_16_ROUTE=makeDiscovery08Context->Discovery08Dispatcher->legacyOrderFromDrop->oldPermutationUnrank0
-STAGE_16_SCOPE=first visible drop i=1 over four fixed day pairs; no modulo patch, bowl alias or pours
-STAGE_16_EXPECTED_RED=4/4 raw ranks >719; 4/4 no order
+STAGE_16_SCOPE=Перша видима крапля i=1 для чотирьох фіксованих пар днів, без виправлення за модулем, псевдонімів чаш чи наливань
+STAGE_16_EXPECTED_RED=4/4 початкових ранги >719, 4/4 без порядку
 STAGE_16_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB
-STAGE_16_NEXT_ACTION=Audit exact-head Stage1-15 regressions, Stage16 expected-red Native, independent Python rank-domain differential, canonical lock and artifact CRC/manifest. Stage17 PATCH08 only after acceptance. No main/merge/release.
+STAGE_16_NEXT_ACTION=Перевірити на точному коміті регресії Stage1-15, нативне відтворення помилки Stage16, незалежне порівняння діапазонів рангів на Python, захист канонічних назв та CRC і маніфест артефакту. Stage17 PATCH08 лише після прийняття. Не змінювати main, не зливати й не випускати.
 
 
-[2026-12-05 | STAGE16_ATTEMPT1_COMPILE_ONLY_FAILURE] Code HEAD cf8dbd52a045a3f691b41ce80bea7f5dfe284f2d; run47509873628; Native job145642466301 FAILURE at Stage1 compile preflight. Exact error: src/LegacyPermutationOrder.chpl:39 syntax error near 'in', caused by Chapel reserved loop identifier `index`. Stage1 Native tests and Stage16 Native NOT_RUN; no expected-red claim. Artifact15928108764 SHA256 981fbcb51011182d2576ab6a3b6699c7d069037846c0c1e48bab5bcd3a4c5804; CRC PASS; 3 members. Fix: rename loop variable to shiftPos; use typed bigint boundary constants and explicit output flags. Stage16 remains IMPLEMENTED_CI_PENDING.
+[2026-12-05 | STAGE16_ATTEMPT1_COMPILE_ONLY_FAILURE] HEAD коду cf8dbd52a045a3f691b41ce80bea7f5dfe284f2d, запуск 47509873628. Нативне завдання 145642466301 FAILURE під час попередньої компіляції Stage1. Синтаксичну помилку в src/LegacyPermutationOrder.chpl:39 біля 'in' спричинило використання зарезервованого в Chapel ідентифікатора `index` для змінної циклу. Для нативних тестів Stage1 і Stage16 статус NOT_RUN. Відтворення очікуваної помилки не заявлено. Артефакт 15928108764 SHA256 981fbcb51011182d2576ab6a3b6699c7d069037846c0c1e48bab5bcd3a4c5804, CRC PASS, 3 записи. Перейменувати змінну циклу на shiftPos, указати тип bigint для граничних констант і явно задавати прапорці виведення. Stage16 залишається IMPLEMENTED_CI_PENDING.
 
 
 [2026-12-05 | STAGE16_DISCOVERY08_CLOSED_EXPECTED_RED]
@@ -574,7 +576,7 @@ STAGE_16_STATE=CLOSED_EXPECTED_RED
 STAGE_16_CODE_HEAD=c5e1dfd793a30353bd17f88687fbd2b43f0f246c
 STAGE_16_TREE=cf7dda73cf20505f23457ac470f16be347dfd9e9
 STAGE_16_CI_RUN=47510067363
-STAGE_16_NATIVE_JOB=145643069061; Stage1-16 steps COMPLETED_SUCCESS
+STAGE_16_NATIVE_JOB=145643069061, кроки Stage1-16 COMPLETED_SUCCESS
 STAGE_16_EXECUTION_STEP=COMPLETED_SUCCESS
 STAGE_16_ARTIFACT_UPLOAD_STEP=COMPLETED_SUCCESS
 STAGE_16_VERIFY_JOB=145643069305_COMPLETED_SUCCESS
@@ -583,13 +585,13 @@ STAGE_16_NATIVE_CHECKS=38
 STAGE_16_NATIVE_EXIT=1_EXPECTED_RED
 STAGE_16_RUNNER_EXIT=0
 STAGE_16_VALID_UNRANK_BOUNDARIES=0_AND_719_MATCH_NORMATIVE
-STAGE_16_INDEPENDENT_AUDIT=4/4 raw ranks out of range; 4/4 normalized ranks in domain
+STAGE_16_INDEPENDENT_AUDIT=4/4 початкових ранги поза діапазоном, 4/4 нормалізованих ранги в межах діапазону
 STAGE_16_ARTIFACT_ID=15928721806
 STAGE_16_ARTIFACT_SHA256=9f0b349d9f8ce0933731fd1203db9e6ecb1b5fa5a21884cb46d3bb11795e523b
 STAGE_16_ARTIFACT_CRC=PASS
 STAGE_16_ARTIFACT_MANIFEST=7/7
 STAGE_16_PRODUCTION_ORACLE_ISOLATION=PASS
-STAGE_16_RUN_OVERALL=IN_PROGRESS_ON_LATER_RESEARCH_ONLY_STEPS; Stage6 acceptance NOT_CLAIMED.
+STAGE_16_RUN_OVERALL=IN_PROGRESS_ON_LATER_RESEARCH_ONLY_STEPS. Прийняття Stage6 NOT_CLAIMED.
 
 [2026-12-05 | STAGE17_PATCH08_IMPLEMENTED_CI_PENDING]
 STAGE_17_STATE=IMPLEMENTED_CI_PENDING
@@ -597,10 +599,10 @@ STAGE_17_KIND=PATCH
 STAGE_17_PATCH=08
 STAGE_17_BASE_HEAD=c5e1dfd793a30353bd17f88687fbd2b43f0f246c
 STAGE_17_CONTRACT=oneBased=regularMod(drop-1,720)+1; legacyRank0=oneBased-1; order=oldPermutationUnrank0(legacyRank0)
-STAGE_17_SCOPE=first visible drop i=1 over four fixed day pairs; no bowl alias/pour/stir
-STAGE_17_EXPECTED_GREEN=4/4 normalized ranks; 4/4 exact six-ID permutations
+STAGE_17_SCOPE=Перша видима крапля i=1 для чотирьох фіксованих пар днів, без псевдонімів чаш, наливання й перемішування
+STAGE_17_EXPECTED_GREEN=4/4 нормалізованих ранги, 4/4 точні перестановки шести ID
 STAGE_17_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB
-STAGE_17_NEXT_ACTION=Stage17 CLOSED_PASS on exact HEAD a91b0e02e717db46b459abfcb8bd3a4ae50bf21f; Stage18 DISCOVERY09 is the next authorized stage. No main/merge/release.
+STAGE_17_NEXT_ACTION=Stage17 CLOSED_PASS на точному HEAD a91b0e02e717db46b459abfcb8bd3a4ae50bf21f. Наступний дозволений етап Stage18 DISCOVERY09. Не змінювати main, не зливати й не випускати.
 
 
 [2026-12-05 | STAGE17_PATCH08_CLOSED_PASS]
@@ -608,7 +610,7 @@ STAGE_17_STATE=CLOSED_PASS
 STAGE_17_CODE_HEAD=a91b0e02e717db46b459abfcb8bd3a4ae50bf21f
 STAGE_17_TREE=e36f069400eea3eba1a3476e588cbaee121ddfbd
 STAGE_17_CI_RUN=47515296025
-STAGE_17_NATIVE_JOB=145659364608; Stage1-17 execution steps COMPLETED_SUCCESS; later research-only tail remains IN_PROGRESS
+STAGE_17_NATIVE_JOB=145659364608, кроки виконання Stage1-17 COMPLETED_SUCCESS, подальші дослідницькі кроки ще IN_PROGRESS
 STAGE_17_EXECUTION_STEP=COMPLETED_SUCCESS
 STAGE_17_ARTIFACT_UPLOAD_STEP=COMPLETED_SUCCESS
 STAGE_17_VERIFY_JOB=145659364463_COMPLETED_SUCCESS
@@ -616,7 +618,7 @@ STAGE_17_GMP_RESEARCH_JOB=145659364336_COMPLETED_SUCCESS
 STAGE_17_NATIVE_CHECKS=52
 STAGE_17_NATIVE_EXIT=0
 STAGE_17_RUNNER_EXIT=0
-STAGE_17_INDEPENDENT_AUDIT=4/4 normalized ranks; 4/4 exact six-ID permutations
+STAGE_17_INDEPENDENT_AUDIT=4/4 нормалізованих ранги, 4/4 точні перестановки шести ID
 STAGE_17_ONE_BASED=351,178,91,655
 STAGE_17_RANK0=350,177,90,654
 STAGE_17_ARTIFACT_ID=15930821122
@@ -627,7 +629,7 @@ STAGE_17_COMPILER=Chapel 2.10.0
 STAGE_17_CANONICAL_NAMES_LOCK=PASS
 STAGE_17_PRODUCTION_ORACLE_ISOLATION=PASS
 STAGE_17_STAGE16_RAW_RANK_HISTORY_PRESERVED=PASS
-STAGE_17_RUN_OVERALL=IN_PROGRESS_ON_LATER_RESEARCH_ONLY_STEPS; Stage6 acceptance NOT_CLAIMED.
+STAGE_17_RUN_OVERALL=IN_PROGRESS_ON_LATER_RESEARCH_ONLY_STEPS. Прийняття Stage6 NOT_CLAIMED.
 STAGE_17_FIRST_RUN=47510734477_NATIVE_STEP_SUCCESS_BUT_ARTIFACT_RETENTION_SKIPPED
 STAGE_17_EVIDENCE_FIX_COMMIT=a91b0e02e717db46b459abfcb8bd3a4ae50bf21f
 
@@ -638,25 +640,25 @@ STAGE_18_DISCOVERY=09
 STAGE_18_BASE_HEAD=a91b0e02e717db46b459abfcb8bd3a4ae50bf21f
 STAGE_18_CONTRACT=reverseRank0=719-rank0; order=oldPermutationUnrank0(reverseRank0)
 STAGE_18_ROUTE=makeDiscovery09Context->Discovery09Dispatcher->legacyReverseLexicographicOrder->oldPermutationUnrank0
-STAGE_18_SCOPE=first visible drop i=1 over four fixed day pairs; consume Stage17 rank; no re-normalization, bowl alias, pour or stir
-STAGE_18_EXPECTED_RED=4/4 valid permutations divergent from canonical; reverse-rank boundaries 2/2
+STAGE_18_SCOPE=Перша видима крапля i=1 для чотирьох фіксованих пар днів. Використати ранг Stage17 без повторної нормалізації, псевдонімів чаш, наливання й перемішування
+STAGE_18_EXPECTED_RED=4/4 допустимих перестановки відрізняються від канонічних, граничні перевірки оберненого рангу 2/2
 STAGE_18_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB
-STAGE_18_NEXT_ACTION=Audit exact-head Stage1-17 regressions, Stage18 expected-red Native, independent Python differential, canonical lock and artifact CRC/manifest. Stage19 PATCH09 only after Stage18 acceptance. No main/merge/release.
+STAGE_18_NEXT_ACTION=Перевірити на точному коміті регресії Stage1-17, нативне відтворення помилки Stage18, незалежне порівняння на Python, захист канонічних назв та CRC і маніфест артефакту. Stage19 PATCH09 лише після прийняття Stage18. Не змінювати main, не зливати й не випускати.
 
 [2026-12-05 | STAGE18_CONTRACT_CORRECTION_FIXED_BOWL_POURS]
-STAGE_18_REVERSE_RANK_DIAGNOSTIC=54 checks, Native1/runner0, 4/4 valid and divergent, endpoints 2/2 on ea33da9df693dbebfb8fd8a86f3dd266efcb6456. Artifact15933933323. Retained as separate QA.
-STAGE_18_AUTHORITATIVE_SOURCE=06-implementation-prompt.md v3 lines 725–729, 969–975, 2006–2052, 3694–3726.
+STAGE_18_REVERSE_RANK_DIAGNOSTIC=54 перевірки, Native1/runner0, 4/4 допустимих результатів із розбіжностями, крайні значення 2/2 на ea33da9df693dbebfb8fd8a86f3dd266efcb6456. Артефакт 15933933323. Збережено як окрему перевірку якості QA.
+STAGE_18_AUTHORITATIVE_SOURCE=06-implementation-prompt.md v3, рядки 725–729, 969–975, 2006–2052, 3694–3726.
 STAGE_18_STATE=FIXED_BOWL_POURS_IMPLEMENTED_NATIVE_PENDING
-STAGE_18_INPUT=first real visible drop from PATCH08, four prior date pairs and two live-order controls (rank 0 and 719).
-STAGE_18_CONTRACT=legacyPours reads fixed IDs 1..3; independent oracle reads the first three ordered IDs. Six inputs, 36 positions, predicted 13 mismatches and 5 active agreements plus 18 zero slots.
-STAGE_18_NEXT_ACTION=Audit automatic exact-source CI, regressions, explicit fixed-pour expected RED, both differential checks and retained artifact. PATCH09 bowl aliases follow acceptance.
+STAGE_18_INPUT=Перша справжня видима крапля з PATCH08, чотири попередні пари дат і два контрольні випадки за фактичним порядком (ранги 0 і 719).
+STAGE_18_CONTRACT=legacyPours читає фіксовані ідентифікатори 1..3. Незалежний еталон читає перші три ідентифікатори у визначеному порядку. Шість входів, 36 позицій. Прогнозовано 13 розбіжностей, 5 збігів активних позицій і 18 нульових позицій.
+STAGE_18_NEXT_ACTION=Перевірити автоматичний CI точного коміту, регресії, очікуваний результат RED для фіксованих наливань, обидва порівняння та збережений артефакт. Після прийняття перейти до псевдонімів чаш PATCH09.
 
 [2026-12-05 | STAGE18_DISCOVERY09_CLOSED_EXPECTED_RED]
 STAGE_18_STATE=CLOSED_EXPECTED_RED
 STAGE_18_CODE_HEAD=a4c1acf19a8da5462d1761baa2645fa61629d592
 STAGE_18_TREE=a8b219536a30c2b435b9d6ab39c37521c846e03a
 STAGE_18_CI_RUN=47523324908
-STAGE_18_NATIVE_JOB=145684239091; Stage1-18 execution steps COMPLETED_SUCCESS
+STAGE_18_NATIVE_JOB=145684239091, кроки виконання Stage1-18 COMPLETED_SUCCESS
 STAGE_18_EXECUTION_STEP=COMPLETED_SUCCESS
 STAGE_18_ARTIFACT_UPLOAD_STEP=COMPLETED_SUCCESS
 STAGE_18_VERIFY_JOB=145684239342_COMPLETED_SUCCESS
@@ -664,8 +666,8 @@ STAGE_18_GMP_RESEARCH_JOB=145684239354_COMPLETED_SUCCESS
 STAGE_18_NATIVE_CHECKS=153
 STAGE_18_NATIVE_EXIT=1_EXPECTED_RED
 STAGE_18_RUNNER_EXIT=0
-STAGE_18_INDEPENDENT_AUDIT=4/4 valid and divergent; boundary2/2
-STAGE_18_POUR_DIFFERENTIAL=36/36; 13 divergences; 5 active agreements; 18 zero
+STAGE_18_INDEPENDENT_AUDIT=4/4 допустимих результати з розбіжностями, граничні випадки 2/2
+STAGE_18_POUR_DIFFERENTIAL=36/36, 13 розбіжностей, 5 збігів активних позицій, 18 нульових
 STAGE_18_ARTIFACT_ID=15933859503
 STAGE_18_ARTIFACT_SHA256=8f0471b987f14df8d21fcc2a0b4f6096b7bcd701e3c719910947b88d525fa5bb
 STAGE_18_ARTIFACT_CRC=PASS_9_OF_9
@@ -673,25 +675,25 @@ STAGE_18_ARTIFACT_MANIFEST=7/7
 STAGE_18_COMPILER=Chapel_2.10.0
 STAGE_18_CANONICAL_NAMES_LOCK=PASS
 STAGE_18_PRODUCTION_ORACLE_ISOLATION=PASS
-STAGE_18_RUN_OVERALL=SUCCESS; Stage6 acceptance NOT_CLAIMED
+STAGE_18_RUN_OVERALL=SUCCESS. Прийняття Stage6 NOT_CLAIMED
 
 [2026-12-05 | STAGE19_PATCH09_IMPLEMENTED_CI_PENDING]
 STAGE_19_STATE=IMPLEMENTED_CI_PENDING
 STAGE_19_KIND=PATCH
 STAGE_19_PATCH=09
 STAGE_19_BASE_HEAD=a4c1acf19a8da5462d1761baa2645fa61629d592
-STAGE_19_CONTRACT=bowlAlias[position]=order[position]; all legacy-position reads for pours resolve through the alias
-STAGE_19_SCOPE=first visible drop i=1 over four inherited pairs and two rank endpoints; six aliases; three active pours; three zero positions per case; no snapshot/pending/stir
-STAGE_19_EXPECTED_GREEN=36/36 aliases; 18/18 active pours; 18/18 zero positions; Stage18 fixed-ID scar preserved
+STAGE_19_CONTRACT=bowlAlias[position]=order[position]. Усі звернення до старих позицій під час наливань виконуються через псевдонім
+STAGE_19_SCOPE=Перша видима крапля i=1 для чотирьох успадкованих пар і двох крайніх рангів. По шість псевдонімів, три активні наливання й три нульові позиції. Без знімка, відкладених записів і перемішування
+STAGE_19_EXPECTED_GREEN=36/36 псевдонімів, 18/18 активних наливань, 18/18 нульових позицій. Збережено історичну помилку фіксованих ID Stage18
 STAGE_19_NATIVE_LIMITS=compile<=240s; Native<=60s; VM<=4GiB; threads=2
-STAGE_19_NEXT_ACTION=Audit exact-head Stage1-18 regressions, Stage19 Native GREEN, independent Python differential, canonical names lock and artifact CRC/manifest. Stage20 DISCOVERY10 only after Stage19 acceptance. No main/merge/release.
+STAGE_19_NEXT_ACTION=Перевірити на точному коміті регресії Stage1-18, нативний результат Stage19 GREEN, незалежне порівняння на Python, захист канонічних назв та CRC і маніфест артефакту. Stage20 DISCOVERY10 лише після прийняття Stage19. Не змінювати main, не зливати й не випускати.
 
 [2026-12-05 | STAGE19_PATCH09_CLOSED_PASS]
 STAGE_19_STATE=CLOSED_PASS
 STAGE_19_CODE_HEAD=d5f2c51da54a01fdd0397431485efd67b6b26630
 STAGE_19_CODE_TREE=5f1fe2a96b9dfe85d9b5ec3ccf4d5dc9b4cfdc36
 STAGE_19_CI_RUN=47529699606
-STAGE_19_NATIVE_JOB=145703908366; Stage1-19 execution steps COMPLETED_SUCCESS; job remains IN_PROGRESS on separate research-only tail
+STAGE_19_NATIVE_JOB=145703908366, кроки виконання Stage1-19 COMPLETED_SUCCESS. Завдання залишається IN_PROGRESS через окремі дослідницькі кроки наприкінці
 STAGE_19_NATIVE_STEP=38_COMPLETED_SUCCESS
 STAGE_19_ARTIFACT_STEP=39_COMPLETED_SUCCESS
 STAGE_19_VERIFY_JOB=145703908462_COMPLETED_SUCCESS
@@ -699,8 +701,8 @@ STAGE_19_GMP_RESEARCH_JOB=145703908149_COMPLETED_SUCCESS
 STAGE_19_NATIVE_CHECKS=165
 STAGE_19_NATIVE_EXIT=0
 STAGE_19_RUNNER_EXIT=0
-STAGE_19_PYTHON_DIFFERENTIAL=36/36 aliases; 18/18 active pours; 18/18 zero positions
-STAGE_19_STAGE18_SCAR=13 divergences; 5 active agreements preserved
+STAGE_19_PYTHON_DIFFERENTIAL=36/36 псевдонімів, 18/18 активних наливань, 18/18 нульових позицій
+STAGE_19_STAGE18_SCAR=Збережено 13 розбіжностей і 5 збігів активних позицій
 STAGE_19_ARTIFACT_ID=15935874934
 STAGE_19_ARTIFACT_SHA256=d2772ce3b92f6e835a3ff142f5c188ecedd9a4d144a31e654b463fe8c5ee8ddf
 STAGE_19_ARTIFACT_CRC=PASS_9_OF_9
@@ -708,146 +710,146 @@ STAGE_19_ARTIFACT_MANIFEST=7/7
 STAGE_19_COMPILER=Chapel_2.10.0
 STAGE_19_CANONICAL_NAMES_LOCK=PASS
 STAGE_19_STAGE1_18_REGRESSION=PASS
-STAGE_19_ACCEPTANCE_GATES=PASS; workflow overall still IN_PROGRESS on non-gating research-only tail; no overall CI success claim
+STAGE_19_ACCEPTANCE_GATES=PASS. Через додаткові дослідницькі кроки поза критеріями прийняття загальний стан перевірки ще IN_PROGRESS. Загальний успіх CI не заявлено
 STAGE_18_REGRESSION_ARTIFACT_ID=15937235085
 STAGE_18_REGRESSION_ARTIFACT_SHA256=dbdfcb4c35896fe597b34e46b2e8c3107a5c350438f67940ce5a49c2e00246dd
-STAGE_18_REGRESSION_ARTIFACT_CRC=PASS; manifest 7/7
+STAGE_18_REGRESSION_ARTIFACT_CRC=PASS, маніфест 7/7
 STAGE_20_STATE=NEXT_READY_FOR_CONTRACT_REVIEW
 STAGE_20_KIND=DISCOVERY
 STAGE_20_DISCOVERY=10
-STAGE_20_NEXT_ACTION=Recover and verify the exact Stage20 probe inputs, stir iteration, and expected-red scope against the authoritative project contract; implement only the in-place mutable-working discovery. Preserve the recorded expected-red positions 2,3,6 until independently reconciled. Do not add Stage21 vaultOld/pending snapshot repair. No main/merge/release.
+STAGE_20_NEXT_ACTION=Відновити й звірити з первинним контрактом точні входи проби Stage20, номер перемішування та обсяг відтворення очікуваної помилки. Реалізувати лише дослідження зміни робочих даних на місці. До незалежної звірки зберегти зафіксовані позиції очікуваних розбіжностей 2,3,6. Не додавати виправлення Stage21 зі знімком vaultOld/pending. Не змінювати main, не зливати й не випускати.
 
 [2026-12-05 | STAGE20_DISCOVERY10_IMPLEMENTED_CI_PENDING]
-STAGE_19_RUN_FINAL=47529699606 COMPLETED_SUCCESS; all three jobs complete
+STAGE_19_RUN_FINAL=47529699606 COMPLETED_SUCCESS. Усі три завдання завершено
 STAGE_20_STATE=IMPLEMENTED_CI_PENDING
 STAGE_20_CONTRACT=docs/STAGE20_DISCOVERY10_CONTRACT.md
-STAGE_20_PREDICTION=6/6 position1 controls; 18/18 required RED; 12/12 additional RED; Native NOT_RUN at commit time
-STAGE_20_NEXT_ACTION=Audit automatic exact-head Stage1-19 regression, Stage20 Native expected-red marker/exit1, independent audit of 36 rows, runner0, canonical names lock, artifact CRC/manifest. No Stage21/main/merge/release.
+STAGE_20_PREDICTION=6/6 контрольних збігів у позиції 1, 18/18 обов’язкових RED, 12/12 додаткових RED. На момент коміту Native NOT_RUN
+STAGE_20_NEXT_ACTION=Перевірити на точному коміті автоматичну регресію Stage1-19, нативний маркер очікуваної помилки Stage20 і exit1, незалежний аудит 36 рядків, runner0, захист канонічних назв, CRC і маніфест артефакту. Не починати Stage21, не змінювати main, не зливати й не випускати.
 
 [2026-12-05 | STAGE20_DISCOVERY10_CLOSED_EXPECTED_RED]
 STAGE_20_CODE_HEAD=31934b7958d85488933662399c23c10e566f9d62
-STAGE_20_RUN=47560333900 COMPLETED_SUCCESS attempt1
+STAGE_20_RUN=47560333900 COMPLETED_SUCCESS, спроба 1
 STAGE_20_VERIFY_JOB=145799887590 COMPLETED_SUCCESS
-STAGE_20_NATIVE_JOB=145799887676 COMPLETED_SUCCESS; Stage1-20 Native steps completed SUCCESS
-STAGE_20_NATIVE_STEP=40_COMPLETED_SUCCESS; artifact step41_COMPLETED_SUCCESS
+STAGE_20_NATIVE_JOB=145799887676 COMPLETED_SUCCESS. Нативні кроки Stage1-20 завершено зі статусом SUCCESS
+STAGE_20_NATIVE_STEP=40_COMPLETED_SUCCESS, крок збереження артефакту 41_COMPLETED_SUCCESS
 STAGE_20_CHECKS=103
 STAGE_20_NATIVE_EXIT=1_INTENTIONAL_EXPECTED_RED
 STAGE_20_MARKER=STAGE_20_NATIVE_GATE=PASS_EXPECTED_RED
 STAGE_20_RUNNER_EXIT=0
-STAGE_20_PYTHON_DIFFERENTIAL=36/36 exact; controls6/6; required_RED18/18; additional_RED12/12
+STAGE_20_PYTHON_DIFFERENTIAL=36/36 точних збігів, controls6/6, required_RED18/18, additional_RED12/12
 STAGE_20_COMPILER=Chapel_2.10.0
 STAGE_20_SOURCE_TREE=6d99224ff753b3e8b8309b9c1159e2db9651c300
 STAGE_20_CANONICAL_NAMES_LOCK=PASS
 STAGE_20_ARTIFACT=15949852380 SHA256=f364f4d24fa842b36f74e51e04c9ffcf9afec1ee52240c0c8a794f78dda62dd4 CRC=9/9 MANIFEST=7/7
-STAGE_20_GATE=ACCEPTED_EXPECTED_RED; STAGE6=NOT_CLAIMED; no main/merge/release.
+STAGE_20_GATE=ACCEPTED_EXPECTED_RED, STAGE6=NOT_CLAIMED. Без змін у main, злиття чи випуску.
 
 [2026-12-05 | STAGE21_PATCH10_IMPLEMENTED_CI_PENDING]
 STAGE_21_KIND=PATCH
 STAGE_21_PATCH=10
 STAGE_21_CONTRACT=docs/STAGE21_PATCH10_CONTRACT.md
-STAGE_21_SCOPE=vaultOld snapshot reads; pending-only writes; commit after six bowls; preserve Stage20 expected-red context and scar
-STAGE_21_ACCEPTANCE=Stage1-20 regression; Chapel2.10.0; Native exit0; independent Python 36/36 snapshot rows; preserve Stage20 controls6/6 required_RED18/18 additional_RED12/12; runner0; canonical names lock; artifact CRC/manifest
+STAGE_21_SCOPE=Читання зі знімка vaultOld, запис лише до pending, фіксація після шести чаш. Зберегти контекст і відтворення історичної помилки Stage20
+STAGE_21_ACCEPTANCE=Регресія Stage1-20, Chapel2.10.0, Native exit0, незалежне порівняння на Python 36/36 рядків знімка. Зберегти результати Stage20 controls6/6 required_RED18/18 additional_RED12/12, runner0, захист канонічних назв, CRC і маніфест артефакту
 STAGE_21_STATE=IMPLEMENTED_CI_PENDING
-STAGE_21_NEXT_ACTION=Audit exact-head Stage1-20 regression, Stage21 Native GREEN marker/exit0, independent Python 36/36 exact rows, runner0, canonical names lock, artifact CRC/manifest. No Stage22/main/merge/release.
+STAGE_21_NEXT_ACTION=Перевірити на точному коміті регресію Stage1-20, нативний маркер Stage21 GREEN та exit0, незалежне порівняння на Python 36/36 точних рядків, runner0, захист канонічних назв, CRC і маніфест артефакту. Не починати Stage22, не змінювати main, не зливати й не випускати.
 
 [2026-12-05 | STAGE21_PATCH10_CLOSED_PASS]
 STAGE_21_CODE_HEAD=b78990319196ce2e54243e69fa4226cb0e91a333
-STAGE_21_RUN=47566406817 attempt1; exact-head Stage1-21 Native execution steps 7..42 COMPLETED_SUCCESS
+STAGE_21_RUN=47566406817, спроба 1. На точному коміті нативні кроки Stage1-21 7..42 COMPLETED_SUCCESS
 STAGE_21_VERIFY_JOB=145819045168 COMPLETED_SUCCESS
 STAGE_21_GMP_RESEARCH_JOB=145819044926 COMPLETED_SUCCESS
-STAGE_21_NATIVE_JOB=145819045051; Stage21 step42 COMPLETED_SUCCESS; artifact step43 COMPLETED_SUCCESS; job remains IN_PROGRESS only on later research-only tail (steps49+), not Stage21 gate
+STAGE_21_NATIVE_JOB=145819045051, Stage21 крок 42 COMPLETED_SUCCESS, крок збереження артефакту 43 COMPLETED_SUCCESS. Статус IN_PROGRESS стосується лише подальших дослідницьких кроків (49+) поза критеріями прийняття Stage21
 STAGE_21_CHECKS=151
 STAGE_21_NATIVE_EXIT=0; STAGE_21_PATCH10_GREEN=CONFIRMED; runner0
-STAGE_21_PYTHON_DIFFERENTIAL=36/36 exact; Stage20 controls6/6; required_RED18/18; additional_RED12/12
+STAGE_21_PYTHON_DIFFERENTIAL=36/36 точних збігів, Stage20 controls6/6, required_RED18/18, additional_RED12/12
 STAGE_21_COMPILER=Chapel_2.10.0
 STAGE_21_CANONICAL_NAMES_LOCK=PASS; SNAPSHOT_PENDING_STATIC=PASS
 STAGE_21_ARTIFACT=15952371587 SHA256=bcc84aaaffaf44c10559ba094478df851750614917d89d6e29d5a0385b1a81ca CRC=9/9 MANIFEST=7/7
-STAGE_21_GATE=CLOSED_PASS; Stage6=NOT_CLAIMED; no main/merge/release.
+STAGE_21_GATE=CLOSED_PASS, Stage6=NOT_CLAIMED. Без змін у main, злиття чи випуску.
 
 [2026-12-05 | STAGE22_DISCOVERY11_IMPLEMENTED_CI_PENDING]
 STAGE_22_KIND=DISCOVERY
 STAGE_22_DISCOVERY=11
 STAGE_22_CONTRACT=docs/STAGE22_DISCOVERY11_CONTRACT.md
-STAGE_22_SCOPE=46 sequential visible drops; Patch09 alias pours; Patch10 snapshot/pending updates; 12 post-stirs; deliberately overwritten mutable order; no Patch11 latch
-STAGE_22_EXPECTED_RED=drop46 order overwritten in 6/6; successor mismatch30/36; controls6/36
-STAGE_22_ACCEPTANCE=Stage1-21 regression; Chapel2.10.0; Native exit1 expected-red marker; independent Python 276 drops+72 post-stirs+36 order positions+36 successors+36 final bowls; runner0; canonical lock; artifact CRC/manifest
+STAGE_22_SCOPE=46 послідовних видимих крапель, наливання через псевдоніми Patch09, оновлення через знімок і відкладені записи Patch10, 12 завершальних перемішувань. Змінний порядок навмисно перезаписується, фіксації Patch11 немає
+STAGE_22_EXPECTED_RED=Порядок drop46 перезаписано в 6/6 випадків, розбіжності наступників 30/36, контрольні збіги 6/36
+STAGE_22_ACCEPTANCE=Регресія Stage1-21, Chapel2.10.0, Native exit1 з маркером очікуваної помилки, незалежне порівняння на Python для 276 крапель, 72 завершальних перемішувань, 36 позицій порядку, 36 наступників і 36 кінцевих станів чаш, runner0, захист канонічних назв, CRC і маніфест артефакту
 STAGE_22_STATE=IMPLEMENTED_CI_PENDING
-STAGE_22_NEXT_ACTION=Audit exact-head Stage1-22 regression, Native expected-red exit1/marker, independent full 46-drop and 12-post-stir differential, successor 30/36+6 controls, runner0, canonical names lock, artifact CRC/manifest. Patch11 is Stage23 only after Stage22 acceptance. No main/merge/release.
+STAGE_22_NEXT_ACTION=Перевірити на точному коміті регресію Stage1-22, Native exit1 з маркером очікуваної помилки, незалежне повне порівняння 46 крапель і 12 завершальних перемішувань, наступників 30/36 та 6 контрольних збігів, runner0, захист канонічних назв, CRC і маніфест артефакту. Patch11 належить до Stage23 лише після прийняття Stage22. Не змінювати main, не зливати й не випускати.
 
 [2026-12-05 | STAGE22_FIRST_NATIVE_COMPILE_ATTEMPT_FAILED_SYNTAX_ONLY]
-STAGE_22_RUN=47568011624 exact HEAD2d4bcb7ca221e2b047d14dab272b405afe4b44ff
+STAGE_22_RUN=47568011624, точний HEAD2d4bcb7ca221e2b047d14dab272b405afe4b44ff
 STAGE_22_ARTIFACT=15953247164 SHA256=c1f4be082b660c0b0c14386a1677d87f1503bfdb9352f83e17edd552cfbaa295 CRC=7/7 MANIFEST=5/5
-STAGE_22_COMPILE=FAILED at test/stage22_discovery11_tests.chpl:70; Chapel if-expression then/else branch type mismatch. Native not run; no expected-red claim.
-STAGE_22_REPAIR=replace terse if/else with explicit statement blocks and compare query order elementwise; no algorithm, formula, fixture, input or gate changes.
+STAGE_22_COMPILE=FAILED у test/stage22_discovery11_tests.chpl:70. У виразі if мови Chapel різні типи гілок then/else. Нативні тести не виконано, відтворення очікуваної помилки не заявлено.
+STAGE_22_REPAIR=Замінити стислий вираз if/else явними блоками інструкцій і поелементно порівняти порядок запитів. Алгоритм, формула, контрольні дані, входи й критерії прийняття без змін.
 
 [2026-12-05 | STAGE22_SYNTAX_FIX_COMMITTED_CI_PENDING]
-STAGE_22_REPAIR_SCOPE=test/stage22_discovery11_tests.chpl only plus this evidence record
-STAGE_22_NEXT=Run the exact new HEAD once; verify compile, Native expected-red marker/exit1, independent Python full 46-drop/12-post-stir differential, runner0 and artifact CRC/manifest.
+STAGE_22_REPAIR_SCOPE=Лише test/stage22_discovery11_tests.chpl та цей запис доказів
+STAGE_22_NEXT=Запустити перевірку точного нового HEAD один раз. Перевірити компіляцію, нативний маркер очікуваної помилки й exit1, незалежне повне порівняння на Python для 46 крапель і 12 завершальних перемішувань, runner0, CRC і маніфест артефакту.
 
 [2026-12-05 | STAGE22_NATIVE_COMPLETED_ORACLE_EXPECTATION_MISMATCH]
-STAGE_22_RUN=47568542484 exact HEAD3867df31a912ef035dfc9539fc78c01c86dd7e17
+STAGE_22_RUN=47568542484, точний HEAD3867df31a912ef035dfc9539fc78c01c86dd7e17
 STAGE_22_ARTIFACT=15952684050 SHA256=c7b6f7a20f3cb8f9afe682df2a35ee7f26e31282a48c8a6c0b6784184278447c ZIP_CRC=8/8 MANIFEST=6/6
-STAGE_22_NATIVE=compiled; all 6 cases produced 276 drops,72 post-stirs,36 order positions,36 successor rows,36 final bowls. Native test halted before expected-red marker because its expected successor coverage was stale (34/36+2/36); observed output was 30/36 mismatches+6/36 controls.
-STAGE_22_INDEPENDENT_RECOMPUTATION=all six record sets exactly matched a corrected Python recomputation. Root cause in oracle: omitted multiplication by i in Patch09 pours (3*i,5*i,7*i); Native Patch09 implementation unchanged and correct.
-STAGE_22_FIX=correct Python oracle to include *i; update expected coverage to 30/36+6/36; no production code, fixture, input or Native algorithm changes. Stage22 remains NOT_ACCEPTED until new exact-head run.
+STAGE_22_NATIVE=Компіляція успішна. Усі 6 випадків дали 276 крапель, 72 завершальні перемішування, 36 позицій порядку, 36 рядків наступників, 36 кінцевих станів чаш. Нативний тест зупинився до маркера очікуваної помилки через застарілі очікування щодо наступників (34/36+2/36). Зафіксовано 30/36 розбіжностей і 6/36 контрольних збігів.
+STAGE_22_INDEPENDENT_RECOMPUTATION=Усі шість наборів записів точно збіглися з виправленим перерахунком на Python. В еталоні наливань Patch09 пропущено множення на i у виразах 3*i,5*i,7*i. Нативна реалізація Patch09 правильна й незмінна.
+STAGE_22_FIX=Виправити еталон на Python, включивши *i. Оновити очікуване покриття до 30/36+6/36 без зміни виробничого коду, контрольних даних, входів або нативного алгоритму. Stage22 залишається NOT_ACCEPTED до нового запуску на точному коміті.
 
 [2026-12-05 | STAGE22_ORACLE_COVERAGE_FIX_COMMITTED_CI_PENDING]
-STAGE_22_REPAIR_SCOPE=test expected counts, independent Python pour oracle, contract and this evidence record only
-STAGE_22_NEXT=Audit exact new HEAD; require Native exit1 with expected-red marker, corrected Python 276/276+72/72+36/36+36/36+36/36 differential, 30/36 successor mismatches+6 controls, runner0, canonical lock, artifact CRC/manifest.
+STAGE_22_REPAIR_SCOPE=Лише очікувані кількості у тесті, незалежний еталон наливань на Python, контракт та цей запис доказів
+STAGE_22_NEXT=Перевірити точний новий HEAD. Необхідні Native exit1 із маркером очікуваної помилки, виправлене порівняння на Python 276/276+72/72+36/36+36/36+36/36, 30/36 розбіжностей наступників і 6 контрольних збігів, runner0, захист канонічних назв, CRC і маніфест артефакту.
 
 [2026-12-05 | STAGE22_DISCOVERY11_CLOSED_EXPECTED_RED]
 STAGE_22_CODE_HEAD=abeaca3b79f6fe8e223d7056fd2d589e02c19c45
-STAGE_22_RUN=47569361018; exact-head Stage1-22 Native execution steps COMPLETED_SUCCESS
+STAGE_22_RUN=47569361018, нативні кроки виконання Stage1-22 на точному коміті COMPLETED_SUCCESS
 STAGE_22_VERIFY_JOB=145828377406_COMPLETED_SUCCESS
 STAGE_22_GMP_RESEARCH_JOB=145828377760_COMPLETED_SUCCESS
-STAGE_22_NATIVE_JOB=145828377666; Stage22 step44 SUCCESS; artifact step45 SUCCESS; later bounded research-only tail step58+ still IN_PROGRESS at acceptance, not a Stage22 gate
+STAGE_22_NATIVE_JOB=145828377666, Stage22 крок 44 SUCCESS, збереження артефакту на кроці 45 SUCCESS. Під час прийняття подальші обмежені дослідницькі кроки 58+ ще IN_PROGRESS, поза критеріями Stage22
 STAGE_22_CHECKS=609
-STAGE_22_NATIVE_EXIT=1_INTENTIONAL_EXPECTED_RED; marker STAGE_22_DISCOVERY11_EXPECTED_RED=CONFIRMED
-STAGE_22_RUNNER_EXIT=0; Chapel2.10.0; canonical lock PASS; mutable-order route static PASS
+STAGE_22_NATIVE_EXIT=1_INTENTIONAL_EXPECTED_RED, маркер STAGE_22_DISCOVERY11_EXPECTED_RED=CONFIRMED
+STAGE_22_RUNNER_EXIT=0, Chapel2.10.0, захист канонічних назв PASS, статична перевірка маршруту зі змінним порядком PASS
 STAGE_22_PYTHON_DIFFERENTIAL=PASS_EXPECTED_RED; drops276/276; poststirs72/72; orders36/36; successors36/36; final_bowls36/36; overwritten6/6; mismatch30/36; controls6/36
 STAGE_22_ARTIFACT=15954045544 SHA256=bdca22091b87940f44456240a17dab3baffd67e8ecddeb562fc9d07a34662a35 CRC=9/9 MANIFEST=7/7
-STAGE_22_GATE=CLOSED_EXPECTED_RED; Stage6=NOT_CLAIMED; no main/merge/release.
+STAGE_22_GATE=CLOSED_EXPECTED_RED, Stage6=NOT_CLAIMED. Без змін у main, злиття чи випуску.
 
 [2026-12-05 | STAGE23_PATCH11_IMPLEMENTED_CI_PENDING]
 STAGE_23_KIND=PATCH
 STAGE_23_PATCH=11
 STAGE_23_CONTRACT=docs/STAGE23_PATCH11_CONTRACT.md
-STAGE_23_SCOPE=shared 46-drop preparation; latch drop46 order once before post-stirs; run 12 post-stirs; query through latch only
-STAGE_23_ACCEPTANCE=Stage1-22 regression; Chapel2.10.0; Native exit0 GREEN marker; Python276 drops+72 post-stirs+36 latch positions+36 successor queries+36 final bowls; latch writes6/6; poststir overwrite6/6; successor correct36/36; runner0; canonical lock; artifact CRC/manifest
+STAGE_23_SCOPE=Спільна підготовка 46 крапель, одноразова фіксація порядку drop46 до завершальних перемішувань, виконання 12 завершальних перемішувань, запити лише до зафіксованого порядку
+STAGE_23_ACCEPTANCE=Регресія Stage1-22, Chapel2.10.0, Native exit0 з маркером GREEN, порівняння на Python 276 крапель, 72 завершальних перемішувань, 36 зафіксованих позицій, 36 запитів наступників і 36 кінцевих станів чаш. Записи порядку 6/6, перезапис після перемішувань 6/6, правильні наступники 36/36, runner0, захист канонічних назв, CRC і маніфест артефакту
 STAGE_23_STATE=IMPLEMENTED_CI_PENDING
-STAGE_23_NEXT_ACTION=Audit exact-head Stage1-22 regression, Patch11 latch-before-poststir static guard, Native GREEN exit0, independent Python exact differential, six single-write latches, 36/36 successor queries, runner0 and artifact CRC/manifest. No main/merge/release.
+STAGE_23_NEXT_ACTION=Перевірити на точному коміті регресію Stage1-22, статичну перевірку фіксації порядку Patch11 до завершальних перемішувань, Native GREEN exit0, незалежне точне порівняння на Python, шість одноразових записів, 36/36 запитів наступників, runner0, CRC і маніфест артефакту. Не змінювати main, не зливати й не випускати.
 
 [2026-12-06 | STAGE24_DISCOVERY12_IMPLEMENTED_CI_PENDING]
 STAGE_24_CONTRACT=docs/STAGE24_DISCOVERY12_CONTRACT.md
 STAGE_24_PARENT=a73e8164797c2bdf8868408dd5ef9a2c23743ed4
-STAGE_24_SCOPE=isolated fixed-ID successor route retaining actual Patch11 context; historical routes unchanged
-STAGE_24_EXPECTED_RED_PREDICTION=26/36 mismatch;10/36 controls;5,5,5,3,3,5 per case;6/6 wrap rows
+STAGE_24_SCOPE=Ізольований маршрут вибору наступника за фіксованим ID з фактичним контекстом Patch11. Історичні маршрути не змінено
+STAGE_24_EXPECTED_RED_PREDICTION=26/36 розбіжностей, 10/36 контрольних збігів, по 5,5,5,3,3,5 розбіжностей на випадок, 6/6 рядків із переходом через край
 STAGE_24_STATE=IMPLEMENTED_NATIVE_NOT_RUN
-STAGE_24_NEXT=Audit exact-head Stage1–24 regression, expected-red marker/exit1, Python full differential, runner0, source/canonical locks and artifact CRC/manifest. No Patch12 before acceptance. No Stage6/main/merge/release.
+STAGE_24_NEXT=Перевірити на точному коміті регресію Stage1–24, маркер очікуваної помилки й exit1, повне порівняння на Python, runner0, захист джерел і канонічних назв, CRC і маніфест артефакту. Не починати Patch12 до прийняття. Без Stage6, змін у main, злиття чи випуску.
 
 [2026-12-06 | STAGE24_CLOSED_EXPECTED_RED_STAGE25_PATCH12_IMPLEMENTED]
 STAGE_24_CODE_HEAD=777df9eed1a9f7b82087d2e0bf141ef6ecc4beed
-STAGE_24_RUN=47620775719 COMPLETED_SUCCESS; Native715 exit1 expected, runner0; differential26 mismatches/10 controls; artifact15975243078 SHA256=421c87eb542274e6c441d5d84a4c19e1a59d0b25fba6cca7c4e844931dfdec41 CRC9/9 MANIFEST7/7 (prior audited evidence)
+STAGE_24_RUN=47620775719 COMPLETED_SUCCESS, очікуваний Native715 exit1, runner0. Порівняння дало 26 розбіжностей і 10 контрольних збігів. Артефакт 15975243078 SHA256=421c87eb542274e6c441d5d84a4c19e1a59d0b25fba6cca7c4e844931dfdec41 CRC9/9 MANIFEST7/7 (раніше перевірені докази)
 STAGE_25_CONTRACT=docs/STAGE25_PATCH12_CONTRACT.md
-STAGE_25_SCOPE=isolated latched circular successor; retain Discovery12 diagnostic scar and all prior routes
+STAGE_25_SCOPE=Ізольований пошук наступника за зафіксованим циклічним порядком. Зберегти діагностичний прояв дефекту Discovery12 та всі попередні маршрути
 STAGE_25_STATE=IMPLEMENTED_NATIVE_NOT_RUN
-STAGE_25_NEXT=Audit exact-head Stage1–25 regressions, Native exit0, independent differential 36/36 authoritative and 26/10 scar, wrap6/6, source locks and artifact CRC/manifest. No Stage6/main/merge/release.
+STAGE_25_NEXT=Перевірити на точному коміті регресії Stage1–25, Native exit0, незалежне порівняння 36/36 остаточних результатів і 26/10 історичних, переходи через край 6/6, захист джерел, CRC і маніфест артефакту. Без Stage6, змін у main, злиття чи випуску.
 
 [2026-12-07 | STAGE25_CLOSED_PASS_STAGE26_DISCOVERY13_IMPLEMENTED]
 STAGE_25_CODE_HEAD=ef9b211321f05cfaa1ba8513eb6648301dafc12b
-STAGE_25_RUN=47706435253 COMPLETED_SUCCESS; Native763 exit0 runner0; differential36/36 wrap6/6 scar26/10; artifact16012080068 SHA256=4b04bb0179026a6d7d32cb5b6036f67e2736754f8bb71336c3926fe18d9fe35f CRC9/9 MANIFEST7/7 independently checked.
-STAGE_26_SCOPE=isolated biased selector; 36 natural controls and 16 synthetic directed tail cases (13 divergences, 3 controls) are preflight predictions, not Native.
+STAGE_25_RUN=47706435253 COMPLETED_SUCCESS, Native763 exit0 runner0, порівняння 36/36, переходи через край 6/6, історичні результати 26/10. Артефакт 16012080068 SHA256=4b04bb0179026a6d7d32cb5b6036f67e2736754f8bb71336c3926fe18d9fe35f CRC9/9 MANIFEST7/7 перевірено незалежно.
+STAGE_26_SCOPE=Ізольований зміщений вибір. 36 природних контрольних випадків і 16 спрямованих синтетичних випадків у хвості (13 розбіжностей, 3 контрольні збіги) є попереднім прогнозом. Нативних результатів ще немає.
 STAGE_26_STATE=IMPLEMENTED_NATIVE_NOT_RUN
-STAGE_26_NEXT=Exact push regression, intentional Native exit1, independent differential and artifact CRC/manifest. No Patch13 before acceptance. No Stage6/main/merge/release.
+STAGE_26_NEXT=Регресія точного коміту після push, навмисний Native exit1, незалежне порівняння, CRC і маніфест артефакту. Не починати Patch13 до прийняття. Без Stage6, змін у main, злиття чи випуску.
 
 [2026-12-07 | STAGE26_CLOSED_EXPECTED_RED_STAGE27_PATCH13_IMPLEMENTED]
-Stage26 exact HEAD b44edace49775cce4da29d043d00427854e0d30c, run47709539728 COMPLETED/SUCCESS all three jobs; Native expected exit1 runner0; independent 36 natural /16 tail, directions15/21, scar13/3, rejected14; artifact16012233566 3825 bytes SHA256 36c1fe693e463c74b647f8efc6ccfcb14d5a5481456a90f09b91c318108ce820 CRC9/9 manifest7/7; independent cross-artifact recomputation from Stage25 bowls and successors.
+Stage26, точний HEAD b44edace49775cce4da29d043d00427854e0d30c, запуск 47709539728 COMPLETED/SUCCESS для всіх трьох завдань. Очікуваний Native exit1 runner0. Незалежно перевірено 36 природних випадків і 16 у хвості, напрямки 15/21, історичні результати 13/3, відхилень 14. Артефакт 16012233566, 3825 байтів, SHA256 36c1fe693e463c74b647f8efc6ccfcb14d5a5481456a90f09b91c318108ce820 CRC9/9, маніфест 7/7. Незалежний перерахунок за даними чаш і наступників з артефакту Stage25.
 STAGE_27_CONTRACT=docs/STAGE27_PATCH13_CONTRACT.md
 STAGE_27_STATE=IMPLEMENTED_NATIVE_NOT_RUN
-STAGE_27_NEXT=Exact push Stage1–27 regression, Native GREEN, independent differential, CRC/manifest; no Stage28 before acceptance.
+STAGE_27_NEXT=Регресія Stage1–27 на точному коміті після push, Native GREEN, незалежне порівняння, CRC і маніфест. Не починати Stage28 до прийняття.
 
 
-## 2026-12-07 — Stage27 closed; Stage28 DISCOVERY14 implementation
+## 2026-12-07 — Stage27 закрито, реалізація Stage28 DISCOVERY14
 
 STAGE_26_STATE=CLOSED_EXPECTED_RED
 STAGE_26_CODE_HEAD=b44edace49775cce4da29d043d00427854e0d30c
@@ -867,7 +869,7 @@ STAGE_27_GMP_JOB=146478222226 COMPLETED_SUCCESS
 STAGE_27_NATIVE_COMPILER=Chapel 2.10.0
 STAGE_27_NATIVE_EXIT=0
 STAGE_27_RUNNER_EXIT=0
-STAGE_27_DIFFERENTIAL=36/36 natural;16/16 directed tail;8/8 domains;scar13/3;rejected14;directions15/21
+STAGE_27_DIFFERENTIAL=36/36 природних випадків, 16/16 спрямованих випадків у хвості, 8/8 перевірок діапазону, історичні результати 13/3, відхилень 14, напрямки 15/21
 STAGE_27_ARTIFACT_ID=16038679059
 STAGE_27_ARTIFACT_SHA256=7c9586e3fe7de7c0208cc88328deb4cdd4d6eb6cb3014a7fbd14b06495a20e3c
 STAGE_27_ARTIFACT_CRC=9/9
@@ -878,44 +880,44 @@ STAGE_28_KIND=DISCOVERY
 STAGE_28_DISCOVERY=14
 STAGE_28_CONTRACT=docs/STAGE28_DISCOVERY14_CONTRACT.md
 STAGE_28_PARENT_HEAD=1c1ff4dfa0e137b15287ff7fe45d51fe074ba875
-STAGE_28_SCOPE=isolated wide-selection dispatcher over actual Patch12/Discovery13 stream; N<=M uses unchanged Patch13; N>M intentionally reuses short selector and preserves its rejection
-STAGE_28_EXPECTED_RED=36 real wide-domain calls rejected only by the Patch13 N>M guard; independent Python wide oracle predicts ranks M+1 for 15 positive streams and 2 for 21 negative streams
-STAGE_28_SHORT_CONTROLS=36 actual Patch12/Discovery13 streams at N=10
-STAGE_28_WIDE_ORACLE=places=2;space=M^2;limit=M^2-1;directed M^2 edge cases in independent Python only
-STAGE_28_RESOURCE_LIMITS=compile<=240s;Native subprocess aggregate<=120s;VM<=4GiB;threads=2
+STAGE_28_SCOPE=Ізольований диспетчер широкого вибору на фактичному потоці Patch12/Discovery13. За N<=M використовує незмінний Patch13, за N>M навмисно повторно використовує короткий вибір і зберігає його відмову
+STAGE_28_EXPECTED_RED=36 справжніх викликів широкого вибору відхилено лише через перевірку Patch13 для N>M. Незалежний еталон широкого вибору на Python прогнозує ранг M+1 для 15 додатних потоків і 2 для 21 від’ємного
+STAGE_28_SHORT_CONTROLS=36 справжніх потоків Patch12/Discovery13 за N=10
+STAGE_28_WIDE_ORACLE=places=2;space=M^2;limit=M^2-1;спрямовані граничні випадки M^2 лише в незалежному еталоні на Python
+STAGE_28_RESOURCE_LIMITS=compile<=240s;сукупний час нативних дочірніх процесів <=120s;VM<=4GiB;threads=2
 STAGE_28_STATE=IMPLEMENTED_CI_PENDING
 STAGE_28_NATIVE_RESULT=NOT_YET_VERIFIED
-STAGE_28_NEXT=Audit exact-head Stage28 CI run: Stage1–27 regression, 36 expected rejections, 36 short controls, independent wide differential and M^2 edges, source locks, runner0, CRC/manifest. No Patch14 before acceptance; no Stage6/main/merge/release.
+STAGE_28_NEXT=Перевірити CI Stage28 на точному коміті, регресію Stage1–27, 36 очікуваних відмов, 36 контрольних випадків короткого вибору, незалежне порівняння широкого вибору й межі M^2, захист джерел, runner0, CRC і маніфест. Не починати Patch14 до прийняття. Без Stage6, змін у main, злиття чи випуску.
 
 
-## 2026-12-07 — Stage28 DISCOVERY14 closed; Stage29 PATCH14 ready
+## 2026-12-07 — Stage28 DISCOVERY14 закрито, Stage29 PATCH14 підготовлено
 
 STAGE_28_STATE=CLOSED_EXPECTED_RED
 STAGE_28_CODE_HEAD=006fc16a3660547c8aba48e989c573249b472891
 STAGE_28_TREE=bf918e4ff452f2142ae1b500e2c75b8c21ba1716
-STAGE_28_RUN=47908733312; workflow remains IN_PROGRESS only on bounded research-only tail after all Stage1–28 gating steps completed
-STAGE_28_NATIVE_JOB=146940133551; Stage27 step54 SUCCESS; Stage28 step56 SUCCESS; Stage28 artifact-retention step57 SUCCESS
+STAGE_28_RUN=47908733312, стан IN_PROGRESS стосується лише обмежених дослідницьких кроків після завершення всіх обов’язкових кроків Stage1–28
+STAGE_28_NATIVE_JOB=146940133551, Stage27 крок 54 SUCCESS, Stage28 крок 56 SUCCESS, збереження артефакту Stage28 на кроці 57 SUCCESS
 STAGE_28_VERIFY_JOB=146940134164 COMPLETED_SUCCESS
 STAGE_28_GMP_JOB=146940133994 COMPLETED_SUCCESS
 STAGE_28_NATIVE_COMPILER=Chapel 2.10.0
 STAGE_28_NATIVE_EXIT=1_INTENTIONAL_EXPECTED_RED
 STAGE_28_RUNNER_EXIT=0
-STAGE_28_NATIVE_COVERAGE=36/36 actual N>M calls rejected only by Patch13 small-selector guard; 36/36 short controls
-STAGE_28_DIFFERENTIAL=36/36 natural; directions15/21; ranks M+1:15,2:21; places2; space=M^2; limit=M^2-1; directed M^2 edges10/10
+STAGE_28_NATIVE_COVERAGE=36/36 справжніх викликів за N>M відхилено лише перевіркою короткого вибору Patch13, 36/36 контрольних випадків короткого вибору
+STAGE_28_DIFFERENTIAL=36/36 природних випадків, напрямки 15/21, ранги M+1:15,2:21, places2, space=M^2, limit=M^2-1, спрямовані перевірки меж M^2 10/10
 STAGE_28_CANONICAL_NAMES_LOCK=PASS
 STAGE_28_SOURCE_ISOLATION=PASS
 STAGE_28_ARTIFACT_ID=16099702314
 STAGE_28_ARTIFACT_SHA256=0870f353258250b81e5399b708f56508644ed8b5c02c9f827272c1a316e51571
 STAGE_28_ARTIFACT_CRC=11/11
 STAGE_28_ARTIFACT_MANIFEST=9/9
-STAGE_28_ACCEPTANCE=CLOSED_EXPECTED_RED; Stage6 NOT_CLAIMED; no main/merge/release
+STAGE_28_ACCEPTANCE=CLOSED_EXPECTED_RED, Stage6 NOT_CLAIMED. Без змін у main, злиття чи випуску
 
 STAGE_29_STATE=NEXT_READY_FOR_PATCH14
 STAGE_29_KIND=PATCH
 STAGE_29_PATCH=14
-STAGE_29_AUTHORITATIVE_CONTRACT=06-implementation-prompt.md lines 770–786 and 2230–2250
-STAGE_29_SCOPE=Preserve Stage28 legacy path and all previous scars; add the real wide detour for N>M. Choose the smallest k with M^k>=N; build wide0=1+sum((answerAt(j)-1)*M^j) from the actual stream; limit=floor(M^k/N)*N; on rejection advance the same wide integer by signed ±1 modulo M^k without generating new digits; return regularMod(w-1,N)+1.
-STAGE_29_NEXT=Implement Patch14 as a separate adapter/detour, retain the Stage28 legacy route, add independent Chapel Native and Python oracle coverage for natural streams and directed rejection/wrap boundaries, then audit Stage1–29 regressions and artifact. No Stage30 before acceptance; no Stage6/main/merge/release.
+STAGE_29_AUTHORITATIVE_CONTRACT=06-implementation-prompt.md, рядки 770–786 і 2230–2250
+STAGE_29_SCOPE=Зберегти старий маршрут Stage28 та всі попередні прояви дефектів. Додати справжній обхідний маршрут широкого вибору для N>M. Вибрати найменше k, для якого M^k>=N. Побудувати wide0=1+sum((answerAt(j)-1)*M^j) за фактичним потоком і визначити limit=floor(M^k/N)*N. У разі відхилення зсунути те саме широке число на ±1 за модулем M^k відповідно до напрямку без утворення нових цифр. Повернути regularMod(w-1,N)+1.
+STAGE_29_NEXT=Реалізувати Patch14 як окремий обхідний адаптер, зберегти старий маршрут Stage28. Додати незалежні нативні тести Chapel і перевірки еталоном на Python для природних потоків та спрямованих граничних випадків відхилення й переходу через край. Потім перевірити регресії Stage1–29 та артефакт. Не починати Stage30 до прийняття. Без Stage6, змін у main, злиття чи випуску.
 
 ## 2026-12-08 — Етап 29: реалізація Patch14
 
@@ -949,7 +951,7 @@ STAGE_29_ARTIFACT_SHA256=ae0af1b374f9c98a0bc4faf9590562934e1f195fed4942cf3140dee
 STAGE_30_STATE=CONTRACT_PREFLIGHT_NOT_IMPLEMENTED
 STAGE_30_NATIVE_RESULT=NOT_RUN
 STAGE6_NOT_CLAIMED
-Виробниче прийняття не заявлено; без main, merge або release.
+Виробниче прийняття не заявлено. Без змін у main, злиття чи випуску.
 
 ## 2026-12-08 — Етап 30: реалізовано Discovery15
 
@@ -1012,27 +1014,27 @@ STAGE_32_FIRST_ARTIFACT_SHA256=d18957fb13b683e6d65aaa2b25f72ac08b9fd92b42fab1022
 STAGE_32_FIRST_ARTIFACT_CRC=9/9
 STAGE_32_FIRST_MANIFEST=7/7
 STAGE_32_FIRST_SOURCE_ISOLATION=PASS
-STAGE_32_FIRST_ROOT_CAUSE=зарезервоване слово select; некоректний ref-intent у вільній процедурі
-STAGE_32_FIX=перейменовано метод на chooseCandidate; вільну процедуру оголошено як proc dispatchDiscovery16(ref ctx,...); алгоритм, межі та fixtures не змінено
+STAGE_32_FIRST_ROOT_CAUSE=зарезервоване слово select; некоректний намір ref у вільній процедурі
+STAGE_32_FIX=перейменовано метод на chooseCandidate; вільну процедуру оголошено як proc dispatchDiscovery16(ref ctx,...); алгоритм, межі та контрольні дані не змінено
 STAGE_32_STATE=FIXED_CI_PENDING
 STAGE_32_ACCEPTANCE=NOT_ACCEPTED
 STAGE_32_NEXT=Оцінити точний автоматичний CI-запуск після виправлення; не дублювати перевірку.
 
-Перший запуск не досяг Native: компілятор відхилив два оголошення синтаксису Chapel. Архів, контрольні хеші та ізоляція джерел перевірені; це не є результатом алгоритмічного тесту. Виправлення обмежено назвами/оголошенням процедури; межа LEGACY_YEAR_MAX=5781 і граничні fixtures залишилися незмінними.
+Перший запуск не дійшов до нативного виконання: компілятор відхилив два оголошення синтаксису Chapel. Архів, контрольні хеші та ізоляція джерел перевірені; це не є результатом алгоритмічного тесту. Виправлення обмежено назвами/оголошенням процедури; межа LEGACY_YEAR_MAX=5781 і граничні контрольні дані залишилися незмінними.
 
 
 [2026-12-09 | STAGE32_DISCOVERY16_CLOSED_EXPECTED_RED]
 Точний HEAD 13e46badacd37c7b5252cc860552694adddb11c7; запуск 48257854958 COMPLETED/SUCCESS, усі три завдання успішні. Нативний крок64 та архівний крок65 успішні; Chapel2.10.0, Native exit1 навмисний, runner0. Архів16262446547 SHA256 35dfa9c4ad9cea0fa9135c9fcac0ff003fcc0fd54e725459580c68b5a226b7d4, CRC12/12, маніфест10/10 (попередня перевірка); 43 реальні кандидати, 48/45 історичних/нормативних, природний вибір 5777/5349, спрямований 5781/5778. Реальних надлишкових довжин у цьому корпусі немає; три синтетичні свідки. Stage6 не заявлено.
 
 [2026-12-09 | STAGE33_PATCH16_IMPLEMENTED_CI_PENDING]
-Додано окремий фільтр REAL_YEAR_MAX_PATCH=5778 перед викликом незмінного історичного менеджера 5781; перевірка мінімуму шести проміжків, старе стабільне сортування лише за довжиною та Patch14 збережено. Чотири тестові маршрути, незалежний Python-аудит сирих кандидатів, 96 впорядкованих і 116 сирих записів, два історичні свідки. Синтетичні межі 251/252/5778–5782, п'ять/шість проміжків та порядок однакових довжин. Компіляція/Native/диференціал ще не підтверджено; Stage33 NOT_ACCEPTED.
+Додано окремий фільтр REAL_YEAR_MAX_PATCH=5778 перед викликом незмінного історичного менеджера 5781; перевірка мінімуму шести проміжків, старе стабільне сортування лише за довжиною та Patch14 збережено. Чотири тестові маршрути, незалежний Python-аудит сирих кандидатів, 96 впорядкованих і 116 сирих записів, два історичні свідки. Синтетичні межі 251/252/5778–5782, п'ять/шість проміжків та порядок однакових довжин. Компіляцію, нативне виконання й порівняння ще не підтверджено; Stage33 NOT_ACCEPTED.
 STAGE_33_STATE=IMPLEMENTED_CI_PENDING
 STAGE_33_ACCEPTANCE=NOT_ACCEPTED
 STAGE_33_NEXT=Оцінити точний автоматичний запуск; не дублювати.
 
 
 [2026-12-09 | STAGE33_PATCH16_CLOSED_PASS]
-HEAD bc1e71ed935764b3e101bf3ad6506d35f1e78112, дерево acfa3d5437f860a6f3336646e33ea90720454262, run48276351546 COMPLETED/SUCCESS; усі три завдання успішні; Native job148207047608 кроки66/67 SUCCESS, Chapel2.10.0, Native0, runner0. Артефакт16270497000, 4331 байт, SHA256 be42c631210fe06dfbacd829486ea83109e585dea70e1d1baafb061bfefd44b3; CRC12/12, маніфест10/10; незалежно повторно обчислено 4 ранги, 116 сирих і 96 впорядкованих записів, 2 історичні свідки. Межі 252..5778 та мінімум шести проміжків підтверджені; старий порядок рівних довжин залишено. Stage6 не заявлено.
+HEAD bc1e71ed935764b3e101bf3ad6506d35f1e78112, дерево acfa3d5437f860a6f3336646e33ea90720454262, запуск 48276351546 COMPLETED/SUCCESS; усі три завдання успішні; нативне завдання 148207047608, кроки66/67 SUCCESS, Chapel2.10.0, Native0, runner0. Артефакт16270497000, 4331 байт, SHA256 be42c631210fe06dfbacd829486ea83109e585dea70e1d1baafb061bfefd44b3; CRC12/12, маніфест10/10; незалежно повторно обчислено 4 ранги, 116 сирих і 96 впорядкованих записів, 2 історичні свідки. Межі 252..5778 та мінімум шести проміжків підтверджені; старий порядок рівних довжин залишено. Stage6 не заявлено.
 STAGE_33_STATE=CLOSED_PASS
 STAGE_33_ACCEPTANCE=ACCEPTED
 
@@ -1055,7 +1057,7 @@ STAGE_34_ACCEPTANCE=NOT_ACCEPTED
 Точний HEAD 8dbe385c2aeffe67064a2259359e3a4d418a27e2; запуск 48369151243 COMPLETED/SUCCESS, три завдання SUCCESS; Native148536251932, кроки68/69 SUCCESS. Chapel2.10.0, Native exit1 навмисний, runner0. Архів16317131395, 3831 байт, SHA256 0730df8454e19121c45042fa417ab38802cdfe496b9c381bf49b68598d2c49c1, CRC12/12, маніфест10/10, канонічний замок і захист джерел PASS. Незалежний повторний аудит 6/6 рангів, 10/10 сирих та 30/30 впорядкованих; спрямовані ранги2–4 розходяться, 1/5 збігаються; природний ранг5 збігається. Синтетичний корпус. Stage6 не заявлено.
 
 [2026-12-09 | STAGE35_PATCH17_CLOSED_PASS]
-Точний HEAD 4bfb9ff98334738f7ca1e4c5a9b0f2ff7c9ab3ec; дерево 147819f9ab8076985a5c47c0333480721ee7c973; батьківський коміт 8dbe385c2aeffe67064a2259359e3a4d418a27e2. Запуск 48390537128, спроба 1, COMPLETED/SUCCESS; verify148612842193, native-stage01 148612842121 і gmpy2-research 148612841788 — усі три завдання SUCCESS. Нативні кроки70/71 Stage35 SUCCESS; усі попередні етапні кроки також SUCCESS. Chapel2.10.0; compile.log порожній; Native exit0; runner0; унікальний STAGE_35_PATCH17_GREEN. Артефакт16328492499, 4210 байт, SHA256 345e29ce4a094d830e374fec73c1768ac60237bf2da8de87d8885b9015e8809e; ZIP CRC12/12, маніфест10/10; canonical names lock і source isolation PASS. Незалежний Python-аудит: 6/6 рангів, 10/10 сирих, 30/30 впорядкованих, 120 перестановок/600 позицій, 180 інверсій, дві групи/3 переміщення, стабільність однакових днів. Stage35 CLOSED_PASS.
+Точний HEAD 4bfb9ff98334738f7ca1e4c5a9b0f2ff7c9ab3ec; дерево 147819f9ab8076985a5c47c0333480721ee7c973; батьківський коміт 8dbe385c2aeffe67064a2259359e3a4d418a27e2. Запуск 48390537128, спроба 1, COMPLETED/SUCCESS; verify148612842193, native-stage01 148612842121 і gmpy2-research 148612841788 — усі три завдання SUCCESS. Нативні кроки70/71 Stage35 SUCCESS; усі попередні етапні кроки також SUCCESS. Chapel2.10.0; compile.log порожній; Native exit0; runner0; унікальний STAGE_35_PATCH17_GREEN. Артефакт16328492499, 4210 байт, SHA256 345e29ce4a094d830e374fec73c1768ac60237bf2da8de87d8885b9015e8809e; ZIP CRC12/12, маніфест10/10; захист канонічних назв та ізоляція джерел PASS. Незалежний Python-аудит: 6/6 рангів, 10/10 сирих, 30/30 впорядкованих, 120 перестановок/600 позицій, 180 інверсій, дві групи/3 переміщення, стабільність однакових днів. Stage35 CLOSED_PASS.
 Додатково перевірено артефакт Stage33 того самого запуску: 16329002259, SHA256 e70490378ccb23d2357848ed23844dc51b9042eaf1258906c162f3ceaf4483da, CRC12/12, маніфест10/10. У 43 реальних парах року 5000 рівних довжин немає. Отже, Stage35 прийнято як синтетичне виправлення; виробнича релевантність рівних довжин не доведена. PRODUCTION_GATE=NOT_ACCEPTED; STAGE6_NOT_CLAIMED.
 STAGE_35_STATE=CLOSED_PASS
 STAGE_35_ACCEPTANCE=ACCEPTED
@@ -1074,15 +1076,15 @@ STAGE6_NOT_CLAIMED
 
 ## Stage36 Discovery18 — характеристика переходів між роками
 
-Контракт: за базового дня FOUNDATION_DAY відтворити рік5000 з 43 кандидатами, два послідовні nextYear і два previousYear, а також дев'ять граничних викликів findTargetYear. Native виводить повну таблицю воріт, кандидатні родини та п'ять потоків first/step. Незалежний Python без імпорту Chapel-коду відтворює родини з таблиці воріт, перевіряє rejection-sampled 1-based ранг, вибрані інтервали, суміжність і відкриту нижню/включену верхню межу.
+Контракт: за базового дня FOUNDATION_DAY відтворити рік5000 з 43 кандидатами, два послідовні nextYear і два previousYear, а також дев'ять граничних викликів findTargetYear. Нативний тест виводить повну таблицю воріт, кандидатні родини та п'ять потоків first/step. Незалежний Python без імпорту Chapel-коду відтворює родини з таблиці воріт, перевіряє ранг з нумерацією від 1, отриманий відбором із відхиленням, вибрані інтервали, суміжність і відкриту нижню/включену верхню межу.
 
 [2026-12-10 | STAGE36_DISCOVERY18_IMPLEMENTED_CI_PENDING]
-Батьківський HEAD a488dddb176a5cd1bca854e587e3c6caeb3f1eb2 перевірено; виробничі файли src не змінено. Додано окремий Native harness для NormativeOracle.GateOracle та незалежний Python-аудит. Ліміти Chapel2.10.0, компіляція240с, Native120с, аудит30с, 4ГіБ, два потоки. Результати компіляції/Native/диференціалу ще не отримані.
+Батьківський HEAD a488dddb176a5cd1bca854e587e3c6caeb3f1eb2 перевірено; виробничі файли src не змінено. Додано окремий набір нативних тестів для NormativeOracle.GateOracle та незалежний Python-аудит. Ліміти Chapel2.10.0, компіляція240с, Native120с, аудит30с, 4ГіБ, два потоки. Результати компіляції, нативного виконання та порівняння ще не отримані.
 STAGE_36_KIND=DISCOVERY18_YEAR_TRAVERSAL_CHARACTERIZATION
 STAGE_36_STATE=IMPLEMENTED_CI_PENDING
 STAGE_36_ACCEPTANCE=NOT_ACCEPTED
 STAGE_36_PARENT_HEAD=a488dddb176a5cd1bca854e587e3c6caeb3f1eb2
-STAGE_36_NEXT=Оцінити лише точний автоматичний запуск: регресію Stage1–35, Native Stage36, усі п'ять потоків, 43 кандидати, дев'ять меж, незалежний Python, source isolation та артефакт/маніфест. Не дублювати запуск; без Stage37 до прийняття; без Stage6/main/merge/release.
+STAGE_36_NEXT=Оцінити лише точний автоматичний запуск: регресію Stage1–35, нативний тест Stage36, усі п'ять потоків, 43 кандидати, дев'ять меж, незалежний Python, ізоляцію джерел та артефакт/маніфест. Не дублювати запуск; без Stage37 до прийняття; без Stage6, змін у main, злиття чи випуску.
 STAGE6_NOT_CLAIMED
 
 
@@ -1108,8 +1110,8 @@ STAGE_36_ARTIFACT_CRC=12/12
 STAGE_36_ARTIFACT_MANIFEST=10/10
 STAGE_36_DIFFERENTIAL=gates=51;year5000_candidates=43;next=2;previous=2;boundaries=9;streams=5
 STAGE_36_SUPPLEMENTARY_AUDIT=IMPLEMENTED_CI_PENDING
-STAGE_36_SUPPLEMENTARY_AUDIT_SCOPE=незалежне відтворення first/step та Native rejection probes для n=43,5,6
-STAGE_36_SUPPLEMENTARY_AUDIT_NEXT=Оцінити лише точний CI-запуск нового HEAD; не дублювати попередній запуск; без Stage37, Stage6, main, merge або release.
+STAGE_36_SUPPLEMENTARY_AUDIT_SCOPE=незалежне відтворення first/step та нативні проби відхилення для n=43,5,6
+STAGE_36_SUPPLEMENTARY_AUDIT_NEXT=Оцінити лише точний CI-запуск нового HEAD; не дублювати попередній запуск; без Stage37, Stage6, змін у main, злиття чи випуску.
 STAGE_37_CONTRACT=NOT_PRESENT
 PRODUCTION_GATE=NOT_ACCEPTED
 STAGE6_NOT_CLAIMED
@@ -1119,7 +1121,7 @@ STAGE6_NOT_CLAIMED
 
 [2026-12-11 | STAGE37_DISCOVERY19_IMPLEMENTED_CI_PENDING]
 
-Після прийняття Stage36 визначено окремий обмежений контракт: перевірити фактичний API calendarDate на першому й останньому дні року 5001. Контракт: docs/STAGE37_DISCOVERY19_CONTRACT.md. Базовий день FOUNDATION_DAY=-15055671; рік 5001 має ворота 4..14, дні -15053459..-15047892. Native окремо формує знімок структури; два свіжі API-запуски перевіряють перший і останній день. Незалежний Python відтворює п'ять полів дати з меж воріт, розбиття котлет, плетіння місяців і канонічного каталогу.
+Після прийняття Stage36 визначено окремий обмежений контракт: перевірити фактичний API calendarDate на першому й останньому дні року 5001. Контракт: docs/STAGE37_DISCOVERY19_CONTRACT.md. Базовий день FOUNDATION_DAY=-15055671; рік 5001 має ворота 4..14, дні -15053459..-15047892. Нативний тест окремо формує знімок структури; два свіжі API-запуски перевіряють перший і останній день. Незалежний Python відтворює п'ять полів дати з меж воріт, розбиття котлет, плетіння місяців і канонічного каталогу.
 
 STAGE_37_KIND=DISCOVERY19_YEAR5001_CALENDAR_DATE_API_BOUNDARY
 STAGE_37_STATE=IMPLEMENTED_CI_PENDING
@@ -1128,7 +1130,7 @@ STAGE_37_PARENT_HEAD=55edad4934825cbd0f96d9c966512b426c0a5fdc
 STAGE_37_CONTRACT=docs/STAGE37_DISCOVERY19_CONTRACT.md
 STAGE_37_TARGETS=first_day:-15053458;last_day:-15047892
 STAGE_37_RESOURCE=Chapel2.10.0;compile180s;Native300s_each;RSS768MiB;threads2;virtual4GiB
-STAGE_37_NEXT=Оцінити лише точний CI-запуск нового HEAD: усі три Native-процеси, 10/10 полів незалежного диференціалу, межі ресурсів, коди виходу та артефакт/маніфест. Не дублювати запуск; без Stage6, production promotion, main, merge або release.
+STAGE_37_NEXT=Оцінити лише точний CI-запуск нового HEAD: усі три нативні процеси, 10/10 полів незалежного диференціалу, межі ресурсів, коди виходу та артефакт/маніфест. Не дублювати запуск; без Stage6, переведення у виробничий стан, змін у main, злиття чи випуску.
 PRODUCTION_GATE=NOT_ACCEPTED
 STAGE6_NOT_CLAIMED
 
@@ -1154,7 +1156,7 @@ STAGE_37_RUNNER_EXIT=0
 
 Повторно перевірено точний запуск, три завдання, кроки 74/75, журнал, ZIP та всі хеші маніфесту. Знімок структури: SHA256 9da170e68aa7992913ec478ce9bbc03e7f4d05f6df2a41f9b4090eb5ee1317c4; 11 воріт, 8 котлет, 46 місяців, 5567 днів. Максимум часу 150.432423 с, RSS 380236 KiB; усі три дочірні процеси та обгортки завершилися з кодом 0. Прийняття обмежено дослідницькою перевіркою двох крайніх дат; незалежний еталон використовує знімок структури, а не незалежний повний генератор календаря.
 
-Наступний контракт: docs/STAGE38_INTERNAL_BOUNDARIES_CONTRACT.md. Вісім внутрішніх дат, 40 очікуваних порівнянь; реалізація та Native ще не виконані.
+Наступний контракт: docs/STAGE38_INTERNAL_BOUNDARIES_CONTRACT.md. Вісім внутрішніх дат, 40 очікуваних порівнянь; реалізація та нативні перевірки ще не виконані.
 PRODUCTION_GATE=NOT_ACCEPTED
 STAGE6_NOT_CLAIMED
 
@@ -1248,7 +1250,7 @@ CANONICAL_NEXT=STAGE40_DISCOVERY20
 
 Старий кеш вважав номер року достатнім. PATCH19 зберіг ключ і стару карту, але дозволяє використати запис лише за тотожності дня дії та обох пар індекс/день воріт. Інакше той самий ключ отримує поточний перевірений контекст. Це еквівалентно запиту без кешу в перевіреному обсязі мінімального контексту року.
 
-Звірено завершений запуск, усі кроки, журнал і архів 6534 байти, CRC 16/16, маніфест 13/13, Chapel 2.10.0, коди компіляції, Native, аудиту та виконавця 0. Незалежно відтворено побайтно 33 рядки й маркер. Базові пари 4/4, помилки старої карти на операціях 3, 4, 8, виправленої 0, холодні промахи 1, 5, 7, правильні влучення 2, 6, заміни 3, 4, 8, 9. Ізольовані проби 7/7, відхилено 9/9 пошкоджень. Статично окремо перевірено відсутність оракула в новому модулі 7bcd53b49c8cabcc2114f98ab603dfee3afc6d2b, бо заперечення grep саме по собі не зупиняє Bash. Регресійний захист — незмінність попередніх джерел і тестів та повторення дев’яти операцій з перевіреними еталонами. Повторного загального запуску не було. Підтверджено передумови Stage36–38 у межах їхніх контрактів. Для DISCOVERY20 додано лише точні шляхи до чинної схеми окремих перевірок. Результат не поширюється на весь календарний API.
+Звірено завершений запуск, усі кроки, журнал і архів 6534 байти, CRC 16/16, маніфест 13/13, Chapel 2.10.0, коди компіляції, нативного виконання, аудиту та виконавця 0. Незалежно відтворено побайтно 33 рядки й маркер. Базові пари 4/4, помилки старої карти на операціях 3, 4, 8, виправленої 0, холодні промахи 1, 5, 7, правильні влучення 2, 6, заміни 3, 4, 8, 9. Ізольовані проби 7/7, відхилено 9/9 пошкоджень. Статично окремо перевірено відсутність оракула в новому модулі 7bcd53b49c8cabcc2114f98ab603dfee3afc6d2b, бо заперечення grep саме по собі не зупиняє Bash. Регресійний захист — незмінність попередніх джерел і тестів та повторення дев’яти операцій з перевіреними еталонами. Повторного загального запуску не було. Підтверджено передумови Stage36–38 у межах їхніх контрактів. Для DISCOVERY20 додано лише точні шляхи до чинної схеми окремих перевірок. Результат не поширюється на весь календарний API.
 
 ## Канонічний Stage40 DISCOVERY20 відкрито
 
@@ -1285,7 +1287,7 @@ CANONICAL_STAGE41_ACCEPTANCE=NOT_ACCEPTED
 
 ## Stage41 — виправлення володіння контекстом
 
-На 35d2cbe376cf622f316c2313b5967f48159899ee, дерево a7d55227f895886129457bd2bb6e6e01703bc2c8, батько 3c8fb00851e59bd2efd2dc29623cc257c727b74e, запуск 48988518331, завдання 150677467505. Архів 16622762312, 5164 байти, SHA256 04427752db736e32df80f691a6c4941077b2e68da02ec65ca81d7aa6b948bf62, CRC 12/12, маніфест 9/9. Компілятор завершився кодом 1, Native не виконувався. Після передавання контексту на рядку 30 лічильники читалися на рядку 32. Тепер знімок обох лічильників і стану передує передаванню. Збіг дат означає передавання готового стану після фіксації окремого діагностичного знімка, без копіювання об’єктів з одноосібним володінням. Якщо дати різні, до вибору потрапляє лише заново обчислений контекст. Початковий тест, усі очікування, ізоляція та бюджети збережені. Оновлено точного батька перевірки. Прийняття очікує на нові докази.
+На 35d2cbe376cf622f316c2313b5967f48159899ee, дерево a7d55227f895886129457bd2bb6e6e01703bc2c8, батько 3c8fb00851e59bd2efd2dc29623cc257c727b74e, запуск 48988518331, завдання 150677467505. Архів 16622762312, 5164 байти, SHA256 04427752db736e32df80f691a6c4941077b2e68da02ec65ca81d7aa6b948bf62, CRC 12/12, маніфест 9/9. Компілятор завершився кодом 1, нативний тест не виконувався. Після передавання контексту на рядку 30 лічильники читалися на рядку 32. Тепер знімок обох лічильників і стану передує передаванню. Збіг дат означає передавання готового стану після фіксації окремого діагностичного знімка, без копіювання об’єктів з одноосібним володінням. Якщо дати різні, до вибору потрапляє лише заново обчислений контекст. Початковий тест, усі очікування, ізоляція та бюджети збережені. Оновлено точного батька перевірки. Прийняття очікує на нові докази.
 
 ## 2026-12-12 — Канонічний Stage41 PATCH20 прийнято
 
@@ -1335,7 +1337,7 @@ CANONICAL_STAGE43_STATE=IMPLEMENTED_CI_PENDING
 CANONICAL_STAGE43_CONTRACT=docs/STAGE43_PATCH21_CONTRACT.md
 CANONICAL_STAGE43_ACCEPTANCE=NOT_ACCEPTED
 
-Окрема латка обчислює точний розмір кожного блоку за обов’язковим розрізом. Дев’ять природних випадків, 255 рангів, 12 великих перевірок. До виконання Native та перевірки архіву статус відкритий.
+Окрема латка обчислює точний розмір кожного блоку за обов’язковим розрізом. Дев’ять природних випадків, 255 рангів, 12 великих перевірок. До нативного виконання та перевірки архіву статус відкритий.
 
 ## 2026-12-12 — Канонічний Stage43 PATCH21 прийнято
 
@@ -1360,7 +1362,7 @@ CANONICAL_STAGE44_STATE=IMPLEMENTED_CI_PENDING
 CANONICAL_STAGE44_CONTRACT=docs/STAGE44_DISCOVERY22_CONTRACT.md
 CANONICAL_STAGE44_ACCEPTANCE=NOT_ACCEPTED
 
-Старий генератор читає цифри з молодшого кінця та повторно використовує весь каталог. Прогноз — 18 розбіжностей, зокрема одна без повторень. Додано вісім граничних проб. Native потребує перевірки.
+Старий генератор читає цифри з молодшого кінця та повторно використовує весь каталог. Прогноз — 18 розбіжностей, зокрема одна без повторень. Додано вісім граничних проб. Нативний результат потребує перевірки.
 
 ## 2026-12-12 — Канонічний Stage44 DISCOVERY22 прийнято
 
@@ -1452,7 +1454,7 @@ NATIVE_LOG_SHA256=bbdad328e1b0b52015ff445e93cd59fece694bf5d450efc96d96850b4d5e32
 PRODUCTION_GATE=NOT_ACCEPTED
 CANONICAL_NEXT=STAGE48_DISCOVERY24
 
-Замість повної матеріалізації обчислюються числа завершень префіксів. Для 9 родин збігаються розміри й усі 45 проб, а всі 202 попередні рядки мають тотожні значення. Окремо відновлено ранг широкого вибору з трьох цифр у системі з основою 2^127−1 та перевірено його зворотно через включення й виключення. 45 місяців, 4244 дні. Перевірено кроки й журнал, 30062 байти Native, 264 записи та маркер, CRC 16/16, маніфест 13/13, коди 0, самотест 9/9. Далі ізольоване дослідження поденного вибору місяців.
+Замість повної матеріалізації обчислюються числа завершень префіксів. Для 9 родин збігаються розміри й усі 45 проб, а всі 202 попередні рядки мають тотожні значення. Окремо відновлено ранг широкого вибору з трьох цифр у системі з основою 2^127−1 та перевірено його зворотно через включення й виключення. 45 місяців, 4244 дні. Перевірено кроки й журнал, 30062 байти нативного журналу, 264 записи та маркер, CRC 16/16, маніфест 13/13, коди 0, самотест 9/9. Далі ізольоване дослідження поденного вибору місяців.
 
 ## Канонічний Stage48 DISCOVERY24 відкрито
 

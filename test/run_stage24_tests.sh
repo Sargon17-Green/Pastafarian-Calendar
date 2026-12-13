@@ -8,7 +8,7 @@ out="$(realpath -m "$out")"
 
 case "$out/" in
   "$root/"*)
-    echo "Stage 24 evidence must be outside the checkout." >&2
+    echo "Докази етапу 24 мають бути поза робочим деревом." >&2
     exit 2
     ;;
 esac
@@ -65,8 +65,15 @@ post_line="$(grep -nF 'const post = legacyPostStir12(ctx.discovery11PrePostStirB
 test "$latch_line" -lt "$post_line"
 echo 'STAGE_24_LATCH_BEFORE_POSTSTIR_STATIC=PASS' >> "$out/verify.log"
 
-test "$(git rev-parse HEAD:src/MonsterBootstrap.chpl)" = 2e4ede4e9b99786f9144a85cd7d5fcc73434af83
-test "$(git rev-parse HEAD:src/LegacyPostStir12.chpl)" = 4d1a03d613c66be67e630141f706278a9035f9d1
+# Історичний і локалізований входи мають окремі обов’язкові контрольні суми.
+languageBase=765503bcdc4d4d4194c410be8424ef55a45d362f
+git merge-base --is-ancestor "$languageBase" HEAD
+test "$(git rev-parse "$languageBase:src")" = 716a5bddc8154fea2a550a26b7f67cdddade9dde
+test "$(git rev-parse HEAD:src)" = 0c5e7fecb79261ed4606852577c914aafc953691
+test "$(git rev-parse $languageBase:src/MonsterBootstrap.chpl)" = 2e4ede4e9b99786f9144a85cd7d5fcc73434af83
+test "$(git rev-parse HEAD:src/MonsterBootstrap.chpl)" = c6b9179f7d00bee01e39e18bc423c9e0f43dbba1
+test "$(git rev-parse $languageBase:src/LegacyPostStir12.chpl)" = 4d1a03d613c66be67e630141f706278a9035f9d1
+test "$(git rev-parse HEAD:src/LegacyPostStir12.chpl)" = a944960579679173fe39d4d78d08e6dceac3f439
 grep -Fq 'result.prior = makePatch11Context(c, t);' src/Discovery12FixedSuccessor.chpl
 grep -Fq 'result.actualSuccessors[queriedId] = legacyFixedIdSuccessor(queriedId);' src/Discovery12FixedSuccessor.chpl
 echo 'STAGE_24_SOURCE_ISOLATION=PASS' >> "$out/verify.log"
@@ -88,7 +95,7 @@ set -e
 printf 'NATIVE_EXIT=%s\n' "$native_exit" >> "$out/native.log"
 
 if [[ "$native_exit" -ne 1 ]]; then
-  echo "Stage 24 Discovery12 Native must exit 1; received $native_exit." >&2
+  echo "Очікуваний код завершення нативної перевірки Discovery12 на етапі 24 дорівнює 1. Отримано $native_exit." >&2
   exit 1
 fi
 grep -Fxq 'STAGE_24_DISCOVERY12_EXPECTED_RED=CONFIRMED' "$out/native.log"

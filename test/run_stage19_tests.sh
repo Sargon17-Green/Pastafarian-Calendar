@@ -8,7 +8,7 @@ out="$(realpath -m "$out")"
 
 case "$out/" in
   "$root/"*)
-    echo "Stage 19 evidence must be outside the checkout." >&2
+    echo "Докази етапу 19 мають бути поза робочим деревом." >&2
     exit 2
     ;;
 esac
@@ -58,7 +58,7 @@ if grep -Fq 'use NormativeOracle' \
   src/Discovery09Adapter.chpl src/LegacyPermutationOrder.chpl src/Patch08Adapter.chpl \
   src/Patch07Adapter.chpl src/Patch06Adapter.chpl src/LegacyVisibleDrop.chpl \
   src/LegacyPrior.chpl; then
-  echo "NormativeOracle must remain test-only." >&2
+  echo "Використання NormativeOracle дозволено лише в тестах." >&2
   exit 1
 fi
 grep -Fq 'return oldBowls[position]' src/LegacyBowlPours.chpl
@@ -70,7 +70,7 @@ grep -Fq 'PATCH_09_POSITION_TO_BOWL_ALIAS' src/MonsterBootstrap.chpl
 grep -Fq 'DISCOVERY_09_FIXED_BOWL_POURS' src/MonsterBootstrap.chpl
 grep -Fq 'PATCH_08_ONE_BASED_RANK_NORMALIZATION' src/MonsterBootstrap.chpl
 if grep -E 'vaultOld|pending|stir' src/Patch09BowlAlias.chpl; then
-  echo "Snapshot/stir/pending writes belong to later stages, not Patch09." >&2
+  echo "Створення знімка, перемішування та відкладені записи дозволені лише на етапах після Patch09." >&2
   exit 1
 fi
 echo 'STAGE_18_FIXED_BOWL_SCAR_PRESERVED=PASS' >> "$out/verify.log"
@@ -93,7 +93,7 @@ set -e
 printf 'NATIVE_EXIT=%s\n' "$native_exit" >> "$out/native.log"
 
 if [[ "$native_exit" -ne 0 ]]; then
-  echo "Stage 19 Patch09 Native must exit 0; received $native_exit." >&2
+  echo "Очікуваний код завершення нативної перевірки Patch09 на етапі 19 дорівнює 0. Отримано $native_exit." >&2
   exit 1
 fi
 grep -Fxq 'STAGE_19_PATCH09_GREEN=PASS' "$out/native.log"

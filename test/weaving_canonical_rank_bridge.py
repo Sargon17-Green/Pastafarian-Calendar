@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Independent arithmetic audit of the actual Year 5000 normative weaving rank.
+"""Незалежна арифметична перевірка фактичного нормативного рангу плетіння року 5000.
 
-Research-only bridge, NOT complete weaving generation or Stage 6 acceptance.
+Дослідницьке узгодження не охоплює повної побудови плетіння й не підтверджує прийняття етапу 6.
 """
 import argparse
 import hashlib
@@ -36,9 +36,9 @@ def require(condition, message):
 
 
 def choose_rank_direct(first, step, n, modulus):
-    """Closed-form rejection walk, independent of Chapel's loop implementation."""
-    require(1 <= first <= modulus and step in (-1, 1), "invalid answer stream")
-    require(n > 0 and modulus > 1, "invalid rank space")
+    """Пряма формула для обходу відхилень незалежно від реалізації циклу на Chapel."""
+    require(1 <= first <= modulus and step in (-1, 1), "Хибний потік відповідей")
+    require(n > 0 and modulus > 1, "Хибний простір рангів")
     if n <= modulus:
         space, value = modulus, first
     else:
@@ -47,22 +47,22 @@ def choose_rank_direct(first, step, n, modulus):
         while space < n:
             space *= modulus
             places += 1
-        # Positional evaluation of the independent periodic stream.
+        # Позиційне обчислення незалежного періодичного потоку.
         value, factor = 1, 1
         for j in range(places):
             digit0 = (first - 1 + step * j) % modulus
             value += digit0 * factor
             factor *= modulus
     limit = (space // n) * n
-    # For +/-1 a rejected suffix reaches the accepted interval at 1 or limit.
-    # This avoids an unbounded imitation of the normative iterative rejection.
+    # Для кроку +/-1 з відхиленого хвоста потрапляємо до прийнятного інтервалу через 1 або limit.
+    # Так уникаємо необмеженого відтворення нормативного циклу відхилень.
     if value > limit:
         value = 1 if step == 1 else limit
     return (value - 1) % n + 1
 
 
 def choose_rank_reference(first, step, n, modulus):
-    """Intentionally slow state-by-state implementation for small self-tests."""
+    """Навмисно повільний перехід між окремими станами для малих самоперевірок."""
     if n <= modulus:
         space, value = modulus, first
     else:
@@ -79,30 +79,30 @@ def choose_rank_reference(first, step, n, modulus):
     while value > limit:
         value = 1 + ((value - 1 + step) % space)
         iterations += 1
-        require(iterations <= space, "reference rejection failed to terminate")
+        require(iterations <= space, "Еталонне відхилення не завершилося")
     return (value - 1) % n + 1
 
 
 def parse_native(text, root):
     lines = text.splitlines()
-    require(len(lines) == len(FIELDS), "Native field cardinality")
+    require(len(lines) == len(FIELDS), "Хибна кількість полів нативного виводу")
     values = {}
     for line, key in zip(lines, FIELDS):
-        require(line.startswith(key + "="), "Native field order: " + key)
+        require(line.startswith(key + "="), "Порушено порядок полів нативного виводу " + key)
         values[key] = line[len(key) + 1:]
-    require(values["CANONICAL_BRIDGE_YEAR"] == "5000", "wrong normative year")
-    require(values["CANONICAL_BRIDGE_STAGE6"] == "NOT_CLAIMED", "stage boundary")
+    require(values["CANONICAL_BRIDGE_YEAR"] == "5000", "Хибний нормативний рік")
+    require(values["CANONICAL_BRIDGE_STAGE6"] == "NOT_CLAIMED", "Порушено межі етапу")
     actual_lengths = tuple(int(x) for x in values["CANONICAL_BRIDGE_MONTH_LENGTHS"].split(","))
-    require(actual_lengths == MONTH_LENGTHS, "canonical year lengths mismatch")
+    require(actual_lengths == MONTH_LENGTHS, "Не збігаються канонічні довжини року")
     for k in ("CANONICAL_BRIDGE_STREAM_FIRST", "CANONICAL_BRIDGE_SELECTED_RANK1"):
-        require(re.fullmatch(r"[1-9][0-9]*", values[k]) is not None, "noncanonical number: " + k)
-    require(values["CANONICAL_BRIDGE_STREAM_STEP"] in ("-1", "1"), "invalid stream direction")
+        require(re.fullmatch(r"[1-9][0-9]*", values[k]) is not None, "Неканонічне число " + k)
+    require(values["CANONICAL_BRIDGE_STREAM_STEP"] in ("-1", "1"), "Хибний напрямок потоку")
     first = int(values["CANONICAL_BRIDGE_STREAM_FIRST"])
     step = int(values["CANONICAL_BRIDGE_STREAM_STEP"])
     selected1 = int(values["CANONICAL_BRIDGE_SELECTED_RANK1"])
     expected1 = choose_rank_direct(first, step, root, M)
     require(selected1 == expected1 and 1 <= selected1 <= root,
-            "normative selection != independent modular-rank oracle")
+            "Нормативний вибір відрізняється від незалежного еталона рангу за модулем")
     return {"first": str(first), "step": step, "rank1": str(selected1),
             "rank0": str(selected1 - 1),
             "is_median": selected1 - 1 == root // 2}
@@ -117,10 +117,10 @@ def self_test():
                     direct = choose_rank_direct(first, step, n, modulus)
                     reference = choose_rank_reference(first, step, n, modulus)
                     require(direct == reference and 1 <= direct <= n,
-                            "synthetic direct/iterative mismatch")
+                            "Розбіжність прямого та ітеративного обчислень на штучних даних")
                     checks += 1
     require(checks == 2 * (5 * 75 + 7 * 147 + 11 * 363),
-            "self-test expected count")
+            "Хибна кількість випадків самоперевірки")
     print("CANONICAL_BRIDGE_SELFTEST_CASES=" + str(checks))
     print("CANONICAL_BRIDGE_SELFTEST_RESULT=PASS")
     print("CANONICAL_BRIDGE_NATIVE=NOT_TESTED")
@@ -132,13 +132,13 @@ def run(args):
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     require(source_sha == args.source_sha and
             re.fullmatch(r"[0-9a-f]{40}", source_sha) is not None,
-            "source SHA mismatch")
+            "Не збігається SHA джерела")
     version = subprocess.check_output(["chpl", "--version"], text=True).splitlines()[0]
-    require("2.10.0" in version, "Chapel runtime version mismatch")
+    require("2.10.0" in version, "Невідповідність версії середовища виконання Chapel")
     root = count_prefix(MONTH_LENGTHS)
     digest = hashlib.sha256(root.to_bytes((root.bit_length() + 7) // 8, "big")).hexdigest()
     require(root.bit_length() == 22470 and digest == ROOT_SHA256,
-            "independent full-year root lock mismatch")
+            "Незалежне значення кореня за повний рік відрізняється від зафіксованого")
     args.outdir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="chapel-selected-rank-") as tmp:
         binary = Path(tmp) / "selected-rank"
@@ -148,7 +148,7 @@ def run(args):
                                      text=True, timeout=150, check=False)
         (args.outdir / "compile.stdout").write_text(compilation.stdout)
         (args.outdir / "compile.stderr").write_text(compilation.stderr)
-        require(compilation.returncode == 0, "Native Chapel compilation failed")
+        require(compilation.returncode == 0, "Не вдалося скомпілювати нативну програму Chapel")
         binary_digest = hashlib.sha256(binary.read_bytes()).hexdigest()
         metrics_file = args.outdir / "native-time.txt"
         command = ["/usr/bin/time", "-f", "WALL_SECONDS=%e\\nPEAK_RSS_KIB=%M",
@@ -159,7 +159,7 @@ def run(args):
         elapsed = time.monotonic() - began
         (args.outdir / "native.stdout").write_text(result.stdout)
         (args.outdir / "native.stderr").write_text(result.stderr)
-        require(result.returncode == 0 and elapsed < 90, "Native selected-rank execution incomplete")
+        require(result.returncode == 0 and elapsed < 90, "Нативну перевірку вибраного рангу не завершено")
         selection = parse_native(result.stdout, root)
         report = {
             "schema": 1, "project_id": "PC-BRANCH-CHAPEL-UKRAINIAN",
@@ -194,10 +194,10 @@ def main():
     args = parser.parse_args()
     if args.self_test:
         require(not args.source_sha and args.outdir is None,
-                "self-test cannot accept live source parameters")
+                "Самоперевірка не приймає параметрів поточного джерела")
         self_test()
         return
-    require(args.source_sha and args.outdir is not None, "missing source or output")
+    require(args.source_sha and args.outdir is not None, "Відсутнє джерело або місце для результатів")
     run(args)
 
 

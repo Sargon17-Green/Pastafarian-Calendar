@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent Stage 14 audit for the pre-sentinel visible-grind indexing scar."""
+"""Незалежна перевірка історичного дефекту індексації помелів видимих крапель до введення службового рядка на етапі 14."""
 
 from __future__ import annotations
 
@@ -105,8 +105,8 @@ def visible_first_drop(calculation_day: int, target_day: int,
                      + b*p1 + c*p3 + d*p7 + first_stone[kind])
         normative.append(value)
 
-    # Legacy table has indexes 0..10 but the unchanged loop requests 1..11.
-    # Therefore grind 1 starts at row 2, grind 10 reaches row 11, and 11 is missing.
+    # Індекси старої таблиці охоплюють 0..10, а незмінений цикл запитує 1..11.
+    # Тому помел 1 починається з рядка 2, помел 10 досягає рядка 11, а помел 11 відсутній.
     legacy: list[int] = []
     value = base
     for grind in range(1, 11):
@@ -120,7 +120,7 @@ def visible_first_drop(calculation_day: int, target_day: int,
 
 def main() -> int:
     if len(sys.argv) != 2:
-        raise SystemExit("usage: stage14_discovery07_audit.py NATIVE_LOG")
+        raise SystemExit("Запускайте командою stage14_discovery07_audit.py NATIVE_LOG")
     log = Path(sys.argv[1]).read_text(encoding="utf-8")
 
     bases: dict[int, int] = {}
@@ -131,33 +131,33 @@ def main() -> int:
         if line.startswith("STAGE_14_BASE|"):
             parts = line.split("|")
             if len(parts) != 3:
-                raise SystemExit("malformed STAGE_14_BASE")
+                raise SystemExit("Хибний формат запису STAGE_14_BASE")
             case_number = int(parts[1])
             if case_number in bases:
-                raise SystemExit(f"duplicate base value for case {case_number}")
+                raise SystemExit(f"Повторене початкове значення у випадку {case_number}")
             bases[case_number] = int(parts[2])
         elif line.startswith("STAGE_14_LEGACY_GRIND|"):
             parts = line.split("|")
             if len(parts) != 4:
-                raise SystemExit("malformed STAGE_14_LEGACY_GRIND")
+                raise SystemExit("Хибний формат запису STAGE_14_LEGACY_GRIND")
             key = (int(parts[1]), int(parts[2]))
             if key in mapped:
-                raise SystemExit(f"duplicate legacy grind output {key}")
+                raise SystemExit(f"Повторений історичний результат помелу {key}")
             mapped[key] = int(parts[3])
         elif line.startswith("STAGE_14_RESULT|"):
             parts = line.split("|")
             if len(parts) != 6:
-                raise SystemExit("malformed STAGE_14_RESULT")
+                raise SystemExit("Хибний формат запису STAGE_14_RESULT")
             case_number = int(parts[1])
             if case_number in results:
-                raise SystemExit(f"duplicate result for case {case_number}")
+                raise SystemExit(f"Повторений результат у випадку {case_number}")
             results[case_number] = tuple(int(x) for x in parts[2:])
 
     expected_grinds = {(case_number, grind) for case_number in CASES for grind in range(1, 11)}
     if set(bases) != set(CASES) or set(results) != set(CASES):
-        raise SystemExit("Native output must contain exactly four bases and four results")
+        raise SystemExit("Нативний вивід має містити рівно чотири початкові значення й чотири результати")
     if set(mapped) != expected_grinds:
-        raise SystemExit("Native output must contain exactly 40 legacy grind values")
+        raise SystemExit("Нативний вивід має містити рівно 40 історичних значень помелу")
 
     stones = build_stones()
     shifted = 0
@@ -168,25 +168,25 @@ def main() -> int:
             calculation_day, target_day, stones
         )
         if bases[case_number] != expected_base:
-            raise SystemExit(f"base value mismatch for case {case_number}")
+            raise SystemExit(f"Розбіжність початкового значення у випадку {case_number}")
         native_legacy = [mapped[(case_number, grind)] for grind in range(1, 11)]
         if native_legacy != expected_legacy:
-            raise SystemExit(f"legacy shifted sequence mismatch for case {case_number}")
+            raise SystemExit(f"Розбіжність історичної зміщеної послідовності у випадку {case_number}")
         if any(a == b for a, b in zip(native_legacy, expected_normative[:10])):
-            raise SystemExit(f"expected grind-index divergence missing in case {case_number}")
+            raise SystemExit(f"Відсутня очікувана розбіжність індексу помелу у випадку {case_number}")
         shifted += sum(a != b for a, b in zip(native_legacy, expected_normative[:10]))
 
         grinds_completed, missing_index, partial_value, normative_value = results[case_number]
         if (grinds_completed, missing_index) != (10, 11):
-            raise SystemExit(f"missing grind index mismatch for case {case_number}")
+            raise SystemExit(f"Не збігається індекс пропущеного помелу у випадку {case_number}")
         if partial_value != expected_legacy[-1] or normative_value != expected_normative[-1]:
-            raise SystemExit(f"final partial/normative value mismatch for case {case_number}")
+            raise SystemExit(f"Розбіжність кінцевого часткового чи нормативного значення у випадку {case_number}")
         if partial_value == normative_value:
-            raise SystemExit(f"final output unexpectedly matched in case {case_number}")
+            raise SystemExit(f"Неочікуваний збіг кінцевого результату у випадку {case_number}")
         missing += 1
 
     if shifted != 40 or missing != 4 or complete != 0:
-        raise SystemExit("expected-red totals mismatch")
+        raise SystemExit("Не збігаються підсумки відтворення очікуваного дефекту")
 
     print("STAGE_14_INDEPENDENT_AUDIT|shifted=40/40|missing=4/4|complete=0/4")
     print("STAGE_14_DIFFERENTIAL_RESULT=PASS_EXPECTED_RED")

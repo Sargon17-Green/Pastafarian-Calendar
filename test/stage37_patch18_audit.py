@@ -57,7 +57,7 @@ def oracle(path):
 
 
 def validate(actual, expected):
-    require(actual == expected, "Native: точні записи/порядок/лічильники не збігаються")
+    require(actual == expected, "Розбіжність точних записів, порядку або лічильників нативної перевірки")
 
 
 def self_test(expected):

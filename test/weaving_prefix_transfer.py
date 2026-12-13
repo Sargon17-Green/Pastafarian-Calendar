@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Exact 1D insertion transfer for first/last-ordered month weaving.
+"""Точний одновимірний перехід вставки (1D) для плетіння місяців з упорядкованими першими й останніми появами.
 
-Research-only: no Chapel or production modules imported.
-The independent occurrence-poset oracle is used only for differential tests.
+Дослідницький код не імпортує модулі Chapel чи виробничого маршруту.
+Незалежний еталон часткового порядку появ використовуємо лише для порівняльних тестів.
 """
 from itertools import product
 from math import comb
 
 
 def weight(i, n, k, q, fixed_sum, first_fixed, tail):
-    """Ways to insert k equal letters in n+1 gaps; first gap i, last gap n."""
+    """Способи вставити k однакових літер у n+1 проміжків, де перший проміжок i, останній n."""
     if i < q:
         if first_fixed != i:
             return 0
@@ -30,13 +30,13 @@ def weight(i, n, k, q, fixed_sum, first_fixed, tail):
 
 
 def count_prefix(lengths, prefix=()):
-    """Number of legal month words with the specified prefix (exact int)."""
+    """Точна ціла кількість допустимих слів місяців із заданим префіксом."""
     if not lengths or any(x <= 0 for x in lengths):
-        raise ValueError("positive nonempty lengths required")
+        raise ValueError("Потрібна непорожня послідовність додатних довжин")
     if len(prefix) > sum(lengths) or any(
         not isinstance(x, int) or x < 1 or x > len(lengths) for x in prefix
     ):
-        raise ValueError("invalid prefix")
+        raise ValueError("Хибний префікс")
     if any(prefix.count(i + 1) > length for i, length in enumerate(lengths)):
         return 0
 
@@ -44,9 +44,9 @@ def count_prefix(lengths, prefix=()):
     dp = [0] * (n + 1)
     dp[1] = 1
     for month, k in enumerate(lengths[1:], 2):
-        # Project the fixed prefix onto letters <= month.
-        # New letters in gaps preceding old-prefix tokens are fixed exactly.
-        # The new-letter tail at gap q is only a lower bound.
+        # Проєктуємо фіксований префікс на літери <= month.
+        # Нові літери в проміжках перед елементами попереднього префікса зафіксовано точно.
+        # Хвіст нових літер у проміжку q задає лише нижню межу.
         projected_gaps = [0]
         for symbol in prefix:
             if symbol > month:
@@ -76,7 +76,7 @@ def rank_word(lengths, word):
     if len(word) != sum(lengths) or any(
         word.count(i + 1) != x for i, x in enumerate(lengths)
     ):
-        raise ValueError("invalid word length or multiplicity")
+        raise ValueError("Хибна довжина слова або кратність")
     result = 0
     prefix = ()
     for symbol in word:
@@ -84,14 +84,14 @@ def rank_word(lengths, word):
             result += count_prefix(lengths, prefix + (earlier,))
         prefix += (symbol,)
         if count_prefix(lengths, prefix) == 0:
-            raise ValueError("illegal first/last appearance order")
+            raise ValueError("Недопустимий порядок перших чи останніх появ")
     return result
 
 
 def unrank_word(lengths, rank0):
     total = count_prefix(lengths)
     if rank0 < 0 or rank0 >= total:
-        raise ValueError("rank out of bounds")
+        raise ValueError("Ранг поза межами")
     prefix = ()
     for _ in range(sum(lengths)):
         for symbol in range(1, len(lengths) + 1):
@@ -102,7 +102,7 @@ def unrank_word(lengths, rank0):
                 prefix += (symbol,)
                 break
         else:
-            raise AssertionError("no legal continuation")
+            raise AssertionError("Немає допустимого продовження")
     assert rank0 == 0
     return prefix
 
@@ -141,7 +141,7 @@ def test_finite():
         except ValueError:
             pass
         else:
-            raise AssertionError("negative rank accepted")
+            raise AssertionError("Помилково прийнято від’ємний ранг")
     assert len(cases) == 137 and rank_checks == 1982
     assert prefix_checks == 4983
     print("WEAVING_TRANSFER_CASES=137")
@@ -174,7 +174,7 @@ def test_year5000_count():
     print("WEAVING_TRANSFER_FULL_SHA256_BE=" + digest)
     print("WEAVING_TRANSFER_FULL_SECONDS=" + format(monotonic() - begin, ".3f"))
     print("WEAVING_TRANSFER_FULL_COUNT_RESULT=PASS")
-    # A whole-year rank/unrank performance claim is NOT made.
+    # Продуктивність ранжування й відновлення за рангом за весь рік не оцінюємо.
 
 
 if __name__ == "__main__":

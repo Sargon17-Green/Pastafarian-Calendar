@@ -8,7 +8,7 @@ out="$(realpath -m "$out")"
 
 case "$out/" in
   "$root/"*)
-    echo "Stage 8 evidence must be outside the checkout." >&2
+    echo "Докази етапу 8 мають бути поза робочим деревом." >&2
     exit 2
     ;;
 esac
@@ -45,7 +45,7 @@ done < CANONICAL_NAMES_LOCK.sha256
 echo 'CANONICAL_NAMES_LOCK=PASS' > "$out/verify.log"
 
 if grep -Fq 'use NormativeOracle' src/MonsterBootstrap.chpl src/LegacyStoneMutation.chpl; then
-  echo "The production Stage 8 route must not import NormativeOracle." >&2
+  echo "Виробничий маршрут етапу 8 не повинен імпортувати NormativeOracle." >&2
   exit 1
 fi
 echo 'STAGE_08_PRODUCTION_ORACLE_ISOLATION=PASS' >> "$out/verify.log"
@@ -67,7 +67,7 @@ set -e
 printf 'NATIVE_EXIT=%s\n' "$native_exit" >> "$out/native.log"
 
 if [[ "$native_exit" -ne 1 ]]; then
-  echo "Expected Stage 8 Native to exit 1 after confirming the historical sequential-mutation divergence; got $native_exit." >&2
+  echo "Після підтвердження історичної розбіжності через послідовні зміни на етапі 8 очікувався код завершення нативної перевірки 1. Отримано $native_exit." >&2
   exit 1
 fi
 grep -Fxq 'STAGE_08_DISCOVERY_04_EXPECTED_RED=CONFIRMED' "$out/native.log"

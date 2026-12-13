@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""DISCOVERY03: bounded exact kernel differential, separate from rank oracle.
+"""DISCOVERY03. Обмежене точне порівняння ядер, відокремлене від еталона рангу.
 
-Compare sparse forward transfer against the existing independent dense transfer,
-and sparse transpose against a directly evaluated matrix transpose. Adjoint test
-vectors deliberately include negative values to test linearity, not just counting.
-No Chapel production modification or Stage 6 acceptance is implied.
+Зіставляємо розріджений прямий перехід із наявним незалежним щільним переходом,
+а розріджене транспонування з прямим обчисленням транспонованої матриці. Тестові вектори
+спряженого оператора навмисно містять від’ємні числа, щоб додатково перевірити лінійність.
+Результат не означає зміни виробничого коду Chapel чи прийняття етапу 6.
 """
 from itertools import product
 from time import monotonic
@@ -26,7 +26,7 @@ def expand_sparse(vec, last):
 
 
 def direct_transpose(after, n, k, spec):
-    """Evaluate (T^t a)[p] by the defining matrix sum, not a recurrence."""
+    """Обчислюємо (T^t a)[p] безпосередньо за матричною сумою без рекурентного переходу."""
     if spec[0] > n:
         return [0] * (n + 1)
     weighted = [after[i+1] * weight(i, n, k, *spec)
@@ -64,7 +64,7 @@ def main():
                     assert expand_sparse(sparse_after, n+k) == after, (
                         "forward", lengths, prefix, j)
                     transfers += 1
-                    # Distinct signed vectors expose bugs hidden by all-ones vectors.
+                    # Різні знакові вектори виявляють помилки, приховані векторами з одних одиниць.
                     vector = [(17*t + 7*j + 3*position) % 29 - 14
                               for t in range(n+k+1)]
                     for probe in (spec, extend_spec(spec, j, 1)):

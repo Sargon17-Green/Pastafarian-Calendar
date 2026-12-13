@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Bounded independent constructive witness for Chapel month-weaving state growth.
+"""Обмежений незалежний конструктивний свідок зростання станів плетіння місяців Chapel.
 
-No production code is imported, no exhaustive production-size enumeration is attempted.
-Run: python3 test/weaving_reachability_oracle.py
+Без імпорту виробничого коду та повного перебору в масштабі виробничих даних.
+Команда запуску python3 test/weaving_reachability_oracle.py
 """
 from itertools import product
 from math import prod
@@ -21,7 +21,7 @@ EXPECTED_UPPER = 118308496944098420338016326851686537664643410428913671338228037
 
 
 def construct_and_replay(lengths, residual):
-    """Open months in order, consume extras without closing; verify each transition."""
+    """Послідовно відкриваємо місяці, використовуємо додаткові появи без закриття й перевіряємо кожний перехід."""
     assert len(lengths) == len(residual)
     assert all(n >= 2 and 1 <= r < n for n, r in zip(lengths, residual))
     prefix = list(range(1, len(lengths) + 1))
@@ -34,10 +34,10 @@ def construct_and_replay(lengths, residual):
         pos = month - 1
         assert remaining[pos] > 0
         if remaining[pos] == lengths[pos]:
-            assert month == opened + 1, "Opening order violation"
+            assert month == opened + 1, "Порушено порядок відкриття"
             opened = month
         if remaining[pos] == 1:
-            assert month == closed + 1, "Closing order violation"
+            assert month == closed + 1, "Порушено порядок закриття"
             closed = month
         remaining[pos] -= 1
 

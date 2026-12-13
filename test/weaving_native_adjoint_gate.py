@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Independent positional finite oracle for research-only Native Chapel adjoint QA.
-This does NOT import the Chapel transfer/adjoint code or its fixtures.
+"""Незалежний позиційний скінченний еталон для дослідницької перевірки нативного спряженого переходу Chapel.
+Код переходу чи його спряженої форми на Chapel та відповідні контрольні дані не імпортуємо.
 """
 import argparse
 import itertools
@@ -18,7 +18,7 @@ def families():
 
 
 def positional_words(lengths):
-    """Directly enumerate the multiset words and filter first/last positions."""
+    """Прямий перебір слів мультимножини з відбором за першими й останніми позиціями."""
     remaining = list(lengths)
     prefix = []
     accepted = []
@@ -72,11 +72,11 @@ def make_expected():
 
 def verify(actual, expected):
     if len(actual) != len(expected):
-        raise ValueError(f"evidence row count differs: {len(actual)} != {len(expected)}")
+        raise ValueError(f"Не збігається кількість рядків доказів {len(actual)} != {len(expected)}")
     for i, (found, correct) in enumerate(zip(actual, expected), 1):
         if found != correct:
-            raise ValueError(f"positional mismatch at evidence row {i}: "
-                             f"got {found[:180]!r}, expected {correct[:180]!r}")
+            raise ValueError(f"Розбіжність позицій у рядку доказів {i}: "
+                             f"отримано {found[:180]!r}, очікується {correct[:180]!r}")
 
 
 def self_test():
@@ -93,13 +93,13 @@ def self_test():
         except ValueError:
             pass
         else:
-            raise AssertionError("synthetic corrupted evidence accepted")
+            raise AssertionError("Помилково прийнято штучно пошкоджені докази")
     try:
         verify(lines[:-1], lines)
     except ValueError:
         pass
     else:
-        raise AssertionError("truncated evidence accepted")
+        raise AssertionError("Помилково прийнято обрізані докази")
     print("NATIVE_ADJOINT_ORACLE_FINITE_FAMILIES=88")
     print("NATIVE_ADJOINT_ORACLE_FINITE_WORDS=331")
     print(f"NATIVE_ADJOINT_ORACLE_BLOCK_ROWS={block_count}")
@@ -120,7 +120,7 @@ def main():
         expected, (family_count, word_count, block_count) = make_expected()
         raw = args.log.read_bytes()
         if not raw.endswith(b"\n") or b"\r" in raw or any(c > 127 for c in raw):
-            raise ValueError("noncanonical ASCII LF evidence")
+            raise ValueError("Неканонічне подання доказів ASCII з LF")
         verify(raw.decode("ascii").splitlines(), expected)
         print(f"NATIVE_ADJOINT_FINITE_FAMILIES={family_count}")
         print(f"NATIVE_ADJOINT_FINITE_WORDS={word_count}")

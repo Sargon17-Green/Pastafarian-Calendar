@@ -1,52 +1,52 @@
-# Stage 14 — DISCOVERY 07: legacy visible-grind table indexing
+# Stage 14 — DISCOVERY 07. Індексація старої таблиці перетирання видимої краплі
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
-Base HEAD: a6de3584baf85dd0547d47b0cb88f52247e8a68e  
-Status: CLOSED_EXPECTED_RED
+Базовий HEAD a6de3584baf85dd0547d47b0cb88f52247e8a68e  
+Стан CLOSED_EXPECTED_RED
 
-## Canonical source and derivation
+## Канонічне джерело й обґрунтування
 
-The project sequence maps Stage 14 to DISCOVERY 07 and Stage 15 to PATCH 07. The original implementation source specifies eleven visible-grind rows and retains direct grind indexes 1..11; the Patch07 instruction requires a sentinel row at index 0 while keeping the real grind rows at indexes 1..11.
+За картою проєкту Stage 14 відповідає DISCOVERY 07, а Stage 15 відповідає PATCH 07. Первинний опис реалізації задає одинадцять рядків перетирання видимої краплі й зберігає прямі індекси 1..11. За вказівкою Patch07 під індексом 0 має бути сторожовий рядок, а справжні рядки перетирання залишаються під індексами 1..11.
 
-The pre-patch historical table is therefore represented explicitly as eleven rows at indexes 0..10, while the legacy loop continues to request indexes 1..11. To retain evidence without terminating on an uncontrolled array-bounds exception, the adapter records index 11 as missing. This is the selected measurable operationalization of the original sentinel requirement; it does not claim a separate historical runtime binary.
+Тому історичну таблицю до виправлення явно подано одинадцятьма рядками з індексами 0..10, а старий цикл далі запитує індекси 1..11. Щоб зберегти докази й уникнути неконтрольованого завершення через вихід за межі масиву, адаптер позначає індекс 11 як відсутній. Так перевіряємо початкову вимогу щодо сторожового рядка за вимірюваною ознакою. Існування окремого історичного виконуваного файла не стверджується.
 
-## Legacy contract
+## Історичний контракт
 
-For one visible drop at i=1:
+Для однієї видимої краплі за i=1 виконати такі дії
 
-1. Obtain p1, p3 and p7 through the accepted Stage13 `priorPatch` route. Their slots are 0, -2 and -6, mapping to hidden values 1, 3 and 7.
-2. Compute the base value using the five fields of corrected Patch04 stone 1, the accepted work counts, p1 + 3*p3 + 5*p7 + i, then SAVE.
-3. Preserve the eleven-row grind table at indexes 0..10 and the legacy direct loop indexes g=1..11.
-4. Grinds 1..10 read rows 2..11 (a one-row shift). Grind 11 has no table row and returns missing. No sentinel is inserted in Discovery07.
+1. Отримати p1, p3 і p7 через прийнятий маршрут Stage13 `priorPatch`. Їхнім позиціям 0, -2 і -6 відповідають приховані значення 1, 3 і 7.
+2. Обчислити базове значення за п’ятьма полями виправленого в Patch04 каменя 1, прийнятими лічильниками роботи й виразом p1 + 3*p3 + 5*p7 + i, далі застосувати SAVE.
+3. Зберегти таблицю перетирання з одинадцяти рядків за індексами 0..10 та прямі індекси старого циклу g=1..11.
+4. Перетирання 1..10 читають рядки 2..11 зі зміщенням на один рядок. Для перетирання 11 рядка немає, тому повертається missing. У Discovery07 сторожового рядка не додаємо.
 
-The real route is `makeDiscovery07Context -> Discovery07Dispatcher -> legacyVisibleDrop`, after Stage13 Patch06. The stage probes i=1 only; it does not build the 46-drop timeline, bowl order, or later sauce stages.
+Фактичний маршрут `makeDiscovery07Context -> Discovery07Dispatcher -> legacyVisibleDrop` виконується після Stage13 Patch06. На цьому етапі перевіряємо лише i=1, без побудови послідовності з 46 крапель, визначення порядку чаш чи наступних етапів приготування соусу.
 
-## Acceptance gate
+## Критерії прийняття
 
-- Chapel 2.10.0; compile timeout 240 s; Native timeout 60 s; VM cap 4 GiB.
-- Four fixed day pairs: (F,F+1), (F+2,F-3), (F+12345,F+67890), (F,F), where F=-15055671.
-- Stage1–13 regression steps and canonical names lock pass on the exact source HEAD.
-- All three prior reads use Stage13 mapping; Stage12 missing slots 0,-2,-6 remain unchanged.
-- Exactly 40/40 intermediate grind values match the independently recomputed shifted legacy sequence and differ from the corresponding normative grind values.
-- Exactly 4/4 cases miss grind index 11; no case completes all 11 grinds.
-- Independent Python audit recomputes stone rows, hidden values, base values, shifted grind sequence and normative sequence without importing Chapel code or fixtures.
-- Native exit 1 is expected only after the exact expected-red marker; runner exit 0; source HEAD/tree, compiler, logs, differential output, exit codes and SHA-256 manifest retained.
-- Production modules do not import `NormativeOracle`; Stage12 `legacyPrior` remains visible-only.
+- Chapel 2.10.0, до 240 с на компіляцію, до 60 с на нативне виконання, ліміт VM 4 GiB.
+- Чотири фіксовані пари днів (F,F+1), (F+2,F-3), (F+12345,F+67890), (F,F), де F=-15055671.
+- Регресійні кроки Stage1–13 і перевірку захисту канонічних назв пройдено на точному HEAD джерел.
+- Усі три звернення до попередніх значень використовують зіставлення Stage13. У Stage12 значення в позиціях 0,-2,-6 і далі відсутні.
+- Рівно 40/40 проміжних значень перетирання збігаються з незалежно відтвореною зміщеною послідовністю старого маршруту та відрізняються від відповідних нормативних значень.
+- Рівно у 4/4 випадках відсутній індекс перетирання 11. У жодному випадку не завершується весь цикл з 11 перетирань.
+- Незалежний аудит на Python перераховує рядки каменів, приховані й базові значення, зміщену та нормативну послідовності перетирань без імпорту коду Chapel чи контрольних даних.
+- Native exit 1 очікується лише після точного маркера очікуваної помилки, виконавець exit 0. Зберігаємо HEAD і дерево джерел, дані компілятора, журнали, результат порівняння, коди завершення та маніфест SHA-256.
+- Виробничі модулі не імпортують `NormativeOracle`. Процедура Stage12 `legacyPrior` далі читає лише видимі краплі.
 
-## Boundaries
+## Межі
 
-Stage14 adds only DISCOVERY07 / the legacy visible-grind indexing route. It does not add the index-0 sentinel; that is Stage15 PATCH07. It does not build the 46 visible drops, implement permutation/rank, or touch bowls. No main, merge, release, or canonical-name changes.
-
-
-## Attempt 1 adjudication
-
-Run 47507824466 on HEAD dc3c81475fbd98a10d7cc26b43adf663f9f7b6a4 completed FAILURE before Native execution. The precise compile error was an undeclared test-only type `HiddenWorkCounts` at test line 38. Artifact 15927687435 SHA256 `2471b2f9c0ca8d8c9be52e87888c20bf6960f0a4da9ff452f3426f929124aaac`; ZIP CRC PASS; manifest 5/5; Chapel 2.10.0; runner exit 1; Native NOT_RUN. This is a harness compile defect, not an expected-red result. The test now imports `HiddenWorkCounts` explicitly from `LegacyHiddenDrops`. Stage14 remains IMPLEMENTED_CI_PENDING.
+Stage14 додає лише DISCOVERY07, старий маршрут індексації перетирань видимої краплі. Сторожовий рядок під індексом 0 належить до Stage15 PATCH07. Побудову 46 видимих крапель, перестановки та ранги ще не реалізовано. Чаші незмінні. Без змін у main, злиття, випуску або зміни канонічних назв.
 
 
-## Acceptance evidence
+## Оцінка спроби 1
 
-Exact code HEAD `7e450250136623767ed1e7b33f3821e505741727`; tree `ce316e073565c47b9e9e9dccd7cfdaab2845378a`; run `47508270573`. Native job `145637429332` completed the Stage1–14 execution steps successfully; Stage14 execution step and evidence-upload step both COMPLETED/SUCCESS. Verify job `145637429348` and GMP research job `145637429168` completed SUCCESS. The Native job remained IN_PROGRESS on later research-only steps at adjudication time; this does not change the completed Stage14 step.
+Запуск 47507824466 на HEAD dc3c81475fbd98a10d7cc26b43adf663f9f7b6a4 завершився зі статусом FAILURE до нативного виконання. На рядку 38 тесту компілятор не знайшов оголошення тестового типу `HiddenWorkCounts`. Артефакт 15927687435 SHA256 `2471b2f9c0ca8d8c9be52e87888c20bf6960f0a4da9ff452f3426f929124aaac`, ZIP CRC PASS, маніфест 5/5, Chapel 2.10.0, виконавець exit 1, Native NOT_RUN. Помилка компіляції тестів не підтверджує очікуваної помилки алгоритму. Тепер тест явно імпортує `HiddenWorkCounts` із `LegacyHiddenDrops`. Stage14 залишається IMPLEMENTED_CI_PENDING.
 
-Stage14 Native: Chapel 2.10.0; 72 checks; Native exit 1 with the exact expected-red marker; runner exit 0. Independent Python audit: 40/40 shifted grind values, 4/4 missing index-11 lookups, 0/4 complete visible drops. Canonical names lock, production-oracle isolation and Stage12 LegacyPrior preservation PASS.
 
-Artifact `15927459042`, SHA256 `792368f70ac1418bfa41c9ab13dddcd88a57cc25d906df7fab4da2263d46227c`; ZIP CRC PASS; manifest 7/7. Stage14 is CLOSED_EXPECTED_RED. Stage15 PATCH07 is the next stage.
+## Докази прийняття
+
+Точний HEAD коду `7e450250136623767ed1e7b33f3821e505741727`, дерево `ce316e073565c47b9e9e9dccd7cfdaab2845378a`, запуск `47508270573`. Нативне завдання `145637429332` успішно виконало кроки Stage1–14. Кроки виконання Stage14 та завантаження доказів мають статус COMPLETED/SUCCESS. Завдання Verify `145637429348` і дослідницьке завдання GMP `145637429168` завершилися зі статусом SUCCESS. На момент оцінки нативне завдання залишалося IN_PROGRESS через подальші дослідницькі кроки. Це не змінює результату завершеного кроку Stage14.
+
+Нативне виконання Stage14 у Chapel 2.10.0, 72 перевірки, Native exit 1 з точним маркером очікуваної помилки, виконавець exit 0. Незалежний аудит на Python підтвердив 40/40 зміщених значень перетирання, 4/4 звернень до відсутнього індексу 11, 0/4 повністю обчислених видимих крапель. Захист канонічних назв, ізоляція еталона від виробничого коду та збереження Stage12 LegacyPrior PASS.
+
+Артефакт `15927459042`, SHA256 `792368f70ac1418bfa41c9ab13dddcd88a57cc25d906df7fab4da2263d46227c`, ZIP CRC PASS, маніфест 7/7. Stage14 CLOSED_EXPECTED_RED. Наступний етап Stage15 PATCH07.

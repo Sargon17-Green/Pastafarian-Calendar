@@ -1,86 +1,86 @@
-# Stage 12 — DISCOVERY 06: visible-only legacy prior
+# Stage 12 — DISCOVERY 06. Стара процедура доступу лише до видимої історії
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
-Base HEAD: 8da55057d34ae25f442b46caacad0b24383547aa
-Implementation HEAD: 3140d7cd30939f995aef930fa733db83997d909a
-Exact-head CI run: 47500882577 (QUEUED; not yet executed)  
-Status: CLOSED_EXPECTED_RED  
-Previous stage: Stage11 PATCH05 CLOSED_PASS
+Базовий HEAD 8da55057d34ae25f442b46caacad0b24383547aa
+HEAD реалізації 3140d7cd30939f995aef930fa733db83997d909a
+Запуск CI на точному коміті 47500882577 (QUEUED, виконання ще не розпочато)  
+Стан CLOSED_EXPECTED_RED  
+Попередній етап Stage11 PATCH05 CLOSED_PASS
 
-## Canonical contract
+## Канонічний контракт
 
-Source: `06-implementation-prompt.md`, section 4, “The precise history that did not know about hidden drops”.
+Джерело — `06-implementation-prompt.md`, розділ 4 «Точна історія, що не знала про приховані краплі».
 
-Raw helper:
+Початковий вигляд допоміжної процедури
 ```text
 legacyPrior(dropStore, i, back)
     -> dropStore[i-back]
 ```
 
-The helper sees only the visible store. For `i-back >= 1`, it reads that visible slot. A nonpositive slot yields a missing value; it does not know about hidden history.
+Процедура бачить лише сховище видимих крапель. За `i-back >= 1` вона зчитує значення з відповідної видимої позиції. Недодатна позиція дає ознаку відсутнього значення, бо процедура не знає про приховану історію.
 
-Timeline used only by the test oracle:
+Послідовність позицій лише для тестового еталона
 - slot 0 -> hidden1
 - slot -1 -> hidden2
 - slot -2 -> hidden3
 - ...
 - slot -6 -> hidden7
 
-## Production route
+## Виробничий маршрут
 
-Visible-drop computation does not start in this stage. The actual production chain performs one valid probe:
+На цьому етапі обчислення видимих крапель ще не починається. Справжній виробничий ланцюжок виконує одну допустиму пробу з такими параметрами
 - i=2
 - back=1
 - slot=1
 
-Visible probe store slot1 contains the current corrected Patch05 hidden1 value. Raw `legacyPrior` must actually read that slot. This proves the helper is wired into the production chain; it is not a new calendar semantic input.
+У видимому сховищі проби позиція slot1 містить поточне виправлене значення Patch05 hidden1. Первісна процедура `legacyPrior` повинна справді прочитати цю позицію. Проба підтверджує підключення процедури до виробничого ланцюжка й не додає нових змістових входів календаря.
 
-## Expected-red cases
+## Випадки очікуваної помилки
 
-Three separate missing-history cases:
-- i=1, back=1 -> slot0 -> expected hidden1, but raw helper returns missing
-- i=1, back=3 -> slot-2 -> expected hidden3, but raw helper returns missing
-- i=1, back=7 -> slot-6 -> expected hidden7, but raw helper returns missing
+Три окремі випадки відсутньої історії
+- i=1, back=1 -> slot0 -> очікується hidden1, первісна процедура повертає missing
+- i=1, back=3 -> slot-2 -> очікується hidden3, первісна процедура повертає missing
+- i=1, back=7 -> slot-6 -> очікується hidden7, первісна процедура повертає missing
 
-Expected: 3 EXPECTED_RED, 0 MATCH. Invocation-owned scar state records i, back, slot, value/hasValue; the valid production probe stores its value separately.
+Очікуємо 3 EXPECTED_RED та 0 MATCH. Стан історичної помилки зберігає i, back, slot, value/hasValue для кожного виклику окремо. Значення допустимої виробничої проби зберігається окремо.
 
-## Prohibited future fixes
+## Заборона передчасних виправлень
 
-Stage12 does not include:
-- `priorPatch`;
-- `hiddenK=1-slot`;
-- `hiddenByNearness` fallback for nonpositive slots;
-- visible-drop grind logic or builder;
-- Stage13 or later corrections.
+Stage12 не охоплює таких змін
+- `priorPatch`
+- `hiddenK=1-slot`
+- резервного виклику `hiddenByNearness` для недодатних позицій
+- перетирання або побудови видимих крапель
+- виправлень Stage13 і наступних етапів.
 
-Production code does not import `NormativeOracle`; it is test-only. Independent Python audit reconstructs corrected Patch05 hidden1 to verify the valid production probe and checks the three missing slots.
+Лише тести використовують `NormativeOracle`. Виробничий код його не імпортує. Незалежний аудит на Python відтворює виправлене значення Patch05 hidden1 для звірки допустимої виробничої проби та перевіряє три позиції з відсутніми значеннями.
 
-## Measurable gate
+## Вимірювані критерії прийняття
 
-- Chapel 2.10.0; compile timeout 240s; Native timeout 60s; VM cap 4 GiB.
-- Stage1–11 regressions and canonical names lock.
-- Production probe: exactly once, i=2/back=1/slot1, value equals Patch05 hidden1.
-- Missing cases: exactly 3, slots 0,-2,-6, hasValue=false, value=0.
-- Raw helper reads only `dropStore[i-back]`; no hidden fallback.
-- Native exit1 expected; runner exit0; independent Python audit PASS; artifact contains source HEAD/tree, compiler, logs, outputs, exit codes and SHA-256 manifest.
+- Chapel 2.10.0, до 240 с на компіляцію, до 60 с на нативне виконання, ліміт VM 4 GiB.
+- Регресії Stage1–11 і захист канонічних назв.
+- Виробнича проба виконується рівно один раз для i=2/back=1/slot1. Значення дорівнює Patch05 hidden1.
+- Випадків відсутності рівно 3, позиції 0,-2,-6, hasValue=false, value=0.
+- Первісна процедура читає лише `dropStore[i-back]` без резервного звернення до прихованих крапель.
+- Очікуємо Native exit1, виконавець exit0, незалежний аудит на Python PASS. Артефакт містить HEAD і дерево джерел, дані компілятора, журнали, результати, коди завершення та маніфест SHA-256.
 
-## Scope
+## Межі
 
-Stage12 only. No Stage13/Patch06, main, merge, release, or canonical-name changes.
-
-
-## Stage 12 acceptance evidence
-
-Exact source HEAD `3140d7cd30939f995aef930fa733db83997d909a`; tree `5c24c870d2df827c8bec8f818f410f8127c77f81`; run `47500882577`; Native job `145614397560`; Stage12 Native step COMPLETED/SUCCESS. Verify145614397402 and GMP145614397618 SUCCESS. Native job/run overall remains IN_PROGRESS only on independent research-only tail; no overall workflow SUCCESS claim.
-
-Artifact15924667534 SHA256 `bb8469f01f6538466e8a751e02cb3445cadc41605b6107bfd11927f471ec1123`; ZIP CRC PASS; manifest7/7; source/tree exact. Chapel2.10.0; 52 checks; Native1 expected; runner0; valid production probe i=2/back=1/slot1 value `85810332001725416653016433262819893812`; three missing slots0,-2,-6, 3 EXPECTED_RED/0 MATCH; independent Python audit PASS; canonical names lock, production-oracle isolation and visible-only helper checks PASS. Stage12 CLOSED_EXPECTED_RED. Stage13 PATCH06 is separate and not started.
+Лише Stage12. Без Stage13/Patch06, змін у main, злиття, випуску або зміни канонічних назв.
 
 
-## תיקון טווח האינדקסים החיוביים
+## Докази прийняття Stage 12
 
-בדיקת Stage12 הראשונה עברה, אך סקירת הקוד גילתה שהטיפוס הוגבל בטעות ל-`[1..7]`. החוזה המקורי של visible history הוא 46 מקומות, ו-Patch06 יקרא גם slots חיוביים עד45. לכן `LegacyPrior` וה-store הייצורי הורחבו ל-`[1..46]`; בדיקות היחידה וה-oracle העצמאי מאמתים כעת slots 1,3,43,45. ה-expected-red נשאר ללא שינוי: slots 0,-2,-6 חסרים, ואין hidden fallback או Patch06 בשלב זה. נדרשת ריצת exact-head חדשה לפני פתיחת Stage13.
+Точний HEAD джерел `3140d7cd30939f995aef930fa733db83997d909a`, дерево `5c24c870d2df827c8bec8f818f410f8127c77f81`, запуск `47500882577`, нативне завдання `145614397560`, нативний крок Stage12 COMPLETED/SUCCESS. Завдання Verify145614397402 і GMP145614397618 SUCCESS. Нативне завдання та запуск загалом залишаються IN_PROGRESS лише через незалежне додаткове дослідження наприкінці. Загальний статус SUCCESS не заявлено.
+
+Артефакт 15924667534 SHA256 `bb8469f01f6538466e8a751e02cb3445cadc41605b6107bfd11927f471ec1123`, ZIP CRC PASS, маніфест 7/7, точний збіг джерел і дерева. Chapel2.10.0, 52 перевірки, очікуваний Native1, runner0. Допустима виробнича проба i=2/back=1/slot1 дала значення `85810332001725416653016433262819893812`. Три відсутні позиції 0,-2,-6, результат 3 EXPECTED_RED/0 MATCH. Незалежний аудит на Python PASS. Захист канонічних назв, ізоляція еталона від виробничого коду й перевірка доступу лише до видимих крапель PASS. Stage12 CLOSED_EXPECTED_RED. Окремий Stage13 PATCH06 ще не розпочато.
 
 
-## Final range-hardening acceptance
+## Виправлення діапазону додатних індексів
 
-Exact source HEAD `19d5e0e065b4406914bfce56919484c7435b95d2`; tree `712363b37ce94e9e8972fe568c072eb4052b178f`; run `47501792899`. Verify145617264467 and GMP145617264724 SUCCESS; Stage1–12 Native steps SUCCESS. Native job145617264661 remains in progress only on a separate research-only tail. Stage12 Native step SUCCESS; Chapel2.10.0; 54 checks; Native1 expected; runner0. Valid positive slots1,3,43,45 and missing slots0,-2,-6. Artifact15924554846 SHA256 `967cd8106fa3758cbfb223d53614ada4d888a4639e7ed5bb841b0aeddc0dab54`; ZIP CRC PASS; manifest7/7; independent audit, canonical names lock and production-oracle isolation PASS. Stage12 is CLOSED_EXPECTED_RED. Stage13/Patch06 is next.
+Перша перевірка Stage12 пройшла, але огляд коду виявив помилкове обмеження типу діапазоном `[1..7]`. Первинний контракт видимої історії передбачає 46 позицій, а Patch06 читатиме також додатні позиції до 45. Тому `LegacyPrior` та виробниче сховище розширено до `[1..46]`. Модульні тести й незалежний еталон тепер перевіряють позиції 1,3,43,45. Очікувана помилка не змінилася, значення в позиціях 0,-2,-6 відсутні. На цьому етапі немає резервного доступу до прихованих крапель чи Patch06. Перед відкриттям Stage13 потрібен новий запуск на точному коміті.
+
+
+## Остаточне прийняття виправленого діапазону
+
+Точний HEAD джерел `19d5e0e065b4406914bfce56919484c7435b95d2`, дерево `712363b37ce94e9e8972fe568c072eb4052b178f`, запуск `47501792899`. Завдання Verify145617264467 та GMP145617264724 SUCCESS, нативні кроки Stage1–12 SUCCESS. Нативне завдання 145617264661 триває лише через окремі дослідницькі кроки наприкінці. Нативний крок Stage12 SUCCESS, Chapel2.10.0, 54 перевірки, очікуваний Native1, runner0. Допустимі додатні позиції 1,3,43,45, відсутні значення в позиціях 0,-2,-6. Артефакт 15924554846 SHA256 `967cd8106fa3758cbfb223d53614ada4d888a4639e7ed5bb841b0aeddc0dab54`, ZIP CRC PASS, маніфест 7/7. Незалежний аудит, захист канонічних назв та ізоляція еталона від виробничого коду PASS. Stage12 CLOSED_EXPECTED_RED. Наступним є Stage13/Patch06.

@@ -1,47 +1,47 @@
-# Chapel 4244 nonmedian near-neighbor research contract
+# Дослідницький контракт Chapel для 4244 символів і сусідніх із медіаною рангів
 
-Project: PC-BRANCH-CHAPEL-UKRAINIAN. Branch: Chapel+Українська-мова.
-Research only: no Stage 6 acceptance, production, main, merge or release.
+Проєкт PC-BRANCH-CHAPEL-UKRAINIAN. Гілка Chapel+Українська-мова.
+Лише дослідження, без прийняття Stage 6, змін у виробничому коді або main, злиття чи випуску.
 
-## Input and exact mathematical target
+## Вхід і точна математична мета
 
-The existing month-length vector contains 45 months and 4244 symbols.
-Let R be the exact legal-word count (22470 bits; SHA256 of unsigned
-big-endian R is 925c8a377ab6e61ed5d71f5ca7b7b5b184923308a0b7a27113bbd0085af0c5da).
-New targets are rank0 = floor(R/2)-1 and floor(R/2)+1, not the
-already-accepted median floor(R/2). Rank order is canonical ascending
-month IDs, with strictly ascending first and last occurrence positions.
+Наявний вектор довжин місяців задає 45 місяців і 4244 символи.
+Нехай R — точна кількість допустимих слів (22470 бітів, SHA256 беззнакового подання
+R старшим байтом уперед дорівнює 925c8a377ab6e61ed5d71f5ca7b7b5b184923308a0b7a27113bbd0085af0c5da).
+Нові цілі — rank0 = floor(R/2)-1 і floor(R/2)+1. Вони сусідні з
+уже прийнятою медіаною floor(R/2). Ранжування відповідає канонічному порядку зростання
+ідентифікаторів місяців (IDs), зі строго зростаючими позиціями перших і останніх появ.
 
-## Implementation boundaries
+## Межі реалізації
 
-The existing Chapel research probe adds bounded unrank-only --rankDelta=-1|0|1;
-zero is backward compatible. Rank consumes the full witnessed word and must
-return the exact target rank, not a delegated claim. Each target has two
-separate source-fresh Chapel 2.10.0 OS-supervised processes (unrank then rank).
-No partial, timed-out, nonzero-exit or RSS-overrun process is PASS.
-Each direction: wall <=180 seconds, maximum RSS <=524288 KiB, exit=0.
-No accepted median invocation is made by the nonmedian runner.
+У наявній дослідницькій пробі Chapel додано обмежений параметр --rankDelta=-1|0|1 лише для відновлення за рангом,
+нуль зберігає зворотну сумісність. Ранжування читає повне слово зі свідчення й має
+самостійно повернути точний цільовий ранг. Для кожної цілі використовуємо два
+окремі процеси Chapel 2.10.0 зі свіжої збірки під наглядом OS (спочатку відновлення, потім ранжування).
+Неповне виконання, вичерпання часу, ненульовий код чи перевищення RSS виключають статус PASS.
+Для кожного напрямку час <=180 секунд, максимальний RSS <=524288 KiB, exit=0.
+Сценарій перевірки сусідніх рангів не запускає вже прийнятого медіанного випадку.
 
-## Independent oracles and output
+## Незалежні еталони й результати
 
-Every completed word must contain exactly 4244 symbols with the locked
-multiplicities and FIFO first/last positions. An independent Python dense
-prefix counter validates twelve canonical checkpoints per direction, thus 24
-per target / 48 total. A second Python/GMP sparse state machine computes the
-entire lexical rank of each Chapel witness; equality to the exact target is
-mandatory. The roots are compared by numeric value and SHA256. Canonical
-stdout must have an unambiguous complete marker, exactly twelve checkpoints
-and exactly one full word. Save command JSON, stdout/stderr, /usr/bin/time,
-sampled peak RSS, process exit codes, Chapel binary SHA256, Git source SHA,
-per-pair validated JSON and a research-only outcome. Static mutation tests
-must reject malformed/truncated/changed evidence without Native acceptance.
-False or missing evidence fails; incomplete resource attempts are inconclusive.
+Кожне завершене слово має містити рівно 4244 символи із зафіксованими
+кратностями й позиціями перших та останніх появ за FIFO. Незалежний лічильник префіксів на Python
+зі щільним поданням звіряє дванадцять канонічних точок у кожному напрямку, отже 24
+на ціль / 48 загалом. Другий автомат на Python/GMP з розрідженими станами обчислює
+повний лексикографічний ранг кожного слова зі свідчення Chapel. Обов’язковий точний збіг
+із цільовим рангом. Кореневі значення порівнюємо за числом і SHA256. Канонічний
+stdout має містити однозначний маркер завершення, рівно дванадцять контрольних точок
+і рівно одне повне слово. Зберігати команду у форматі JSON, stdout/stderr, результат /usr/bin/time,
+вибірковий пік RSS, коди завершення процесів, SHA256 виконуваного файла Chapel, SHA джерел Git,
+перевірений JSON для кожної пари й висновок лише щодо дослідження. Статичні тести зі спотвореннями
+мають відхиляти некоректні, обірвані або змінені докази без заяви про нативне прийняття.
+Хибні або відсутні докази означають невдачу. Незавершені через ресурси спроби не дають певного висновку.
 
-## CI and scope
+## CI та обсяг
 
-Branch-only independent diagnostic in canonical-names-lock.yml, after
-the preexisting median probe; no duplicate manual dispatch. Auto push CI
-may rerun the median on a NEW commit SHA, but the new runner never reuses the
-accepted median as a nonmedian proof. Existing legacy GateOracle 180s
-timeout remains an independent inconclusive condition, never a correctness
-counterexample. Stage6 is NOT_ACCEPTED regardless of this research gate.
+Окрема діагностика лише для цієї гілки в canonical-names-lock.yml, після
+наявної медіанної проби. Не дублювати ручний запуск. Автоматичний CI після push
+може повторно перевірити медіану на новому SHA коміту, проте новий сценарій ніколи не використовує
+прийняту медіану як доказ для інших рангів. Вичерпання ліміту старого GateOracle у 180s
+залишається незалежним результатом без певного висновку й не становить контрприкладу
+до правильності алгоритму. Stage6 має статус NOT_ACCEPTED незалежно від підсумку цього дослідження.

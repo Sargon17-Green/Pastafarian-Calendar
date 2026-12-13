@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded Native Chapel root-only feasibility, checked by independent permutations."""
+"""Обмежена нативна перевірка лише кореня на Chapel з незалежним перебором перестановок."""
 import hashlib
 import itertools
 import subprocess
@@ -47,14 +47,14 @@ def main():
              "-o",str(binary)],cwd=ROOT,capture_output=True,text=True,timeout=150)
         if build.returncode:
             print(build.stdout+build.stderr,file=sys.stderr)
-            raise RuntimeError("Native compilation failed")
+            raise RuntimeError("Помилка нативної компіляції")
         run = subprocess.run(
             ["/usr/bin/time","-f",
              "NATIVE_POLY_WALL=%e\nNATIVE_POLY_RSS_KIB=%M",str(binary)],
             cwd=ROOT,capture_output=True,text=True,timeout=90)
         if run.returncode:
             print(run.stdout[-3000:]+run.stderr[-3000:],file=sys.stderr)
-            raise RuntimeError("Native execution failed")
+            raise RuntimeError("Помилка нативного виконання")
         oracle, seen, valid = direct_oracle()
         actual = {}
         for line in run.stdout.splitlines():
@@ -64,7 +64,7 @@ def main():
                 key = tuple(int(x) for x in csv.split(","))
                 assert key not in actual
                 actual[key] = int(number)
-        assert actual == oracle, "Native counts differ from direct positional oracle"
+        assert actual == oracle, "Нативні кількості відрізняються від прямого позиційного еталона"
         assert int(value(run.stdout,"WEAVING_NATIVE_POLY_FINITE_CASES")) == 88
         assert tuple(map(int,value(run.stdout,"WEAVING_NATIVE_POLY_MONTH_LENGTHS").split(","))) == MONTHS
         assert int(value(run.stdout,"WEAVING_NATIVE_POLY_MONTHS")) == 45

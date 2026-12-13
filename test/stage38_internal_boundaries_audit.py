@@ -129,9 +129,9 @@ def main():
     for p in paths:
         lines = p.read_text(encoding="utf-8").splitlines()
         require(len(lines) == 2 and lines[1] == "STAGE_38_API=PASS",
-                "Невірний протокол Native: " + p.name)
+                "Хибний нативний протокол для " + p.name)
         fields = lines[0].split("|")
-        require(len(fields) == 7 and fields[0] == "DATE", "Невідомі поля Native")
+        require(len(fields) == 7 and fields[0] == "DATE", "Невідомі поля нативного виводу")
         d = int(fields[1])
         require(d in expected and d not in seen and p.name == f"api-{d}.log",
                 "Невідома, повторена або неправильно названа дата")

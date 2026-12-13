@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent Patch12 exact audit, reusing the accepted Stage22 mathematical oracle."""
+"""Незалежна точна перевірка Patch12 за прийнятим математичним еталоном Stage22."""
 from pathlib import Path
 import sys
 
@@ -8,14 +8,14 @@ from stage22_discovery11_audit import expected_records
 
 def main():
     if len(sys.argv) != 2:
-        raise SystemExit("usage: stage25_patch12_audit.py NATIVE_LOG")
+        raise SystemExit("Запускайте командою stage25_patch12_audit.py NATIVE_LOG")
     lines = Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()
     for marker in ("NATIVE_EXIT=0", "STAGE_25_PATCH12_GREEN=CONFIRMED"):
         if lines.count(marker) != 1:
-            raise ValueError(f"Missing/duplicate {marker}")
+            raise ValueError(f"Відсутній або повторений маркер {marker}")
     coverage = "STAGE_25_COVERAGE|latch_writes=6/6|order_preserved=6/6|poststir_overwrite=6/6|correct=36/36|mismatch=0/36"
     if lines.count(coverage) != 1:
-        raise ValueError("Patch11 coverage marker mismatch")
+        raise ValueError("Розбіжність маркера покриття Patch11")
 
     inputs, drops, poststirs, orders, successors, final_bowls, overwritten, mismatches, controls = expected_records()
     latches = {
@@ -29,17 +29,17 @@ def main():
 
     per_case = [sum(a != scar for (case, _), (a, b, scar) in correct_successors.items() if case == c) for c in range(1, 7)]
     if per_case != [5, 5, 5, 3, 3, 5] or sum(per_case) != 26:
-        raise ValueError("Discovery12 expected mismatch partition")
+        raise ValueError("Хибний розподіл очікуваних розбіжностей Discovery12")
     wraps = {}
     for c in range(1, 7):
         order = [orders[(c, p)][0] for p in range(1, 7)]
         if sorted(order) != list(range(1, 7)):
-            raise ValueError("Invalid latch permutation")
+            raise ValueError("Хибна перестановка збереженого порядку")
         if sorted(correct_successors[(c, q)][1] for q in range(1, 7)) != list(range(1, 7)):
-            raise ValueError("Invalid numerical successor permutation")
+            raise ValueError("Хибна перестановка числових наступників")
         wraps[(c,)] = (order[-1], order[0], order[0])
     if parse_rows(lines, "STAGE_25_WRAP", 1, 3) != wraps:
-        raise ValueError("Wrap differential mismatch")
+        raise ValueError("Розбіжність під час циклічного переходу")
     observed = (
         parse_rows(lines, "STAGE_25_INPUT", 1, 4),
         parse_rows(lines, "STAGE_25_DROP", 2, 1),
@@ -50,10 +50,10 @@ def main():
     )
     expected = (inputs, drops, poststirs, latches, correct_successors, final_bowls)
     if observed != expected:
-        raise ValueError("Patch11 latch, post-stir, successor or final-bowl differential mismatch")
+        raise ValueError("Розбіжність у порівнянні збереженого порядку Patch11, подальших перемішувань, наступника чи кінцевого стану чаш")
     if (len(inputs), len(drops), len(poststirs), len(latches), len(correct_successors),
         len(final_bowls), overwritten, mismatches, controls) != (6, 276, 72, 36, 36, 36, 6, 30, 6):
-        raise ValueError("Unexpected inherited Discovery11 oracle coverage")
+        raise ValueError("Неочікуване покриття успадкованого еталона Discovery11")
 
     print("STAGE_25_DIFFERENTIAL_RESULT=PASS")
     print("STAGE_25_COVERAGE|drops=276/276|poststirs=72/72|latches=36/36|"

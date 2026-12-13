@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one checked Native process with a hard wall/RSS watchdog and evidence."""
+"""Запуск одного нативного процесу зі строгими обмеженнями часу й RSS та збереженням доказів."""
 import argparse, json, os, signal, subprocess, time
 from pathlib import Path
 
@@ -27,7 +27,7 @@ def main():
     a=p.parse_args()
     command=list(a.command)
     if command and command[0]=="--": command=command[1:]
-    if not command: p.error("missing command after --")
+    if not command: p.error("Після -- немає команди")
     output=a.stdout.resolve(); output.parent.mkdir(parents=True,exist_ok=True)
     metrics=output.with_suffix(output.suffix+".os-time")
     result_path=output.with_suffix(output.suffix+".resource.json")

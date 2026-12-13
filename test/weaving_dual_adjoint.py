@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""DISCOVERY03 research: exact shared reverse-adjoint transfer, not Chapel production.
+"""Дослідження DISCOVERY03 щодо точного спільного спряженого зворотного переходу поза виробничим кодом Chapel.
 
-The one-dimensional forward transfer is reused from same-branch research.
-Its transpose is an independently implemented reverse prefix-sum. Finite
-acceptance uses the independent complete enumeration / occurrence-poset oracle.
-A bounded 6-symbol median-prefix probe does NOT imply full-year rank PASS.
+Використано одновимірний прямий перехід із дослідження цієї самої гілки.
+Його транспоновану форму реалізовано незалежно за допомогою зворотних префіксних сум.
+Скінченні перевірки спираються на незалежний еталон повного перебору часткового порядку появ.
+Обмежена проба медіанного префікса з 6 символів не підтверджує результату PASS для ранжування цілого року.
 """
 from collections import Counter
 from itertools import product
@@ -18,7 +18,7 @@ from weaving_prefix_transfer import weight, count_prefix
 class DualWeaving:
     def __init__(self, lengths):
         if not lengths or any(type(x) is not int or x < 1 for x in lengths):
-            raise ValueError("positive integer lengths required")
+            raise ValueError("Потрібні додатні цілі довжини")
         self.lengths = tuple(lengths)
         self.m = len(lengths)
         self.n = sum(lengths)
@@ -47,7 +47,7 @@ class DualWeaving:
 
     @staticmethod
     def transpose(after, n, k, spec):
-        """For T[i+1,p]=[p<=i]*weight(i): T^t v[p]=sum(i>=p)v[i+1]*weight(i)."""
+        """Для T[i+1,p]=[p<=i]*weight(i) маємо T^t v[p]=sum(i>=p)v[i+1]*weight(i)."""
         out = [0] * (n + 1)
         acc = 0
         q = spec[0]
@@ -62,8 +62,8 @@ class DualWeaving:
     def blocks(self):
         if self.cached is not None:
             return self.cached
-        # Stream reverse-adjoint vectors to bound memory. At month j, the
-        # suffix only sees the candidate as an older letter for every c<j.
+        # Для обмеження пам’яті послідовно передаємо спряжені вектори у зворотному напрямку. Для місяця j
+        # суфікс сприймає кандидата як попередню літеру для кожного c<j.
         adj = [1] * (self.n + 1)
         out = [0] * (self.m + 1)
         for j in range(self.m, 1, -1):
@@ -78,16 +78,16 @@ class DualWeaving:
         if self.eligible(1):
             out[1] = sum(a*b for a, b in zip(adj, self.states[1]))
         if sum(out) != self.total:
-            raise AssertionError(("candidate partition", self.position))
+            raise AssertionError(("Розбиття за кандидатами", self.position))
         self.cached = tuple(out)
         return self.cached
 
     def take(self, c):
         if not self.eligible(c):
-            raise ValueError("illegal next symbol")
+            raise ValueError("Недопустимий наступний символ")
         ways = self.blocks()[c]
         if ways <= 0:
-            raise ValueError("no valid continuation")
+            raise ValueError("Немає допустимого продовження")
         start = max(2, c)
         v = self.states[start-1]
         for j in range(start, self.m + 1):
@@ -109,7 +109,7 @@ class DualWeaving:
 def dual_unrank(lengths, rank):
     s = DualWeaving(lengths)
     if type(rank) is not int or not 0 <= rank < s.total:
-        raise ValueError("invalid rank")
+        raise ValueError("Хибний ранг")
     word = []
     for _ in range(s.n):
         for c, ways in enumerate(s.blocks()[1:], 1):
@@ -120,7 +120,7 @@ def dual_unrank(lengths, rank):
                 word.append(c)
                 break
         else:
-            raise AssertionError("no continuation")
+            raise AssertionError("Немає продовження")
     assert rank == 0 and s.total == 1
     return tuple(word)
 
@@ -129,7 +129,7 @@ def dual_rank(lengths, word):
     s = DualWeaving(lengths)
     if len(word) != s.n or Counter(word) != Counter(
             {i+1: k for i, k in enumerate(lengths)}):
-        raise ValueError("invalid multiplicity")
+        raise ValueError("Хибна кратність")
     rank = 0
     for c in word:
         rank += sum(s.blocks()[1:c])
@@ -177,7 +177,7 @@ def test_median_prefix():
     assert root.bit_length() == 22470
     digest = sha256(root.to_bytes((root.bit_length()+7)//8, "big")).hexdigest()
     assert digest == "925c8a377ab6e61ed5d71f5ca7b7b5b184923308a0b7a27113bbd0085af0c5da"
-    # This deliberately probes ONLY the first six choices for total//2.
+    # Проба навмисно охоплює лише перші шість виборів для total//2.
     residual_rank = root // 2
     prefix = []
     for _ in range(6):
@@ -190,7 +190,7 @@ def test_median_prefix():
                 prefix.append(c)
                 break
         else:
-            raise AssertionError("no legal median-prefix transition")
+            raise AssertionError("Немає допустимого переходу для медіанного префікса")
     assert tuple(prefix) == (1, 2, 3, 4, 5, 6)
     assert state.total == count_prefix(months, tuple(prefix))
     elapsed = monotonic() - started

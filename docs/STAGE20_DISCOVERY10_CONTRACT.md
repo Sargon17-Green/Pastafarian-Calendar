@@ -1,13 +1,13 @@
-# Stage20 DISCOVERY10 — in-place bowl contamination
+# Stage20 DISCOVERY10 — вплив попередніх записів на оновлення чаш на місці
 
-## Contract reconciliation (2026-12-05)
+## Узгодження контракту (2026-12-05)
 
-Authoritative source: 06-implementation-prompt.md revision 3, lines 731–741, 2050–2073, 3726–3754. The historical defect reads and writes the same mutable working bowls sequentially in order positions 1..6, with circular predecessor/successor. The historical snapshot repair is expressly excluded from this stage. The prior historical probe record identifies positions 2,3,6 as **required** red probes, not an exhaustive divergence set (position 1 must agree; additional later contamination may occur). No foreign branch source or fixture is imported.
+Нормативне джерело — 06-implementation-prompt.md, редакція 3, рядки 731–741, 2050–2073, 3726–3754. Історична помилка виникає через послідовне читання й запис тих самих змінних робочих чаш за позиціями порядку 1..6 із циклічним визначенням попередника та наступника. Виправлення за допомогою знімка на цьому етапі прямо виключено. Попередній історичний запис визначає позиції 2,3,6 як **обов’язкові** проби з розбіжностями. Перелік невичерпний. Позиція 1 має збігатися, а на наступних позиціях можливі додаткові наслідки попередніх записів. Вихідний код і тестові дані з інших гілок не імпортуються.
 
-Input: existing six Stage19 date pairs, first actual drop i=1, accepted Patch08 order and Patch09 pours (positions 4–6 zero), original first stone row. Preserve input bowls, trace and earlier outputs; mutate only a working array. Formula is SAVE(s² + 5*working[prev]*working[next] + i*position), with s=current+2*prev+3*next+pour+drop+stoneByPos. SAVE uses modulo 2^127−1, one-based.
+Вхід охоплює шість наявних пар дат Stage19, першу справжню краплю i=1, прийнятий порядок Patch08 і доливання Patch09 (позиції 4–6 нульові), початковий перший рядок каменів. Зберегти вхідні чаші, трасування та попередні результати. Змінювати лише робочий масив. Формула SAVE(s² + 5*working[prev]*working[next] + i*position), де s=current+2*prev+3*next+pour+drop+stoneByPos. SAVE виконує операцію за модулем 2^127−1 з відліком від одиниці.
 
-Independent exact arithmetic reconnaissance (JavaScript BigInt) on the six existing branch-local pairs:
-| case | rank0 | order | divergent positions |
+Незалежна попередня перевірка точною арифметикою (JavaScript BigInt) для шести наявних пар цієї гілки дала наведені результати.
+| Випадок | rank0 | Порядок | Позиції розбіжностей |
 |---|---:|---|---|
 |1|350|3,6,4,2,1,5|2,3,4,5,6|
 |2|177|2,4,3,5,6,1|2,3,4,5,6|
@@ -16,8 +16,8 @@ Independent exact arithmetic reconnaissance (JavaScript BigInt) on the six exist
 |5|0|1,2,3,4,5,6|2,3,4,5,6|
 |6|719|6,5,4,3,2,1|2,3,4,5,6|
 
-Thus 6/6 position-one controls, 18/18 required RED, 12/12 additional divergent positions. All 36 output rows must be compared to a separate Python oracle, including exact old, pour, working and snapshot values. Do not hide additional divergences or adjust the fixture to force exactly three total divergences. Snapshot computation exists only in QA. No Stage21 repair.
+Отримано 6/6 контрольних збігів у першій позиції, 18/18 обов’язкових розбіжностей RED і 12/12 додаткових розбіжностей. Для всіх 36 вихідних рядків слід порівняти з окремим еталоном на Python точні попередні значення, доливання, робочі значення й результати за знімком. Заборонено приховувати додаткові розбіжності чи підганяти тестові дані під рівно три розбіжності. Обчислення за знімком належить лише до QA. Виправлення Stage21 відсутнє.
 
-Gate: all Stage1–19 regressions, exact-source Chapel 2.10.0, compile <=240s, Native <=60s, VM<=4GiB, two threads; Native exit1 *with* expected-red marker, independent audit and runner exit0, canonical names lock, retained archive CRC and manifest. Not accepted until evidence verified. Stage6 NOT_CLAIMED. No main/merge/release.
+Для прийняття потрібні всі регресії Stage1–19, точний вихідний код, Chapel 2.10.0, час компіляції <=240s, нативне виконання <=60s, VM<=4GiB, два потоки. Нативна програма має повернути код 1 *з маркером очікуваної розбіжності*. Потрібні незалежна перевірка, код виходу сценарію 0, незмінність канонічних назв, підтверджені CRC та маніфест збереженого архіву. До перевірки доказів етап не прийнято. Stage6 NOT_CLAIMED. Без зміни main, злиття чи випуску.
 
-Prior Stage19 exact run 47529699606 now COMPLETED/SUCCESS, all three jobs completed successfully; existing retained evidence unchanged.
+Попередній запуск Stage19 з номером 47529699606 на точному коміті тепер має статус COMPLETED/SUCCESS. Усі три завдання успішно завершилися. Збережені докази не змінено.

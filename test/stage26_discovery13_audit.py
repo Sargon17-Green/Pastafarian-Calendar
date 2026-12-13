@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent integer audit of the isolated Discovery13 selector."""
+"""Незалежна цілочислова перевірка ізольованого селектора Discovery13."""
 from pathlib import Path
 import sys
 from stage18_pours_audit import parse_rows
@@ -19,7 +19,7 @@ def rejected_pick(first, step):
         x = (x-1+step) % M + 1
         count += 1
         if count > 7:
-            raise ValueError("unexpected tail length")
+            raise ValueError("Неочікувана довжина хвоста")
     return (x-1) % N + 1, count
 
 def main():
@@ -27,9 +27,9 @@ def main():
     for marker in ("NATIVE_EXIT=1", "STAGE_26_DISCOVERY13_EXPECTED_RED=CONFIRMED",
                    "STAGE_26_COVERAGE|natural=36/36|positive=15|negative=21|tail=16/16|mismatch=13/16|controls=3/16"):
         if lines.count(marker) != 1:
-            raise ValueError("missing/duplicate " + marker)
+            raise ValueError("Відсутній або повторений маркер " + marker)
     if any("STAGE_26_UNEXPECTED_FAILURE" in line for line in lines):
-        raise ValueError("unexpected Native failure")
+        raise ValueError("Неочікувана помилка нативної перевірки")
     _, _, _, _, successors, bowls, _, _, _ = expected_records()
     natural = {}
     for case in range(1, 7):
@@ -52,9 +52,9 @@ def main():
     assert sum(a != b for _,a,b in tails.values()) == 13
     assert sum(s == 1 for _,s,_ in natural.values()) == 15
     if parse_rows(lines, "STAGE_26_NATURAL", 2, 3) != natural:
-        raise ValueError("natural stream differential")
+        raise ValueError("Розбіжність природного потоку")
     if parse_rows(lines, "STAGE_26_TAIL", 2, 3) != tails:
-        raise ValueError("tail differential")
+        raise ValueError("Розбіжність хвоста")
     assert M % N == 7
     print("STAGE_26_DIFFERENTIAL_RESULT=PASS_EXPECTED_RED")
     print("STAGE_26_ORACLE|natural=36/36|tail=16/16|mismatch=13|controls=3|rejected=14|positive=15|negative=21")

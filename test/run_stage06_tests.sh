@@ -8,7 +8,7 @@ out="$(realpath -m "$out")"
 
 case "$out/" in
   "$root/"*)
-    echo "Stage 6 evidence must be outside the checkout." >&2
+    echo "Докази етапу 6 мають бути поза робочим деревом." >&2
     exit 2
     ;;
 esac
@@ -61,7 +61,7 @@ set -e
 printf 'NATIVE_EXIT=%s\n' "$native_exit" >> "$out/native.log"
 
 if [[ "$native_exit" -ne 1 ]]; then
-  echo "Expected the Stage 6 regression executable to exit 1 after confirming the historical divergence; got $native_exit." >&2
+  echo "Після підтвердження історичної розбіжності на етапі 6 очікувався код завершення регресійної перевірки 1. Отримано $native_exit." >&2
   exit 1
 fi
 grep -Fxq 'STAGE_06_DISCOVERY_03_EXPECTED_RED=CONFIRMED' "$out/native.log"

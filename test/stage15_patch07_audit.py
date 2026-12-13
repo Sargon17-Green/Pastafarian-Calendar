@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent Stage 15 audit for the sentinel-corrected visible-grind table."""
+"""Незалежна перевірка виправленої службовим рядком таблиці помелів видимих крапель на етапі 15."""
 
 from __future__ import annotations
 
@@ -109,7 +109,7 @@ def visible_first_drop(calculation_day: int, target_day: int,
 
 def main() -> int:
     if len(sys.argv) != 2:
-        raise SystemExit("usage: stage15_patch07_audit.py NATIVE_LOG")
+        raise SystemExit("Запускайте командою stage15_patch07_audit.py NATIVE_LOG")
     log = Path(sys.argv[1]).read_text(encoding="utf-8")
 
     bases: dict[int, int] = {}
@@ -120,33 +120,33 @@ def main() -> int:
         if line.startswith("STAGE_15_BASE|"):
             parts = line.split("|")
             if len(parts) != 3:
-                raise SystemExit("malformed STAGE_15_BASE")
+                raise SystemExit("Хибний формат запису STAGE_15_BASE")
             case_number = int(parts[1])
             if case_number in bases:
-                raise SystemExit(f"duplicate base for case {case_number}")
+                raise SystemExit(f"Повторене початкове значення у випадку {case_number}")
             bases[case_number] = int(parts[2])
         elif line.startswith("STAGE_15_PATCHED_GRIND|"):
             parts = line.split("|")
             if len(parts) != 4:
-                raise SystemExit("malformed STAGE_15_PATCHED_GRIND")
+                raise SystemExit("Хибний формат запису STAGE_15_PATCHED_GRIND")
             key = (int(parts[1]), int(parts[2]))
             if key in mapped:
-                raise SystemExit(f"duplicate grind output {key}")
+                raise SystemExit(f"Повторений результат помелу {key}")
             mapped[key] = int(parts[3])
         elif line.startswith("STAGE_15_RESULT|"):
             parts = line.split("|")
             if len(parts) != 5:
-                raise SystemExit("malformed STAGE_15_RESULT")
+                raise SystemExit("Хибний формат запису STAGE_15_RESULT")
             case_number = int(parts[1])
             if case_number in results:
-                raise SystemExit(f"duplicate result for case {case_number}")
+                raise SystemExit(f"Повторений результат у випадку {case_number}")
             results[case_number] = tuple(int(x) for x in parts[2:])
 
     expected_grinds = {(case_number, grind) for case_number in CASES for grind in range(1, 12)}
     if set(bases) != set(CASES) or set(results) != set(CASES):
-        raise SystemExit("Native output must contain exactly four bases and four results")
+        raise SystemExit("Нативний вивід має містити рівно чотири початкові значення й чотири результати")
     if set(mapped) != expected_grinds:
-        raise SystemExit("Native output must contain exactly 44 patched grind values")
+        raise SystemExit("Нативний вивід має містити рівно 44 виправлені значення помелу")
 
     stones = build_stones()
     exact_grinds = 0
@@ -154,19 +154,19 @@ def main() -> int:
     for case_number, (calculation_day, target_day) in CASES.items():
         expected_base, expected_values = visible_first_drop(calculation_day, target_day, stones)
         if bases[case_number] != expected_base:
-            raise SystemExit(f"base value mismatch for case {case_number}")
+            raise SystemExit(f"Розбіжність початкового значення у випадку {case_number}")
         native_values = [mapped[(case_number, grind)] for grind in range(1, 12)]
         if native_values != expected_values:
-            raise SystemExit(f"patched grind sequence mismatch for case {case_number}")
+            raise SystemExit(f"Розбіжність виправленої послідовності помелів у випадку {case_number}")
         exact_grinds += sum(a == b for a, b in zip(native_values, expected_values))
 
         grinds_completed, final_value, oracle_value = results[case_number]
         if grinds_completed != 11 or final_value != expected_values[-1] or oracle_value != expected_values[-1]:
-            raise SystemExit(f"visible drop mismatch for case {case_number}")
+            raise SystemExit(f"Розбіжність видимої краплі у випадку {case_number}")
         visible += 1
 
     if exact_grinds != 44 or visible != 4:
-        raise SystemExit("Stage15 exact differential totals mismatch")
+        raise SystemExit("Розбіжність підсумків точного порівняння Stage15")
 
     print("STAGE_15_INDEPENDENT_AUDIT|grinds=44/44|visible=4/4")
     print("STAGE_15_DIFFERENTIAL_RESULT=PASS")

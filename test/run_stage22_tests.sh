@@ -8,7 +8,7 @@ out="$(realpath -m "$out")"
 
 case "$out/" in
   "$root/"*)
-    echo "Stage 22 evidence must be outside the checkout." >&2
+    echo "Докази етапу 22 мають бути поза робочим деревом." >&2
     exit 2
     ;;
 esac
@@ -82,7 +82,7 @@ set -e
 printf 'NATIVE_EXIT=%s\n' "$native_exit" >> "$out/native.log"
 
 if [[ "$native_exit" -ne 1 ]]; then
-  echo "Stage 22 Discovery11 Native must exit 1 expected-red; received $native_exit." >&2
+  echo "На етапі 22 нативна перевірка Discovery11 має відтворити очікуваний дефект і завершитися з кодом 1. Отримано $native_exit." >&2
   exit 1
 fi
 grep -Fxq 'STAGE_22_DISCOVERY11_EXPECTED_RED=CONFIRMED' "$out/native.log"

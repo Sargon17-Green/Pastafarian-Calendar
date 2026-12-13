@@ -1,14 +1,14 @@
-# Stage 16 — DISCOVERY 08: raw zero-based permutation rank
+# Stage 16 — DISCOVERY 08. Початковий ранг перестановки з нумерацією від нуля
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
-Base HEAD: 40378eef2b9596a6b837d10e5e8679e280c11083  
-Status: CLOSED_EXPECTED_RED
+Базовий HEAD 40378eef2b9596a6b837d10e5e8679e280c11083  
+Стан CLOSED_EXPECTED_RED
 
-## Canonical source contract
+## Контракт канонічного джерела
 
-The six bowl IDs are `[1,2,3,4,5,6]`, with 720 lexicographically ordered permutations. The legacy function `oldPermutationUnrank0(rank0)` is valid only for zero-based ranks 0..719 and performs factoradic unranking. Discovery08 preserves that function and exposes the caller's raw input `dropValue-1` without applying the Patch08 normalization.
+Шість ідентифікаторів чаш (IDs) `[1,2,3,4,5,6]` мають 720 перестановок у лексикографічному порядку. Стара функція `oldPermutationUnrank0(rank0)` працює лише з рангами 0..719 з нумерацією від нуля та відновлює перестановку у факторіальній системі числення. Discovery08 зберігає цю функцію й показує початковий вхід `dropValue-1` без нормалізації Patch08.
 
-The mandatory Patch08 chain, not implemented in this stage, is:
+На цьому етапі ще не реалізовано обов’язкову послідовність Patch08
 
 ```text
 oneBased = regularMod(drop-1,720)+1
@@ -16,39 +16,39 @@ legacyRank0 = oneBased-1
 order = oldPermutationUnrank0(legacyRank0)
 ```
 
-The `v-1 ... +1 ... -1` sequence is intentionally not algebraically collapsed.
+Послідовність `v-1 ... +1 ... -1` навмисно залишаємо без алгебраїчного спрощення.
 
-## Production route
+## Виробничий маршрут
 
-`makeDiscovery08Context -> Discovery08Dispatcher -> legacyOrderFromDrop -> oldPermutationUnrank0(dropValue-1)`, entered only from accepted Stage15 Patch07. It uses the Stage15 visible-drop value for i=1. The zero-based unranker itself is tested at both valid boundaries: rank0=0 and rank0=719.
+`makeDiscovery08Context -> Discovery08Dispatcher -> legacyOrderFromDrop -> oldPermutationUnrank0(dropValue-1)` починається лише з прийнятого Stage15 Patch07. Використовується значення видимої краплі Stage15 за i=1. Окремо перевіряємо відновлення перестановки за рангом з нумерацією від нуля на обох допустимих межах rank0=0 і rank0=719.
 
-The safe adapter records an invalid rank as `outOfRange=true, hasOrder=false` instead of allowing an uncontrolled bounds failure. It does not normalize, modulo-reduce, or manufacture an order.
+Безпечний адаптер фіксує недопустимий ранг як `outOfRange=true, hasOrder=false`, запобігаючи неконтрольованому виходу за межі. Він не нормалізує ранг, не зводить його за модулем і не створює штучного порядку.
 
-## Acceptance gate
+## Критерії прийняття
 
-- Chapel 2.10.0; compile timeout 240 s; Native timeout 60 s; VM cap 4 GiB.
-- Stage1–15 regression steps and canonical names lock pass on the exact source HEAD.
-- Valid zero-based boundary ranks 0 and 719 match the normative one-based ranks 1 and 720.
-- Four fixed day pairs reuse Stage15's accepted first visible-drop value.
-- Exactly 4/4 raw ranks equal `dropValue-1`, are greater than 719, and produce no permutation.
-- Independent Python audit recomputes the Stage15 visible-drop value, raw rank, invalid-domain condition and normalized-domain diagnostic; it imports no Chapel code.
-- Production modules do not import `NormativeOracle`; Stage15 sentinel and Stage12/13 history remain unchanged.
-- Native exit 1 is expected only after the exact expected-red marker; runner exit 0; source HEAD/tree, compiler, logs, differential output, exit codes and SHA-256 manifest retained.
+- Chapel 2.10.0, до 240 с на компіляцію, до 60 с на нативне виконання, ліміт VM 4 GiB.
+- Регресійні кроки Stage1–15 і перевірку захисту канонічних назв пройдено на точному HEAD джерел.
+- Допустимі крайні ранги 0 і 719 з нумерацією від нуля відповідають нормативним рангам 1 і 720 з нумерацією від одиниці.
+- Для чотирьох фіксованих пар днів повторно використано прийняте на Stage15 значення першої видимої краплі.
+- Рівно 4/4 початкових ранги дорівнюють `dropValue-1`, перевищують 719 і не дають перестановки.
+- Незалежний аудит на Python перераховує значення видимої краплі Stage15 і початковий ранг, перевіряє умову виходу за межі й діагностичну належність до діапазону після нормалізації. Код Chapel не імпортується.
+- Виробничі модулі не імпортують `NormativeOracle`. Сторожовий рядок Stage15 й історія Stage12/13 не змінюються.
+- Native exit 1 очікується лише після точного маркера очікуваної помилки, виконавець exit 0. Зберігаємо HEAD і дерево джерел, дані компілятора, журнали, результат порівняння, коди завершення та маніфест SHA-256.
 
-## Boundaries
+## Межі
 
-Stage16 adds only DISCOVERY08 and the raw zero-based legacy unrank route. It does not apply modulo normalization, change the unrank algorithm, create a bowl alias, pour or stir bowls. Stage17 PATCH08 applies the explicit normalization chain. No main, merge or release.
-
-
-## Attempt 1 adjudication
-
-[2026-12-05 | STAGE16_ATTEMPT1_COMPILE_ONLY_FAILURE] Code HEAD cf8dbd52a045a3f691b41ce80bea7f5dfe284f2d; run47509873628; Native job145642466301 FAILURE at Stage1 compile preflight. Exact error: src/LegacyPermutationOrder.chpl:39 syntax error near 'in', caused by Chapel reserved loop identifier `index`. Stage1 Native tests and Stage16 Native NOT_RUN; no expected-red claim. Artifact15928108764 SHA256 981fbcb51011182d2576ab6a3b6699c7d069037846c0c1e48bab5bcd3a4c5804; CRC PASS; 3 members. Fix: rename loop variable to shiftPos; use typed bigint boundary constants and explicit output flags. Stage16 remains IMPLEMENTED_CI_PENDING.
+Stage16 додає лише DISCOVERY08 та старий маршрут відновлення перестановки за початковим рангом з нумерацією від нуля. Нормалізація за модулем не застосовується, алгоритм відновлення не змінюється, псевдоніми чаш, наливання й перемішування не реалізовано. Явну послідовність нормалізації застосовує Stage17 PATCH08. Без змін у main, злиття чи випуску.
 
 
-## Acceptance evidence
+## Оцінка спроби 1
 
-Exact code HEAD `c5e1dfd793a30353bd17f88687fbd2b43f0f246c`; tree `cf7dda73cf20505f23457ac470f16be347dfd9e9`; run `47510067363`. Native job `145643069061` completed Stage1–16 execution steps successfully; Stage16 execution and artifact-upload steps both COMPLETED/SUCCESS. Verify job `145643069305` and GMP research job `145643069314` completed SUCCESS. The Native job remained IN_PROGRESS on later research-only steps at adjudication time.
+[2026-12-05 | STAGE16_ATTEMPT1_COMPILE_ONLY_FAILURE] HEAD коду cf8dbd52a045a3f691b41ce80bea7f5dfe284f2d, запуск 47509873628. Нативне завдання 145642466301 FAILURE під час попередньої компіляції Stage1. Синтаксичну помилку в src/LegacyPermutationOrder.chpl:39 біля 'in' спричинило використання зарезервованого в Chapel ідентифікатора `index` для змінної циклу. Для нативних тестів Stage1 і Stage16 статус NOT_RUN. Відтворення очікуваної помилки не заявлено. Артефакт 15928108764 SHA256 981fbcb51011182d2576ab6a3b6699c7d069037846c0c1e48bab5bcd3a4c5804, CRC PASS, 3 записи. Перейменувати змінну циклу на shiftPos, указати тип bigint для граничних констант і явно задавати прапорці виведення. Stage16 залишається IMPLEMENTED_CI_PENDING.
 
-Stage16 Native: Chapel 2.10.0; 38 checks; Native exit 1 with the exact expected-red marker; runner exit 0. The two valid unrank boundaries (rank0=0 and rank0=719) matched the normative oracle. Independent Python audit recomputed all four Stage15 visible-drop values, verified raw `dropValue-1` ranks are out of range in 4/4 cases, and verified the Patch08 normalized domain is valid in 4/4 cases.
 
-Artifact `15928721806`, SHA256 `9f0b349d9f8ce0933731fd1203db9e6ecb1b5fa5a21884cb46d3bb11795e523b`; ZIP CRC PASS; manifest 7/7. Stage16 is CLOSED_EXPECTED_RED. Stage17 PATCH08 is the next stage.
+## Докази прийняття
+
+Точний HEAD коду `c5e1dfd793a30353bd17f88687fbd2b43f0f246c`, дерево `cf7dda73cf20505f23457ac470f16be347dfd9e9`, запуск `47510067363`. Нативне завдання `145643069061` успішно виконало кроки Stage1–16. Кроки виконання Stage16 та завантаження артефакту мають статус COMPLETED/SUCCESS. Завдання Verify `145643069305` і дослідницьке завдання GMP `145643069314` завершилися зі статусом SUCCESS. На момент оцінки нативне завдання залишалося IN_PROGRESS через подальші дослідницькі кроки.
+
+Нативне виконання Stage16 у Chapel 2.10.0, 38 перевірок, Native exit 1 з точним маркером очікуваної помилки, виконавець exit 0. Обидві допустимі межі відновлення перестановки (rank0=0 і rank0=719) збіглися з нормативним еталоном. Незалежний аудит на Python перерахував усі чотири значення видимої краплі Stage15, підтвердив вихід початкових рангів `dropValue-1` за межі у 4/4 випадках і належність до допустимого діапазону після нормалізації Patch08 у 4/4 випадках.
+
+Артефакт `15928721806`, SHA256 `9f0b349d9f8ce0933731fd1203db9e6ecb1b5fa5a21884cb46d3bb11795e523b`, ZIP CRC PASS, маніфест 7/7. Stage16 CLOSED_EXPECTED_RED. Наступний етап Stage17 PATCH08.

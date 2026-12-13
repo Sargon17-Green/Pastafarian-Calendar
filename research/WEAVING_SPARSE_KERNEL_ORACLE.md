@@ -1,28 +1,28 @@
-# DISCOVERY03 — bounded sparse-kernel differential QA (2026-11-04)
+# DISCOVERY03 — обмежена диференціальна перевірка розрідженого ядра (2026-11-04)
 
-This research-only QA follows the existing sparse dual implementation; it
-does not modify, fork, or replace that implementation and does not open Stage6.
+Ця дослідна перевірка спирається на наявну реалізацію розріджених двоїстих операцій.
+Вона не змінює її, не створює відгалуження, не замінює її й не відкриває Stage6.
 
-For 137 small positive month-length families, construct up to three distinct
-lexicographically representative accepted words using independent complete
-enumeration. For each sampled proper prefix, compare the new sparse forward
-transfer after every month against the prior dense transfer by expanding the
-sparse vector. Test the transposed operator directly from its defining
-matrix: (T^t a)[p] = sum_{i=p}^n a[i+1] * weight(i,...). Include both the
-actual prefix spec and the hypothetical older-symbol spec. Use deterministic
-signed adjoint vectors rather than all ones and verify the dot-product adjoint
-identity. This strengthens the existing word-count/rank oracle by probing
-the underlying operators with values not arising from positive word counts.
+Для 137 малих родин додатних довжин місяців побудувати до трьох різних
+допустимих слів, показових для лексикографічного порядку, незалежним повним
+перебором. Для кожного вибраного власного префікса звірити новий розріджений прямий
+перехід після кожного місяця з попереднім щільним переходом, розгорнувши
+розріджений вектор. Транспонований оператор перевіряти безпосередньо за означенням
+матриці (T^t a)[p] = sum_{i=p}^n a[i+1] * weight(i,...). Урахувати як
+фактичні умови префікса, так і гіпотетичні умови для попереднього символу. Використати
+детерміновані знакові спряжені вектори замість самих одиниць і перевірити тотожність
+спряження через скалярний добуток. Це посилює наявний еталон підрахунку й ранжування слів,
+перевіряючи базові оператори зі значеннями, які не виникають із додатних кількостей слів.
 
-Expected bounded markers: 137 families, 1,988 sampled prefix states, 4,901
-forward-transfer comparisons, and 9,802 transpose comparisons. Runtime
-must be under 25 seconds (OS timeout 30 seconds), peak RSS <512 MiB. The
-earlier independent finite word oracle remains authoritative for lexical
-ranks. This QA does not establish performance for full median unrank/rank,
-does not turn the old Chapel 180s timeout into a Legacy witness, and does
-not claim overall CI success when the legacy year-weave remains inconclusive.
+Очікувані показники обмеженої перевірки — 137 родин, 1,988 вибраних станів префікса, 4,901
+порівняння прямого переходу та 9,802 порівняння транспонування. Тривалість
+має бути меншою за 25 секунд (ліміт ОС 30 секунд), піковий RSS <512 МіБ.
+Попередній незалежний скінченний еталон слів залишається визначальним для лексикографічних
+рангів. Ця перевірка не визначає швидкодії повного відновлення за медіанним рангом і ранжування,
+не перетворює старе перевищення ліміту Chapel у 180 с на свідчення історичного дефекту й не дає
+підстав вважати весь CI успішним, поки старе річне плетіння не дало однозначного результату.
 
-Local separate prototype previously validated the dense/single-gap fast path
-for 137 families, 1,988 transitions, and 4,901 transpose comparisons with
-signed vectors; the exact new sparse-interval implementation is accepted
-only after this new script obtains completed CI/log evidence on its commit.
+Окремий локальний прототип раніше підтвердив швидкий шлях для щільного випадку й одного проміжку
+на 137 родинах, 1,988 переходах і 4,901 порівнянні транспонування зі
+знаковими векторами. Точну нову реалізацію для розріджених інтервалів приймаємо
+лише після завершення CI для коміту нового сценарію та перевірки журналу.

@@ -1,73 +1,73 @@
-# Native Chapel median evidence design — research only, pre–Stage 6
+# Схема доказів для медіани в нативному Chapel — дослідження перед Stage 6
 
-Project PC-BRANCH-CHAPEL-UKRAINIAN. Research branch Chapel+Українська-мова; source baseline 4de36645da9ed5853c9a8627b5d41d3b602f7feb. Natural CI 44800564992 completed/failure with independent Native retained-prefix research PASS: 88 families, 42221 direct permutations, 331 words, 662 rank/unrank, 2698 prefix checks, 85 invalid-first checks, 2596 saved DP layers, wall 0.68 s / RSS 9900 KiB. Chapel Native Stages 1–5, DISCOVERY03, polynomial and canonical names passed. Separate legacy GateOracle exited 124 after 180 seconds: INCONCLUSIVE, not a native prefix failure.
+Проєкт PC-BRANCH-CHAPEL-UKRAINIAN. Дослідницька гілка Chapel+Українська-мова, базові джерела 4de36645da9ed5853c9a8627b5d41d3b602f7feb. Автоматичний запуск CI 44800564992 завершився зі статусом completed/failure. Незалежне нативне дослідження зі збереженням стану префікса отримало PASS. Перевірено 88 родин, 42221 перестановку прямим перебором, 331 слово, 662 перевірки ранжування й відновлення, 2698 перевірок префікса, 85 перевірок недопустимого першого символу. Збережено 2596 шарів DP, час 0.68 с / RSS 9900 KiB. Пройдено нативні етапи Chapel 1–5, DISCOVERY03, перевірки полінома й канонічних назв. Окремий старий GateOracle завершився з кодом 124 після 180 секунд. Статус INCONCLUSIVE не вказує на помилку нативної перевірки префікса.
 
-## Inputs and two isolated phases
+## Вхідні дані та дві ізольовані фази
 
-Exactly 45 months, 4244 total symbols; immutable length tuple in test/weaving_native_median_evidence_gate.py. Exact root has 22470 bits and unsigned big-endian SHA256 925c8a377ab6e61ed5d71f5ca7b7b5b184923308a0b7a27113bbd0085af0c5da. Target rank is floor(root/2), zero based.
+Рівно 45 місяців і 4244 символи загалом. Незмінний кортеж довжин у test/weaving_native_median_evidence_gate.py. Точне кореневе значення має 22470 бітів, SHA256 його беззнакового подання старшим байтом уперед 925c8a377ab6e61ed5d71f5ca7b7b5b184923308a0b7a27113bbd0085af0c5da. Цільовий ранг floor(root/2) з нумерацією від нуля.
 
-1. Unrank: a separate Native Chapel 2.10.0 process computes the median complete word, residual zero, twelve exact prefix-count checkpoints. Write exactly one canonical comma-separated ASCII line plus newline to the witness file. Incomplete unrank must NOT authorize a rank run.
-2. Reverse rank: a second isolated Native Chapel 2.10.0 process reads that exact witness and independently returns rank floor(root/2), with twelve checkpoints. It must not echo the input rank as a shortcut.
+1. Відновлення за рангом. Окремий нативний процес Chapel 2.10.0 обчислює повне медіанне слово, нульовий залишок та дванадцять точних контрольних значень кількості продовжень префікса. Записати до файла свідчення рівно один канонічний рядок ASCII зі значеннями через кому та завершальним переходом на новий рядок. Якщо відновлення неповне, запуск ранжування заборонено.
+2. Зворотне ранжування. Другий ізольований нативний процес Chapel 2.10.0 читає саме це свідчення й незалежно повертає ранг floor(root/2) із дванадцятьма контрольними точками. Заборонено просто повторити вхідний ранг.
 
-A previously independent GMP/FIFO full-year reference run established complete witness SHA256 over comma-delimited ASCII with NO newline: 06c6599cdb55601d2a0f2562150a558ac7bc5eae7805251d2007ee9a84c0b488. This fixed witness comparison is not Native evidence on its own.
+Раніший незалежний повнорічний еталонний запуск GMP/FIFO установив SHA256 повного свідчення в ASCII з розділювачами-комами без завершального переходу на новий рядок 06c6599cdb55601d2a0f2562150a558ac7bc5eae7805251d2007ee9a84c0b488. Самого збігу із цим зафіксованим свідченням недостатньо для підтвердження нативного виконання.
 
-Each Native process separately requires OS-enforced wall time <=180 seconds and peak RSS <=524288 KiB (512 MiB). CI must preserve the exact Git commit, binary SHA256, verified Chapel version and package digest, executable command, exit code 0, Ubuntu OS version, raw stdout/stderr, measured external wall/RSS, JSON result, and witness as artifacts. Timeout, OOM, partial computation, nonzero code, identity mismatch, missing output, or absent independent evidence MUST NOT be accepted as PASS. A resource exhaustion can be marked INCONCLUSIVE. Do not rerun accepted checks on the same SHA.
+Для кожного нативного процесу окремо діють ліміт часу OS <=180 секунд і максимальний RSS <=524288 KiB (512 MiB). CI має зберегти в артефактах точний коміт Git, SHA256 виконуваного файла, перевірені версію Chapel і хеш пакета, команду запуску, код завершення 0, версію OS Ubuntu, первинні stdout/stderr, зовнішні виміри часу й RSS, результат JSON і свідчення. Вичерпання часу, брак пам’яті OOM, часткове обчислення, ненульовий код, невідповідність ідентифікаторів, відсутність результату чи незалежних доказів виключають статус PASS. У разі вичерпання ресурсів дозволено статус INCONCLUSIVE. Не повторювати прийняті перевірки на тому самому SHA.
 
-## JSON evidence schema and independent validator
+## Схема доказів JSON і незалежна перевірка
 
-Command:
+Команда перевірки
 python3 test/weaving_native_median_evidence_gate.py --verify --unrank-log PATH --rank-log PATH --word-file PATH --source-sha EXACT_GIT_SHA
 
-Each phase emits exactly one JSON object with keys: schema=1, source_sha, direction (unrank/rank), chapel_version=2.10.0, status=COMPLETE, elapsed_seconds, peak_rss_kib, root_bits, root_sha256, median_rank (decimal string), residual (unrank "0", rank null), result_rank (unrank null, rank median decimal string), witness_sha256, checkpoints, stage6_acceptance=NOT_CLAIMED.
+Кожна фаза виводить рівно один об’єкт JSON з полями schema=1, source_sha, direction (unrank/rank), chapel_version=2.10.0, status=COMPLETE, elapsed_seconds, peak_rss_kib, root_bits, root_sha256, median_rank (десятковий рядок), residual (для unrank "0", для rank null), result_rank (для unrank null, для rank медіана десятковим рядком), witness_sha256, checkpoints, stage6_acceptance=NOT_CLAIMED.
 
-Each checkpoint is exactly {depth, prefix_sha256, count}. Ordered depths:
+Кожна контрольна точка має точну форму {depth, prefix_sha256, count}. Глибини у встановленому порядку
 6, 16, 32, 64, 96, 128, 256, 512, 1024, 2048, 4096, 4244.
-count is the precise decimal number of legal completions of that prefix; prefix_sha256 is the hash of canonical ASCII comma-separated prefix.
+count — точна десяткова кількість допустимих завершень префікса, prefix_sha256 — хеш канонічного префікса ASCII зі значеннями через кому.
 
-Independent verifier: positional (first/last occurrence) FIFO and multiplicities, complete witness identity, exact root bits and digest, and exact Python dense-prefix reference for all twelve checkpoints in each direction, 24 comparisons total. This Python implementation is separate from Chapel and its finite self-test directly enumerates unique permutations. In addition, external OS provenance is mandatory: a JSON record alone cannot prove native execution or resource measurements.
+Незалежний аудитор перевіряє порядок FIFO за позиціями перших і останніх появ, кратності, тотожність повного свідчення, точну бітову довжину й хеш кореневого значення, а також точні значення еталона на Python зі щільним поданням префікса для всіх дванадцяти точок у кожному напрямку. Разом 24 порівняння. Реалізація на Python відокремлена від Chapel, а її скінченний самотест прямо перебирає унікальні перестановки. Обов’язкове також зовнішнє підтвердження від OS. Сам запис JSON не доводить нативного виконання чи вимірів ресурсів.
 
-## Scope, limitations, and NEXT
+## Обсяг, обмеження й наступна дія (NEXT)
 
-This commit provides the actual executable JSON verifier with self-test (one positive and ten deliberately invalid evidence mutations) and an exact contract. The static self-test does NOT run Chapel and MUST print NATIVE_4244=NOT_TESTED. The current dense retained-state Chapel finite prototype has not demonstrated feasibility at 4244 symbols; the Native benchmark executable and OS-supervised runner do not yet exist. Next: design and implement sparse, memory-bounded, reverse-adjoint candidate-block enumeration in Native Chapel; verify a small independent positional oracle; then run the two isolated Native median directions under the above caps, preserve artifacts, and only then use --verify. The old GateOracle 180-second result remains separate and INCONCLUSIVE.
+Цей коміт надає виконувану програму перевірки JSON із самотестом (одна коректна версія доказів і десять навмисно пошкоджених) та точний контракт. Статичний самотест не запускає Chapel і обов’язково виводить NATIVE_4244=NOT_TESTED. Поточний скінченний прототип Chapel зі щільним поданням збережених станів ще не довів придатності для 4244 символів. Нативної програми вимірювань і засобу запуску під наглядом OS ще немає. Далі потрібно спроєктувати й реалізувати в нативному Chapel розріджений перебір блоків кандидатів зі зворотним проходом спряжених операторів та обмеженим споживанням пам’яті, перевірити малий незалежний позиційний еталон, виконати обидва ізольовані медіанні напрямки за наведених меж, зберегти артефакти й лише потім застосувати --verify. Результат старого GateOracle за 180 секунд залишається окремим зі статусом INCONCLUSIVE.
 
-No Stage 6 acceptance, no production/src changes, and no main, merge, release, or publication.
+Без прийняття Stage 6, змін у виробничому коді чи src, змін у main, злиття, випуску або публікації.
 
-## Next bounded Native research increment (candidate-block reverse adjoint)
+## Наступне обмежене нативне дослідження зворотного проходу спряжених операторів для блоків кандидатів
 
-The branch-scoped and non-production probe \`test/weaving_native_adjoint_probe.chpl\`
-implements exact candidate blocks with a reverse sweep of the algebraic
-transpose of each month transfer. The stored forward states are trimmed to
-their contiguous support interval (offset + big-integer values); each transfer
-and transpose uses one temporary dense O(N) vector before trimming. The
-candidate-count vector must partition the total completion count exactly.
+Дослідницька проба цієї гілки `test/weaving_native_adjoint_probe.chpl\` поза виробничим кодом
+обчислює точні блоки кандидатів зворотним проходом алгебраїчно
+транспонованих операторів переходу місяців. Для прямих станів зберігаємо
+тільки суцільний інтервал носія (зміщення й великі цілі числа). До звуження кожен перехід
+і його транспонована версія використовують один тимчасовий щільний вектор O(N).
+Сума кількостей за кандидатами має точно дорівнювати загальній кількості завершень.
 
-For each candidate j, the suffix adjoint treats the appended symbol as older
-in every month > j and uses the candidate's own-gap specification at month j:
+Для кожного кандидата j спряжений оператор суфікса трактує доданий символ як старіший
+у кожному місяці > j, а в місяці j використовує опис власного проміжку кандидата.
 \`block[j] = dot(adjoint[j], T_own_j(forward[j-1]))\`.
-The reverse update is \`adjoint[j-1] = T_older_j^T(adjoint[j])\`,
-where \`T[i+1,p]=1(p<=i)*weight(i)\`.
-The transpose therefore computes
+Зворотне оновлення задається формулою `adjoint[j-1] = T_older_j^T(adjoint[j])\`,
+де `T[i+1,p]=1(p<=i)*weight(i)\`.
+Отже, транспонований оператор обчислює
 \`adjoint[j-1][p] = sum(i>=p) adjoint[j][i+1]*weight(i)\`.
-No numeric approximation, truncation, or changed first/last occurrence rule
-is allowed. Each chosen prefix is committed to the forward states and all
-candidate counts are recomputed from the exact retained prefix state.
+Заборонено числові наближення, усічення чи зміну правила перших та останніх появ.
+Кожний вибраний префікс фіксуємо у прямих станах і повторно обчислюємо
+всі кількості за кандидатами з точного збереженого стану префікса.
 
-Independent oracle: \`test/weaving_native_adjoint_gate.py\` directly enumerates
-unique multiset words and filters by first/last occurrence positions; it
-compares all Native family roots, each lexicographically ranked word, and all
-candidate blocks emitted before each symbol selection, including duplicates.
-The finite contract is 88 families / 331 legal words / 2367 candidate-block
-rows and five deliberately corrupted/truncated evidence variations rejected
-by Python self-test. Each finite program execution is bounded to 90 seconds
-in the branch-only CI step, preserving stdout, stderr, executable SHA and
-the exact checkout HEAD in an artifact. The Python self-test may PASS on its
-own; Native compile, Native output, and positional differential are not PASS
-until a completed CI job and logs prove each step.
+Незалежний еталон `test/weaving_native_adjoint_gate.py\` прямо перебирає
+унікальні слова мультимножини й відбирає їх за позиціями перших та останніх появ.
+Він порівнює всі кореневі значення родин нативної програми, кожне слово за лексикографічним рангом і всі
+блоки кандидатів перед вибором кожного символу, включно з повтореннями.
+Скінченний контракт охоплює 88 родин / 331 допустиме слово / 2367 рядків блоків кандидатів.
+П’ять навмисно пошкоджених чи обірваних варіантів доказів має відхилити
+самотест на Python. Для кожного скінченного запуску програми діє межа 90 секунд
+у кроці CI лише для цієї гілки. До артефакту записуємо stdout, stderr, SHA виконуваного файла
+й точний HEAD робочої копії. Самотест на Python може окремо отримати PASS.
+Компіляцію, нативний результат і позиційне порівняння не можна позначати PASS,
+доки завершене завдання CI й журнали не підтвердять кожний крок.
 
-This is a finite Native algorithm prototype, not an established 4244-symbol
-budget result. The O(N) temporary vectors and stored support intervals need
-actual 4244 memory/time measurements. They have no demonstrated <=512 MiB
-or <=180s guarantee. Full two-process median UNRANK / RANK remains NOT_TESTED
-and Stage 6 remains NOT_CLAIMED. The existing legacy GateOracle timeout is
-independent and must not be converted to a finite adjoint failure.
+Скінченний прототип нативного алгоритму ще не підтверджує дотримання бюджетів для 4244 символів.
+Тимчасові вектори O(N) і збережені інтервали носія потребують
+реальних вимірів пам’яті й часу для 4244 символів. Дотримання меж <=512 MiB
+та <=180s не доведено. Повний двопроцесний медіанний тест UNRANK / RANK залишається NOT_TESTED,
+а Stage 6 залишається NOT_CLAIMED. Раніше зафіксоване вичерпання часу старого GateOracle є
+незалежним результатом і не засвідчує невдачі скінченного тесту спряжених операторів.
 

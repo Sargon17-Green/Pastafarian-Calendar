@@ -8,7 +8,7 @@ out="$(realpath -m "$out")"
 
 case "$out/" in
   "$root/"*)
-    echo "Stage 16 evidence must be outside the checkout." >&2
+    echo "Докази етапу 16 мають бути поза робочим деревом." >&2
     exit 2
     ;;
 esac
@@ -45,11 +45,11 @@ done < CANONICAL_NAMES_LOCK.sha256
 echo 'CANONICAL_NAMES_LOCK=PASS' > "$out/verify.log"
 
 if grep -Fq 'use NormativeOracle' src/MonsterBootstrap.chpl src/LegacyPermutationOrder.chpl src/Patch07Adapter.chpl src/LegacyVisibleDrop.chpl src/LegacyPrior.chpl src/Patch06Adapter.chpl; then
-  echo "NormativeOracle must remain test-only." >&2
+  echo "Використання NormativeOracle дозволено лише в тестах." >&2
   exit 1
 fi
 if grep -E 'hiddenByNearness|priorPatch|hiddenK' src/LegacyPrior.chpl; then
-  echo "LegacyPrior must remain raw visible-only history." >&2
+  echo "LegacyPrior має зберігати первісну історію лише видимих крапель." >&2
   exit 1
 fi
 grep -Fq 'dropStore[i-back]' src/LegacyPrior.chpl
@@ -58,7 +58,7 @@ grep -Fq 'oldPermutationUnrank0' src/LegacyPermutationOrder.chpl
 grep -Fq 'return oldPermutationUnrank0(dropValue - 1)' src/LegacyPermutationOrder.chpl
 grep -Fq 'legacyOrderFromDrop(ctx.patch07Value)' src/MonsterBootstrap.chpl
 if grep -Fq 'regularMod' src/LegacyPermutationOrder.chpl; then
-  echo "Stage16 must preserve the raw rank; Patch08 normalization is not allowed yet." >&2
+  echo "Етап 16 має зберігати початковий ранг. Нормалізацію Patch08 ще не дозволено." >&2
   exit 1
 fi
 echo 'STAGE_16_PRODUCTION_ORACLE_ISOLATION=PASS' >> "$out/verify.log"
@@ -82,7 +82,7 @@ set -e
 printf 'NATIVE_EXIT=%s\n' "$native_exit" >> "$out/native.log"
 
 if [[ "$native_exit" -ne 1 ]]; then
-  echo "Stage 16 Discovery08 must expose the expected raw-rank domain failure (Native exit 1); received $native_exit." >&2
+  echo "На етапі 16 Discovery08 має виявити очікуваний вихід початкового рангу за допустимі межі (код завершення 1). Отримано $native_exit." >&2
   exit 1
 fi
 grep -Fxq 'STAGE_16_DISCOVERY08_EXPECTED_RED=CONFIRMED' "$out/native.log"

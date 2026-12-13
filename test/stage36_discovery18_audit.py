@@ -43,7 +43,7 @@ def year_tuple(number, open_index, close_index, gates):
 def parse_native(path):
     lines = Path(path).read_text(encoding="utf-8").splitlines()
     require(lines and lines[-1] == MARKER and lines.count(MARKER) == 1,
-            "Відсутній або неунікальний Native-маркер")
+            "Відсутній або повторений маркер нативної перевірки")
 
     meta = None
     bounds = None
@@ -106,7 +106,7 @@ def parse_native(path):
             require(len(fields) == 4, "Некоректний REJECTION")
             rejections.append(tuple(map(int, fields[1:])))
         else:
-            raise SystemExit(f"Невідомий запис Native: {tag}")
+            raise SystemExit(f"Невідомий нативний запис {tag}")
 
     require(meta == (FOUNDATION_DAY, M), "Невірні константи FOUNDATION_DAY або M")
     require(bounds is not None, "Немає меж таблиці воріт")
@@ -201,7 +201,7 @@ def main():
         require(count == len(expected_family),
                 f"Розмір простору потоку {route}")
         rank = choose_rank(first, step, count)
-        require(rank == reported_rank, f"Невірний 1-based ранг {route}")
+        require(rank == reported_rank, f"Хибний ранг з відліком від 1 для {route}")
         return rank
 
     base_family = year5000_candidates(gates, minimum, maximum)

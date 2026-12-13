@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""DISCOVERY03 research only: exact lexicographic extreme ranks via successors.
+"""Дослідження DISCOVERY03 щодо точного обчислення крайніх лексикографічних рангів через наступників.
 
-A finite state contains remaining multiplicities and the first-open/last-close
-frontiers. Every locally legal next symbol admits a legal completion: append
-all remaining copies in increasing symbol order. Consequently min/max greedy
-completion and rightmost-pivot successor/predecessor are exact.
+Скінченний стан зберігає залишкові кратності та межі першого відкриття й останнього закриття.
+Для кожного локально допустимого символу є допустиме завершення. Потрібно дописати
+решту копій за зростанням символів. Тому жадібне мінімальне чи максимальне завершення
+й пошук наступника чи попередника за крайньою правою опорною позицією дають точний результат.
 
-This algorithm is deliberately restricted to low ranks near zero. It is not
-an arbitrary-rank replacement for the incremental transfer DP and is not
-part of Chapel production.
+Алгоритм навмисно обмежено малими рангами поблизу нуля. Для довільних рангів
+він не замінює поступового динамічного обчислення переходів та не є
+частиною виробничого коду Chapel.
 """
 from collections import Counter
 from itertools import product
@@ -19,7 +19,7 @@ from time import monotonic
 class Frontier:
     def __init__(self, lengths):
         if not lengths or any(type(v) is not int or v < 1 for v in lengths):
-            raise ValueError('positive integer lengths required')
+            raise ValueError('Потрібні додатні цілі довжини')
         self.lengths = tuple(lengths)
         self.used = [0] * len(lengths)
         self.opened = self.closed = 0
@@ -33,7 +33,7 @@ class Frontier:
 
     def take(self, letter):
         if not self.legal(letter):
-            raise ValueError('illegal prefix')
+            raise ValueError('Недопустимий префікс')
         i = letter - 1
         if self.used[i] == 0:
             self.opened += 1
@@ -44,7 +44,7 @@ class Frontier:
     def undo(self, letter):
         i = letter - 1
         if not 0 <= i < len(self.used) or not self.used[i]:
-            raise ValueError('undo without letter')
+            raise ValueError('Немає літери для скасування')
         if self.used[i] == self.lengths[i]:
             self.closed -= 1
         self.used[i] -= 1
@@ -63,7 +63,7 @@ class Frontier:
                     answer.append(letter)
                     break
             else:
-                raise AssertionError('no legal extension')
+                raise AssertionError('Немає допустимого розширення')
         return tuple(answer)
 
 
@@ -72,10 +72,10 @@ def extreme_word(lengths, largest=False):
 
 
 def adjacent_word(lengths, word, forward=True):
-    """Rightmost legal pivot, then lex-min/lex-max suffix."""
+    """Крайня права допустима опорна позиція, далі лексикографічно найменший або найбільший суфікс."""
     state = Frontier(lengths)
     if len(word) != sum(lengths):
-        raise ValueError('incorrect length')
+        raise ValueError('Хибна довжина')
     for c in word:
         state.take(c)
     m = len(lengths)
@@ -92,12 +92,12 @@ def adjacent_word(lengths, word, forward=True):
 
 def near_zero_unrank(lengths, rank, max_steps=16):
     if type(rank) is not int or not 0 <= rank <= max_steps:
-        raise ValueError('rank not within bounded extreme window')
+        raise ValueError('Ранг поза обмеженим крайнім діапазоном')
     word = extreme_word(lengths)
     for _ in range(rank):
         word = adjacent_word(lengths, word)
         if word is None:
-            raise ValueError('rank exceeds legal count')
+            raise ValueError('Ранг перевищує кількість допустимих варіантів')
     return word
 
 
@@ -109,12 +109,12 @@ def near_zero_rank(lengths, word, max_steps=16):
             return r
         seen = adjacent_word(lengths, seen, forward=False)
         if seen is None:
-            raise ValueError('word outside bounded extreme window')
-    raise ValueError('word outside bounded extreme window')
+            raise ValueError('Слово поза обмеженим крайнім діапазоном')
+    raise ValueError('Слово поза обмеженим крайнім діапазоном')
 
 
 def independent_enumeration(lengths):
-    """Enumerate multiplicity words and filter complete positions, no frontiers."""
+    """Перебираємо слова із заданими кратностями й відбираємо за кінцевими позиціями без проміжних меж."""
     left, word, accepted = list(lengths), [], []
     n = sum(lengths)
     def dfs():

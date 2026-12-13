@@ -61,27 +61,41 @@ while read -r expected path; do
 done < CANONICAL_NAMES_LOCK.sha256
 echo 'CANONICAL_NAMES_LOCK=PASS' > "$out/verify.log"
 
+# Історичний і локалізований входи мають окремі обов’язкові контрольні суми.
+languageBase=765503bcdc4d4d4194c410be8424ef55a45d362f
+git merge-base --is-ancestor "$languageBase" HEAD
+test "$(git rev-parse "$languageBase:src")" = 716a5bddc8154fea2a550a26b7f67cdddade9dde
+test "$(git rev-parse HEAD:src)" = 0c5e7fecb79261ed4606852577c914aafc953691
 test "$(git rev-parse HEAD:src/ExactMath.chpl)" = efb2c550b1f357b95e5c1a830018631cfdeb7452
-test "$(git rev-parse HEAD:src/NormativeOracle.chpl)" = d04a3e4a1cb28cb02c5e7e85953645ffd131c572
-test "$(git rev-parse HEAD:src/MonsterBootstrap.chpl)" = 2e4ede4e9b99786f9144a85cd7d5fcc73434af83
-test "$(git rev-parse HEAD:src/Discovery13BiasedSelector.chpl)" = 9801d7b878f1402652737e12ed207881727fdb9f
-test "$(git rev-parse HEAD:src/Discovery14LegacyWideSelector.chpl)" = 312ddf415952d4f9e067c407a03aae73c4d63519
-test "$(git rev-parse HEAD:src/Patch13UnbiasedSelector.chpl)" = 018f25431833f9b89ceee1236223dbed51cebae5
+test "$(git rev-parse $languageBase:src/NormativeOracle.chpl)" = d04a3e4a1cb28cb02c5e7e85953645ffd131c572
+test "$(git rev-parse HEAD:src/NormativeOracle.chpl)" = f48d82e49c1161393c1f221f7731f38b1d921272
+test "$(git rev-parse $languageBase:src/MonsterBootstrap.chpl)" = 2e4ede4e9b99786f9144a85cd7d5fcc73434af83
+test "$(git rev-parse HEAD:src/MonsterBootstrap.chpl)" = c6b9179f7d00bee01e39e18bc423c9e0f43dbba1
+test "$(git rev-parse $languageBase:src/Discovery13BiasedSelector.chpl)" = 9801d7b878f1402652737e12ed207881727fdb9f
+test "$(git rev-parse HEAD:src/Discovery13BiasedSelector.chpl)" = 7ad6ae1c4cf090d2114278da897b11e5a3328722
+test "$(git rev-parse $languageBase:src/Discovery14LegacyWideSelector.chpl)" = 312ddf415952d4f9e067c407a03aae73c4d63519
+test "$(git rev-parse HEAD:src/Discovery14LegacyWideSelector.chpl)" = 733d80f10f75c345c4fb634f1a0d61e3c58aa1c2
+test "$(git rev-parse $languageBase:src/Patch13UnbiasedSelector.chpl)" = 018f25431833f9b89ceee1236223dbed51cebae5
+test "$(git rev-parse HEAD:src/Patch13UnbiasedSelector.chpl)" = db14d7eaeef2310f35d067c49ee8d752a30dd07e
 test "$(git rev-parse HEAD:src/Patch14WideSelector.chpl)" = c24d266ac8a606c1fa7e4b57751f188059e83c65
 test "$(git rev-parse HEAD:src/Discovery15LegacyGateQuestion.chpl)" = 9b6a5b9d44753cd61e3f72036718cb02c10c7690
 test "$(git rev-parse HEAD:src/Patch15SignedGateQuestion.chpl)" = 7875d2ab49984ea5017e07e52f25eb4ce786be80
 test "$(git rev-parse HEAD:test/stage30_discovery15_tests.chpl)" = 8995afe5b8b8f9bd6c5c88cdedc719348109d8a7
 test "$(git rev-parse HEAD:test/stage30_discovery15_audit.py)" = 704ef7b31198010f5700f9fa15dbc10070b47774
-test "$(git rev-parse HEAD:test/run_stage30_tests.sh)" = 3f8f6a6c2d12034aae3b077e50e44169aad4214e
+test "$(git rev-parse $languageBase:test/run_stage30_tests.sh)" = 3f8f6a6c2d12034aae3b077e50e44169aad4214e
+test "$(git rev-parse HEAD:test/run_stage30_tests.sh)" = 35351756807201c40aeba21687670496b9713add
 test "$(git rev-parse HEAD:test/stage31_patch15_tests.chpl)" = 84dae7516ae7b9a1659eb5b2499ce88c019971a2
 test "$(git rev-parse HEAD:test/stage31_patch15_audit.py)" = dbebf76c4b9e1c90222399c8e209b3dd86be1351
-test "$(git rev-parse HEAD:test/run_stage31_tests.sh)" = ac1a15196d64eb8492fe5c69f9f74aefec104d4e
+test "$(git rev-parse $languageBase:test/run_stage31_tests.sh)" = ac1a15196d64eb8492fe5c69f9f74aefec104d4e
+test "$(git rev-parse HEAD:test/run_stage31_tests.sh)" = bbb47321de410a8642e1de242cee67932872f4fd
 test "$(git rev-parse HEAD:docs/STAGE31_PATCH15_CONTRACT.md)" = dd268dcbd775580553f6c541361c3c3a1c1f5718
 
 test "$(git rev-parse HEAD:src/Discovery16LegacyYearMaximum.chpl)" = 3956a54f9f6f58dee5b0a68b81a5a9c3e981fdfd
 test "$(git rev-parse HEAD:test/stage32_discovery16_tests.chpl)" = 85d0913af659a012f722a4b59418d7b85a977597
-test "$(git rev-parse HEAD:test/run_stage32_tests.sh)" = adabf90dd187bee36ead51a26b3ac3fc9e06874c
-test "$(git rev-parse HEAD:docs/STAGE32_DISCOVERY16_CONTRACT.md)" = cbe19290236f27d923cf83b7f39e3be32711c0e0
+test "$(git rev-parse $languageBase:test/run_stage32_tests.sh)" = adabf90dd187bee36ead51a26b3ac3fc9e06874c
+test "$(git rev-parse HEAD:test/run_stage32_tests.sh)" = e53373f533f84a68dc791b305f95554715b3e474
+test "$(git rev-parse $languageBase:docs/STAGE32_DISCOVERY16_CONTRACT.md)" = cbe19290236f27d923cf83b7f39e3be32711c0e0
+test "$(git rev-parse HEAD:docs/STAGE32_DISCOVERY16_CONTRACT.md)" = 3d84f352224bcc8d1c8e04dbb3479d2ed996839d
 
 grep -Fq 'LEGACY_YEAR_MAX = 5781' src/Discovery16LegacyYearMaximum.chpl
 grep -Fq 'REAL_YEAR_MAX_PATCH = 5778' src/Patch16YearMaximum.chpl

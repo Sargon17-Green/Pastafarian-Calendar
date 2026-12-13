@@ -1,24 +1,24 @@
 # Етап 8 — DISCOVERY 04: послідовна мутація п'яти каменів
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN
-Status: CLOSED_EXPECTED_RED on exact HEAD ba449af8b3c5956a288760a14afc4f47ceeb05df; Stage 8 Native step completed SUCCESS. Stage 9 / PATCH 04 is separate and not implemented.
-Base: 9d12944f78bed5f667cc13c0a6f4de87cadc5901.
+Статус CLOSED_EXPECTED_RED на точному HEAD ba449af8b3c5956a288760a14afc4f47ceeb05df. Нативний крок Stage 8 завершився зі статусом SUCCESS. Stage 9 / PATCH 04 є окремим етапом, його ще не реалізовано.
+Базовий коміт 9d12944f78bed5f667cc13c0a6f4de87cadc5901.
 
 ## Канонічний контракт
 
 Оригінальний `06-implementation-prompt.md`, розділ про камені та визначення Patch 04:
-- `mutateStonesWrong(i,S)` змінює п'ять полів in-place; кожне наступне присвоєння читає вже оновлений стан;
-- normative snapshot обчислює всі п'ять значень лише з копії `old`;
-- Patch 04 має зберегти реальний виклик legacy на clone, а потім перезаписати всі п'ять полів із `old`; це належить Stage 9, не Stage 8.
+- `mutateStonesWrong(i,S)` змінює п’ять полів на місці. Кожне наступне присвоєння читає вже оновлений стан.
+- За нормативним алгоритмом усі п’ять значень обчислюються лише зі знімка `old`.
+- Patch 04 має зберегти справжній виклик застарілої функції на копії, створеній через clone, а потім перезаписати всі п’ять полів із `old`. Це завдання Stage 9, воно виходить за межі Stage 8.
 
-Stage 8 відкриває лише legacy-поведінку й під'єднує її до реального builder. Він не виправляє її.
+Stage 8 лише відтворює стару поведінку й під’єднує її до справжньої процедури побудови таблиці. Виправлення на цьому етапі не застосовують.
 
 ## Вхід і вихід
 
 Початковий стан:
 `[wheat=17, barley=29, salt=43, bitter=71, red=101]`.
 
-Для кожного індексу `i=2..46` legacy mutator виконує послідовно:
+Для кожного індексу `i=2..46` застаріла функція зміни стану послідовно виконує такі обчислення
 ```
 w = SAVE(w*w + 3*b + i)
 b = SAVE(b*b + 5*s + w_new)
@@ -27,9 +27,9 @@ m = SAVE(m*m + 11*r + s_new)
 r = SAVE(r*r + 13*w_new + m_new)
 ```
 
-`getStoneTableThroughLegacyBuilder()` зберігає початковий рядок у slot 1, потім викликає саме `mutateStonesWrong` для кожного рядка 2..46 і повертає 46 рядків.
+`getStoneTableThroughLegacyBuilder()` зберігає початковий рядок у позиції 1, потім викликає саме `mutateStonesWrong` для кожного рядка 2..46 і повертає 46 рядків.
 
-Нормативний test-only snapshot обчислює всі поля лише з `old`:
+Нормативна функція, доступна лише в тестах, обчислює всі поля тільки зі знімка `old`
 ```
 w' = SAVE(old.w*old.w + 3*old.b + i)
 b' = SAVE(old.b*old.b + 5*old.s + old.w)
@@ -39,56 +39,56 @@ r' = SAVE(old.r*old.r + 13*old.w + old.m)
 ```
 
 Для першого переходу `i=2`:
-- snapshot: `[378, 1073, 2375, 6195, 10493]`;
-- sequential legacy: `[378, 1434, 3780, 9932, 25047]`;
+- За знімком отримуємо `[378, 1073, 2375, 6195, 10493]`.
+- Послідовне застаріле обчислення дає `[378, 1434, 3780, 9932, 25047]`.
 - рівно чотири з п'яти полів відрізняються. Усі значення менші за `M=2^127-1`, тому SAVE їх не згортає.
 
 ## Архітектура
 
 - Додано `LegacyStoneMutation.mutateStonesWrong` і `getStoneTableThroughLegacyBuilder`.
-- `makeDiscovery04Context) проходить через прийнятий `makePatch03Context), перевіряє лише попередні `status/phase` і зберігає 46-рядкову legacy-таблицю.
-- Metrics і branchTrace лишаються спостережними; вони не керують маршрутом.
-- `NormativeOracle` залишається test-only і не імпортується production-кодом.
-- Не додаються `stonePatch`, snapshot correction, адаптер чи нормативний fallback.
+- `makeDiscovery04Context` проходить через прийнятий `makePatch03Context`, перевіряє лише попередні `status/phase` і зберігає 46-рядкову таблицю старого маршруту.
+- Метрики Metrics і траса branchTrace слугують для спостереження й не керують маршрутом.
+- `NormativeOracle` залишається доступним лише в тестах. Виробничий код його не імпортує.
+- Не додаються `stonePatch`, виправлення за знімком, адаптер чи резервний нормативний маршрут.
 
 ## Вимірювані перевірки
 
-1. Chapel 2.10.0; compile ≤240 s, Native ≤60 s, virtual-memory cap 4 GiB.
-2. Точний перший перехід: 4/5 divergences і наведені вище п'ять значень.
-3. Усі 46 рядків реального legacy builder порівнюються з `NormativeOracle.buildStones()` лише в тесті.
-4. Ізоляція Stage 1–7: попередні status, phase, trace-prefix, metrics і Stage 6/7 outputs не змінюються.
+1. Chapel 2.10.0, компіляція ≤240 с, нативний запуск ≤60 с, межа віртуальної пам’яті 4 ГіБ.
+2. Перший перехід має точно відтворити 4/5 розбіжностей і наведені вище п’ять значень.
+3. Усі 46 рядків справжньої застарілої процедури побудови таблиці порівнюються з `NormativeOracle.buildStones()` лише в тесті.
+4. Для ізоляції Stage 1–7 зберігаються попередні поля status, phase, префікс траси, метрики й результати Stage 6/7.
 5. Stage 1–5: 318/318; Stage 6: точний EXPECTED RED 42/42, 26/16; Stage 7: 42/42 PASS.
-6. Canonical names lock PASS; accepted production weaving source remains byte-identical to exact accepted source on HEAD 9d12944.
-7. Native executable має завершитися кодом 1 лише після маркера `STAGE_08_DISCOVERY_04_EXPECTED_RED=CONFIRMED` і причини `DISCOVERY04_EXPECTED_RED:`; runner має завершитися кодом 0.
-8. Run/job/log/artifact/source SHA/tree/exit codes/manifest зберігаються. Неповний gate = NOT_ACCEPTED.
+6. Перевірка незмінності канонічних назв дає PASS. Прийнятий код виробничого плетіння побайтно збігається з перевіреною версією на HEAD 9d12944.
+7. Нативна програма має завершитися з кодом 1 лише після маркера `STAGE_08_DISCOVERY_04_EXPECTED_RED=CONFIRMED` і причини `DISCOVERY04_EXPECTED_RED:`. Сценарій має завершитися з кодом 0.
+8. Зберігаються дані запуску й завдання, журнал, артефакт, SHA і дерево джерел, коди завершення та маніфест. Неповна перевірка означає NOT_ACCEPTED.
 
 ## Межі
 
-- Stage 8 завершується у `CLOSED_EXPECTED_RED` лише після completed exact-head CI та незалежної перевірки artifact.
-- Stage 9 / PATCH 04 не входить до цього commit.
-- Немає main, merge, release або зміни canonical names.
+- Stage 8 завершується зі статусом `CLOSED_EXPECTED_RED` лише після завершення CI на точному коміті та незалежної перевірки артефакту.
+- Stage 9 / PATCH 04 не входить до цього коміту.
+- Гілку main і канонічні назви не змінюють, злиття й випуск не виконують.
 
-## First CI attempt — runner preflight only, no Native execution
+## Перша спроба CI — попередня перевірка сценарію без нативного виконання
 
-Run 47440508391 on exact HEAD 34ccc4e6dea97b6443c53c7ed4ad58ca2d94de72 failed at the Stage 8 runner step before `source.txt`, compiler capture or Chapel compilation. The outer workflow had created `chapel-stage08-native.log` inside the checkout with `tee`; the runner's clean-tree preflight correctly rejected that untracked file. The Native test did not execute. Failure artifact 15898470391, ZIP SHA-256 1bf2403915e2889ad2fc496b5321c83db1908ff0c1c57dc2fc9a4e81159d1ec1, contains only the outer log, runner.exit=1 and manifest. This is a harness-path defect, not an algorithmic result.
+Запуск 47440508391 на точному HEAD 34ccc4e6dea97b6443c53c7ed4ad58ca2d94de72 зупинився на кроці сценарію Stage 8 до створення `source.txt`, фіксації даних компілятора або компіляції Chapel. Зовнішній процес створив `chapel-stage08-native.log` у робочому дереві через `tee`. Попередня перевірка чистоти дерева правильно відхилила цей невідстежуваний файл. Нативний тест не виконувався. Артефакт невдалого запуску 15898470391, ZIP SHA-256 1bf2403915e2889ad2fc496b5321c83db1908ff0c1c57dc2fc9a4e81159d1ec1, містить лише зовнішній журнал, runner.exit=1 та маніфест. Виявлено помилку шляху в тестовому сценарії. Результату алгоритму немає.
 
-The workflow fix writes the outer log to `RUNNER_TEMP` and keeps the clean-checkout guard intact. A new exact-head CI run on the harness-fix commit is required; the failed attempt is not retried on the same SHA.
+Виправлений процес записує зовнішній журнал до `RUNNER_TEMP` і зберігає перевірку чистоти робочого дерева. Потрібен новий запуск CI для точного коміту виправлення тестового сценарію. Невдалу спробу на тому самому SHA не повторюють.
 
-## Second CI attempt — late clean-tree check, still no Native execution
+## Друга спроба CI — запізніла перевірка чистоти дерева без нативного виконання
 
-Run 47441159978 on exact HEAD c4f09662b704063e804da7c365b96b3488692292 again stopped before `source.txt` and compilation. The outer Stage 8 log was correctly moved to `RUNNER_TEMP`, but the runner's late `git status --porcelain` check saw legitimate untracked evidence logs and release metadata created by earlier Stage 1–7 workflow steps. Native did not execute. Artifact 15899006264, SHA-256 8ea4e4adc0c90ed15ce13a4cb8a91c2a8d5a459b4efff282fab994c42add7d34, contains only the outer log, runner.exit=1 and manifest.
+Запуск 47441159978 на точному HEAD c4f09662b704063e804da7c365b96b3488692292 знову зупинився до створення `source.txt` і компіляції. Зовнішній журнал Stage 8 правильно перенесено до `RUNNER_TEMP`, однак запізніла перевірка `git status --porcelain` у сценарії виявила штатні невідстежувані журнали доказів і метадані випуску, створені попередніми кроками Stage 1–7. Нативну програму не виконували. Артефакт 15899006264, SHA-256 8ea4e4adc0c90ed15ce13a4cb8a91c2a8d5a459b4efff282fab994c42add7d34, містить лише зовнішній журнал, runner.exit=1 та маніфест.
 
-The corrected design performs the full clean-checkout assertion immediately after checkout, before any generated evidence exists. The Stage 8 runner retains both tracked-diff guards but no longer rejects the expected workflow-generated untracked logs. Evidence remains outside the checkout.
+Після виправлення повну перевірку чистоти робочого дерева виконують відразу після отримання коду, ще до створення будь-яких доказів. Сценарій Stage 8 зберігає обидві перевірки змін відстежуваних файлів і дозволяє очікувані невідстежувані журнали, які створює робочий процес. Докази залишаються поза робочим деревом.
 
-## Exact-head acceptance evidence
+## Докази прийняття для конкретної версії коду
 
-Run https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/47441727944; exact checkout ba449af8b3c5956a288760a14afc4f47ceeb05df; source tree 1656148c0d8fd6b13a50d0a581e3043417abb156.
-- Native job: 145420898032; the Stage 8 execution step completed SUCCESS. The job itself remains IN_PROGRESS only on later independent research-only probes; no overall workflow SUCCESS is claimed.
-- Stage 1–8 execution steps completed SUCCESS; verify job 145420898210 SUCCESS; GMP research job 145420897701 SUCCESS.
-- Chapel 2.10.0; 30 Stage 8 checks; 46 rows; 45 divergent rows; 224 differing fields; row 2 has 4/5 differences.
-- Native exit 1 is the intentional expected-red result; runner exit 0; exact marker present.
-- Artifact 15897407812; ZIP SHA-256 be63ac7d01f606a492c29cb4b463142099806c5054bc43050ea720482a124105; CRC valid; manifest 7/7; SOURCE_HEAD/tree exact; compiler 2.10.0; canonical names lock and production-oracle isolation PASS.
-- Stage 6 and Stage 7 artifacts on the same HEAD were independently downloaded and verified: 15898952462 / 70beeda62b79e90373e8fc6e4c0b048533ab0ce1b9361094a6eafaf043cc65f4; 15898732835 / ab7e109ef518cc4e66523b019bd88a57dcc203cb40cf784dc956dbcac722078b. Both CRC/manifests valid and runner exit 0.
-- The accepted production weaving source/gates remain unchanged; the exact-head preservation step passed.
+Запуск https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/47441727944; перевірено коміт ba449af8b3c5956a288760a14afc4f47ceeb05df, дерево джерел 1656148c0d8fd6b13a50d0a581e3043417abb156.
+- Нативне завдання 145420898032. Крок виконання Stage 8 завершився зі статусом SUCCESS. Саме завдання залишається IN_PROGRESS лише через подальші незалежні дослідницькі проби. Загального результату SUCCESS не заявлено.
+- Кроки виконання Stage 1–8 завершилися зі статусом SUCCESS, завдання verify 145420898210 — SUCCESS, дослідницьке завдання GMP 145420897701 — SUCCESS.
+- Chapel 2.10.0, 30 перевірок Stage 8, 46 рядків, 45 рядків з розбіжностями, 224 відмінних поля. У рядку 2 виявлено 4/5 розбіжностей.
+- Нативна програма повернула код 1 відповідно до очікуваної хиби. Код сценарію 0, точний маркер присутній.
+- Артефакт 15897407812, ZIP SHA-256 be63ac7d01f606a492c29cb4b463142099806c5054bc43050ea720482a124105. CRC підтверджено, маніфест 7/7, SOURCE_HEAD і дерево збігаються, компілятор 2.10.0. Перевірки незмінності канонічних назв та ізоляції еталона від виробничого коду дали PASS.
+- На тому самому HEAD незалежно завантажено й перевірено артефакти Stage 6 і Stage 7 — 15898952462 / 70beeda62b79e90373e8fc6e4c0b048533ab0ce1b9361094a6eafaf043cc65f4 та 15898732835 / ab7e109ef518cc4e66523b019bd88a57dcc203cb40cf784dc956dbcac722078b. Для обох підтверджено CRC й маніфести, код сценарію 0.
+- Прийняті джерела й перевірки виробничого плетіння не змінено. Цілісність на точному коміті підтверджено.
 
-Stage 8 is closed as EXPECTED_RED. No snapshot correction, `stonePatch`, Stage 9 or Stage 10 code is included.
+Stage 8 закрито зі статусом EXPECTED_RED. Не включено виправлення за знімком, `stonePatch`, код Stage 9 чи Stage 10.

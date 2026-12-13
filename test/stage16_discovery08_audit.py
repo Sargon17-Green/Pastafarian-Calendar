@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent Stage 16 audit of raw drop-1 ranks and the zero-based domain."""
+"""Незалежна перевірка початкових рангів drop-1 та діапазону з відліком від нуля на етапі 16."""
 
 from __future__ import annotations
 
@@ -97,7 +97,7 @@ def normative_visible_drop(calculation_day: int, target_day: int,
 
 def main() -> int:
     if len(sys.argv) != 2:
-        raise SystemExit("usage: stage16_discovery08_audit.py NATIVE_LOG")
+        raise SystemExit("Запускайте командою stage16_discovery08_audit.py NATIVE_LOG")
     log = Path(sys.argv[1]).read_text(encoding="utf-8")
 
     drops: dict[int, int] = {}
@@ -107,30 +107,30 @@ def main() -> int:
         if line.startswith("STAGE_16_DROP|"):
             parts = line.split("|")
             if len(parts) != 3:
-                raise SystemExit("malformed STAGE_16_DROP")
+                raise SystemExit("Хибний формат запису STAGE_16_DROP")
             case_number = int(parts[1])
             if case_number in drops:
-                raise SystemExit(f"duplicate drop value for case {case_number}")
+                raise SystemExit(f"Повторене значення краплі у випадку {case_number}")
             drops[case_number] = int(parts[2])
         elif line.startswith("STAGE_16_RAW_RANK0|"):
             parts = line.split("|")
             if len(parts) != 3:
-                raise SystemExit("malformed STAGE_16_RAW_RANK0")
+                raise SystemExit("Хибний формат запису STAGE_16_RAW_RANK0")
             case_number = int(parts[1])
             if case_number in raw_ranks:
-                raise SystemExit(f"duplicate raw rank for case {case_number}")
+                raise SystemExit(f"Повторений початковий ранг у випадку {case_number}")
             raw_ranks[case_number] = int(parts[2])
         elif line.startswith("STAGE_16_RESULT|"):
             parts = line.split("|")
             if len(parts) != 4:
-                raise SystemExit("malformed STAGE_16_RESULT")
+                raise SystemExit("Хибний формат запису STAGE_16_RESULT")
             case_number = int(parts[1])
             if case_number in results:
-                raise SystemExit(f"duplicate result for case {case_number}")
+                raise SystemExit(f"Повторений результат у випадку {case_number}")
             results[case_number] = (int(parts[2]), int(parts[3]))
 
     if set(drops) != set(CASES) or set(raw_ranks) != set(CASES) or set(results) != set(CASES):
-        raise SystemExit("Native output must contain exactly four drops, ranks and results")
+        raise SystemExit("Нативний вивід має містити рівно по чотири краплі, ранги й результати")
 
     stones = build_stones()
     out_of_range = 0
@@ -141,21 +141,21 @@ def main() -> int:
         raw_rank0 = raw_ranks[case_number]
         out_flag, has_order = results[case_number]
         if drop != expected_drop:
-            raise SystemExit(f"drop value mismatch for case {case_number}")
+            raise SystemExit(f"Розбіжність значення краплі у випадку {case_number}")
         if raw_rank0 != drop - 1:
-            raise SystemExit(f"raw rank is not drop-1 for case {case_number}")
+            raise SystemExit(f"Початковий ранг відрізняється від drop-1 у випадку {case_number}")
         if raw_rank0 <= 719 or (out_flag, has_order) != (1, 0):
-            raise SystemExit(f"expected raw zero-based domain failure missing in case {case_number}")
+            raise SystemExit(f"Відсутній очікуваний вихід початкового рангу за межі діапазону з відліком від нуля у випадку {case_number}")
         out_of_range += 1
 
         one_based = ((drop - 1) % 720) + 1
         normalized_rank0 = one_based - 1
         if not 0 <= normalized_rank0 <= 719:
-            raise SystemExit(f"Patch08 normalized rank outside 0..719 in case {case_number}")
+            raise SystemExit(f"Нормалізований ранг Patch08 поза межами 0..719 у випадку {case_number}")
         normalized_domain += 1
 
     if out_of_range != 4 or normalized_domain != 4:
-        raise SystemExit("Stage16 expected-red totals mismatch")
+        raise SystemExit("Розбіжність підсумків відтворення очікуваного дефекту Stage16")
 
     print("STAGE_16_INDEPENDENT_AUDIT|raw_out_of_range=4/4|normalized_domain=4/4")
     print("STAGE_16_DIFFERENTIAL_RESULT=PASS_EXPECTED_RED")

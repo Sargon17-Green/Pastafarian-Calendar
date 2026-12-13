@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""DISCOVERY03 research: sparse forward-state and algebraic reverse-adjoint transfer, not Chapel production.
+"""Дослідження DISCOVERY03 щодо розрідженого прямого стану й алгебраїчного спряженого зворотного переходу поза виробничим кодом Chapel.
 
-The one-dimensional forward transfer is optimized by sparse interval states\nand an exact binomial recurrence. Its transpose uses a single-gap closed form\nor the same exact recurrence. Finite
-acceptance uses the independent complete enumeration / occurrence-poset oracle.
-A bounded 6-symbol median-prefix probe does NOT imply full-year rank PASS.
+Одновимірний прямий перехід оптимізовано за допомогою розріджених інтервальних станів\nі точної біноміальної рекуренції. Транспонований перехід використовує пряму формулу для одного проміжку\nабо таку саму точну рекуренцію. Для скінченних
+перевірок використовуємо незалежний еталон повного перебору часткового порядку появ.
+Обмежена проба медіанного префікса з 6 символів не підтверджує результату PASS для ранжування цілого року.
 """
 from collections import Counter
 from itertools import accumulate, chain, islice, product, repeat
@@ -39,10 +39,10 @@ class SparseVector:
 
 @lru_cache(maxsize=96)
 def free_gap_coefficients(n, k):
-    """Exact C(k+d-2,d) for 1<=d<=n, reused at each prefix transition.
+    """Точні C(k+d-2,d) для 1<=d<=n повторно використовуємо при кожному переході префікса.
 
-    The d=0 coefficient is one. With k=1, positive distances are
-    impossible; the cache is bounded independently of the prefix length.
+    Коефіцієнт для d=0 дорівнює одиниці. При k=1 додатні відстані
+    неможливі. Обмеження кешу не залежить від довжини префікса.
     """
     if k < 2:
         return (1,) + (0,) * n
@@ -55,7 +55,7 @@ def free_gap_coefficients(n, k):
 
 
 def sparse_transfer(previous, n, k, spec):
-    """Exact transfer: one admissible gap or a contiguous suffix interval."""
+    """Точний перехід для одного допустимого проміжку чи неперервного інтервалу суфікса."""
     q, fixed_sum, first_fixed, tail = spec
     if q > n:
         return SparseVector(0, ())
@@ -69,11 +69,11 @@ def sparse_transfer(previous, n, k, spec):
     first = max(0, q)
     if first > n:
         return SparseVector(0, ())
-    # Assemble the same cumulative prefixes and exact elementwise products
-    # using CPython's C-level itertools/operator loops. This is a research-only
-    # implementation change, not a truncation, approximation, or change of DP.
-    # At i=first the prefix includes previous[first]; later increments are
-    # exactly previous[i] (or zero outside its sparse support).
+    # Обчислюємо ті самі накопичені префікси й точні поелементні добутки
+    # за допомогою циклів itertools/operator на рівні C у CPython. Ця зміна стосується
+    # лише дослідницького коду й зберігає повноту, точність і схему динамічного програмування.
+    # При i=first префікс охоплює previous[first], а подальші прирости дорівнюють
+    # точно previous[i] або нулю поза носієм розрідженого вектора.
     width = n - first
     begin, stop = first + 1, n + 1
     overlap_begin = max(begin, previous.offset)
@@ -86,7 +86,7 @@ def sparse_transfer(previous, n, k, spec):
             repeat(0, stop - overlap_stop))
     else:
         updates = repeat(0, width)
-    # The reversed coefficient row indexes C(k+n-i-2,n-i), i=first..n.
+    # Обернений рядок коефіцієнтів містить C(k+n-i-2,n-i) для i=first..n.
     coefficients = free_gap_coefficients(n, k)
     out = list(map(mul,
                    accumulate(updates, initial=previous.prefix(first)),
@@ -105,15 +105,15 @@ def sparse_transfer(previous, n, k, spec):
 
 
 def _reference_free_gap_transfer(previous, n, k, spec):
-    """Unvectorized pre-optimization recurrence for paired performance QA only.
+    """Невекторизована початкова рекуренція до оптимізації лише для парної перевірки продуктивності.
 
-    This intentionally keeps the original Python loop, as an exact comparator,
-    independent of the new accumulate/map implementation. It is not a new
-    occurrence-poset oracle and is never used by the production algorithm.
+    Навмисно зберігаємо початковий цикл Python для точного порівняння
+    незалежно від нової реалізації accumulate/map. Цей цикл не є новим
+    еталоном часткового порядку появ і не використовується виробничим алгоритмом.
     """
     q, fixed_sum, _, tail = spec
     if fixed_sum or tail:
-        raise ValueError("free-gap reference requires zero fixed_sum and tail")
+        raise ValueError("Еталон вільного проміжку потребує нульових fixed_sum і tail")
     first = max(0, q)
     if first > n:
         return SparseVector(0, ())
@@ -136,16 +136,16 @@ def _reference_free_gap_transfer(previous, n, k, spec):
 
 
 def _support_pruned_free_gap_transfer(previous, n, k, spec):
-    """Research-only exact free-gap kernel: omit guaranteed zero input prefix.
+    """Точне дослідницьке ядро вільного проміжку з пропуском гарантовано нульового початкового префікса.
 
-    For i < previous.offset, previous.prefix(i) is identically zero even
-    for signed inputs. Starting at max(q, 0, previous.offset) removes only
-    proven zero output slots. This is an optional diagnostic, not a change
-    to sparse_transfer() or to the Chapel implementation.
+    Для i < previous.offset значення previous.prefix(i) тотожно нульове навіть
+    за знакових вхідних даних. Початок з max(q, 0, previous.offset) усуває лише
+    доведено нульові вихідні позиції. Ця додаткова діагностика не змінює
+    sparse_transfer() чи реалізації на Chapel.
     """
     q, fixed_sum, _, tail = spec
     if fixed_sum or tail:
-        raise ValueError("support-pruned diagnostic requires a free gap")
+        raise ValueError("Діагностика з обмеженням за носієм потребує вільного проміжку")
     first = max(0, q)
     if first > n or not previous.values:
         return SparseVector(0, ())
@@ -181,19 +181,19 @@ def _support_pruned_free_gap_transfer(previous, n, k, spec):
 
 
 def _windowed_free_gap_transfer(previous, n, k, spec):
-    """Research-only exact kernel for the repeated take.forward free-gap path.
+    """Дослідницьке точне ядро повторюваного маршруту take.forward для вільного проміжку.
 
-    Iterate only over the input support while building changing prefixes.
-    A trailing region past the support reuses its final prefix directly,
-    instead of repeatedly adding zero to large Python integers. Provably
-    zero leading slots are omitted. Signed cancellation is allowed, so
-    neither interior nor trailing zero-prefix values are assumed permanent.
+    Будуючи змінні префікси, перебираємо лише носій вхідних даних.
+    Кінцева ділянка за межами носія використовує останній префікс безпосередньо,
+    уникаючи повторного додавання нуля до великих цілих Python. Пропускаємо лише
+    доведено нульові початкові позиції. Через можливу взаємну компенсацію знакових чисел
+    внутрішні та кінцеві нульові префікси не вважаємо сталими.
 
-    The Chapel source and the normal sparse_transfer() are not changed.
+    Джерело Chapel і звичайний sparse_transfer() залишаються незмінними.
     """
     q, fixed_sum, _, tail = spec
     if fixed_sum or tail:
-        raise ValueError("windowed diagnostic requires a free gap")
+        raise ValueError("Віконна діагностика потребує вільного проміжку")
     first = max(0, q)
     if first > n or not previous.values:
         return SparseVector(0, ())
@@ -226,17 +226,17 @@ def _windowed_free_gap_transfer(previous, n, k, spec):
 
 
 def _unsliced_coeff_free_gap_transfer(previous, n, k, spec):
-    """Research-only take.forward kernel: traverse cached coefficient row.
+    """Дослідницьке ядро take.forward з обходом кешованого рядка коефіцієнтів.
 
-    Avoid allocating the coefficients[:width+1] pointer slice at each
-    free-gap transfer. Reverse the intact cached row and skip the first
-    'first' entries; the yielded coefficient for i is exactly row[n-i].
-    Prefix arithmetic and signed cancellation remain unchanged.
-    This is a bounded experiment, not a Chapel/production change.
+    Уникаємо виділення зрізу вказівників coefficients[:width+1] при кожному
+    переході вільного проміжку. Обходимо незмінений кешований рядок у зворотному напрямку
+    й пропускаємо перші 'first' елементів. Коефіцієнт для i дорівнює точно row[n-i].
+    Арифметика префіксів і компенсація знакових чисел залишаються незмінними.
+    Обмежений експеримент не змінює виробничого коду Chapel.
     """
     q, fixed_sum, _, tail = spec
     if fixed_sum or tail:
-        raise ValueError("unsliced diagnostic requires a free gap")
+        raise ValueError("Діагностика без зрізів потребує вільного проміжку")
     first = max(0, q)
     if first > n:
         return SparseVector(0, ())
@@ -270,17 +270,17 @@ def _unsliced_coeff_free_gap_transfer(previous, n, k, spec):
 
 
 def _phased_free_gap_transfer(previous, n, k, spec):
-    """Research-only split-phase *surrogate* for transfer cost attribution.
+    """Дослідницька поетапна модель для розподілу витрат на перехід.
 
-    Separating prefix materialization from big-int multiplication changes the
-    allocation schedule, so phase times are diagnostic; they are NOT direct
-    percentages of the fused production kernel. Never select this for Chapel.
-    The output remains bit-for-bit equal to sparse_transfer for all signed
-    inputs, including cancellation, k=1, empty support and q>n.
+    Відокремлення побудови префікса від множення великих цілих змінює
+    послідовність виділення пам’яті. Час етапів має лише діагностичне значення й не визначає
+    відсотків часу об’єднаного виробничого ядра. Не вибирати для Chapel.
+    Результат побітно збігається зі sparse_transfer для всіх знакових
+    даних, включно з компенсацією, k=1, порожнім носієм і q>n.
     """
     q, fixed_sum, _, tail = spec
     if fixed_sum or tail:
-        raise ValueError("phased diagnostic requires a free gap")
+        raise ValueError("Поетапна діагностика потребує вільного проміжку")
     started = monotonic()
     first = max(0, q)
     if first > n:
@@ -333,7 +333,7 @@ def _phased_free_gap_transfer(previous, n, k, spec):
 
 
 def sparse_transpose(after, n, k, spec):
-    """Exact T^t, closed form for single-gap rows; recurrence otherwise."""
+    """Точне T^t за прямою формулою для рядків з одним проміжком і рекурентно для решти."""
     q, fixed_sum, first_fixed, tail = spec
     if q > n:
         return [0] * (n+1)
@@ -363,11 +363,11 @@ def sparse_transpose(after, n, k, spec):
 class SparseDualWeaving:
     def __init__(self, lengths, observe_transfers=False):
         if not lengths or any(type(x) is not int or x < 1 for x in lengths):
-            raise ValueError("positive integer lengths required")
+            raise ValueError("Потрібні додатні цілі довжини")
         self.lengths = tuple(lengths)
         self.m = len(lengths)
         self.n = sum(lengths)
-        # Opt-in measurement only; neither arithmetic nor state transitions change.
+        # Вимірювання за запитом зі збереженням арифметики й переходів стану.
         self.observe_transfers = bool(observe_transfers)
         self.transfer_metrics = {
             phase: {
@@ -391,16 +391,16 @@ class SparseDualWeaving:
             self.states[j], self.sizes[j] = v, n
         self.total = v.total()
         self.cached = None
-        # Candidate j's first downstream transfer is already evaluated in
-        # blocks(); retain that exact state until take() consumes the choice.
+        # Перший подальший перехід для кандидата j вже обчислено у
+        # blocks(). Зберігаємо цей точний стан до використання вибору в take().
         self.cached_candidate_states = None
         self.reused_candidate_transfers = 0
 
     def _forward(self, previous, n, k, spec, phase, month):
-        """Measure exact transfer without modifying its input or output.
+        """Вимірювання точного переходу без змін вхідних чи вихідних даних.
 
-        free_interval_cells counts visited output slots, not multiplications.
-        Initial constructor transfers are intentionally excluded.
+        free_interval_cells рахує відвідані вихідні позиції без підрахунку множень.
+        Початкові переходи конструктора навмисно виключено.
         """
         if not self.observe_transfers:
             return sparse_transfer(previous, n, k, spec)
@@ -434,8 +434,8 @@ class SparseDualWeaving:
     def blocks(self):
         if self.cached is not None:
             return self.cached
-        # Stream reverse-adjoint vectors to bound memory. At month j, the
-        # suffix only sees the candidate as an older letter for every c<j.
+        # Для обмеження пам’яті послідовно передаємо спряжені вектори у зворотному напрямку. Для місяця j
+        # суфікс сприймає кандидата як попередню літеру для кожного c<j.
         adj = [1] * (self.n + 1)
         out = [0] * (self.m + 1)
         prepared = [None] * (self.m + 1)
@@ -452,17 +452,17 @@ class SparseDualWeaving:
         if self.eligible(1):
             out[1] = self.states[1].dot(adj)
         if sum(out) != self.total:
-            raise AssertionError(("candidate partition", self.position))
+            raise AssertionError(("Розбиття за кандидатами", self.position))
         self.cached = tuple(out)
         self.cached_candidate_states = tuple(prepared)
         return self.cached
 
     def take(self, c):
         if not self.eligible(c):
-            raise ValueError("illegal next symbol")
+            raise ValueError("Недопустимий наступний символ")
         ways = self.blocks()[c]
         if ways <= 0:
-            raise ValueError("no valid continuation")
+            raise ValueError("Немає допустимого продовження")
         start = max(2, c)
         prepared = (self.cached_candidate_states[c]
                     if c > 1 and self.cached_candidate_states is not None
@@ -471,8 +471,8 @@ class SparseDualWeaving:
         for j in range(start, self.m + 1):
             self.specs[j] = extend_spec(self.specs[j], j, c)
             if j == c and prepared is not None:
-                # The same exact transfer from states[c-1] was needed for
-                # the candidate partition; avoid recomputing it in take().
+                # Той самий точний перехід від states[c-1] був потрібний для
+                # розбиття за кандидатами, тому не обчислюємо його повторно в take().
                 v = prepared
                 self.reused_candidate_transfers += 1
             else:
@@ -494,7 +494,7 @@ class SparseDualWeaving:
 def dual_unrank(lengths, rank):
     s = SparseDualWeaving(lengths)
     if type(rank) is not int or not 0 <= rank < s.total:
-        raise ValueError("invalid rank")
+        raise ValueError("Хибний ранг")
     word = []
     for _ in range(s.n):
         for c, ways in enumerate(s.blocks()[1:], 1):
@@ -505,7 +505,7 @@ def dual_unrank(lengths, rank):
                 word.append(c)
                 break
         else:
-            raise AssertionError("no continuation")
+            raise AssertionError("Немає продовження")
     assert rank == 0 and s.total == 1
     return tuple(word)
 
@@ -514,7 +514,7 @@ def dual_rank(lengths, word):
     s = SparseDualWeaving(lengths)
     if len(word) != s.n or Counter(word) != Counter(
             {i+1: k for i, k in enumerate(lengths)}):
-        raise ValueError("invalid multiplicity")
+        raise ValueError("Хибна кратність")
     rank = 0
     for c in word:
         rank += sum(s.blocks()[1:c])
@@ -524,11 +524,11 @@ def dual_rank(lengths, word):
 
 
 def test_free_gap_accumulation_differential():
-    """Exact old-loop comparison on bounded edge/sparse/large-integer shapes.
+    """Точне порівняння зі старим циклом для обмежених крайових, розріджених і великих цілочислових випадків.
 
-    Independent dense/transpose and occurrence-poset checks in CI remain
-    mandatory; this test is a *differential regression*, not a standalone
-    performance acceptance or an independent combinatorial oracle.
+    Незалежні щільні й транспоновані перевірки та еталон часткового порядку появ у CI
+    залишаються обов’язковими. Ця порівняльна регресія не замінює самостійного
+    прийняття продуктивності чи незалежного комбінаторного еталона.
     """
     checks = 0
     for n in (0, 1, 4, 17, 96, 250):
@@ -576,13 +576,13 @@ def test_free_gap_accumulation_differential():
 
 
 def test_support_prune_signed_differential():
-    """Bounded exact signed/cancellation QA for a research-only free-gap kernel.
+    """Обмежена точна перевірка знаків і компенсації для дослідницького ядра вільного проміжку.
 
-    Unlike valid counting states, signed vectors can cancel to an interior
-    zero prefix. Trimming may remove only mathematically guaranteed *leading*
-    zeros; never truncate at a cancellation that could reverse later.
-    The original scalar loop is the exact regression comparator; the separate
-    dense/occurrence-poset oracle remains mandatory for combinatorial counts.
+    У знакових векторах, на відміну від допустимих станів підрахунку, можлива компенсація
+    до нуля всередині префікса. Відсікати можна лише математично гарантовані початкові
+    нулі. Заборонено обрізати на місці компенсації, яка згодом може зникнути.
+    Початковий скалярний цикл дає точне регресійне порівняння. Для комбінаторних підрахунків
+    обов’язковим залишається окремий щільний еталон і перевірка часткового порядку появ.
     """
     checks = 0
     for n in (0, 1, 4, 17, 64, 127):
@@ -669,7 +669,7 @@ def test_finite():
     assert len(cases) == 137 and roundtrips == 1982 and partitions == 8361
     assert 0 < reused < partitions
     assert unsliced_linked > 0
-    # Exact finite-case differential: instrumentation must preserve all states.
+    # Точне порівняння скінченних випадків. Засоби вимірювання мають зберігати всі стани.
     sample = (2, 3, 2)
     word = dual_unrank(sample, 0)
     watched = SparseDualWeaving(sample, observe_transfers=True)
@@ -699,14 +699,14 @@ def test_finite():
 
 
 def test_paired_hot_month_free_gap(state):
-    """Compare both exact kernels on identical large integer state, one runner.
+    """Порівняння двох точних ядер на одному виконавці з ідентичним станом великих цілих.
 
-    This is diagnostic A/B telemetry, not a cross-run speedup assertion or
-    a full-length median rank/unrank acceptance. Order ABBA mitigates drift.
+    Діагностика A/B не засвідчує прискорення між запусками чи прийняття повного
+    ранжування й відновлення за медіанним рангом. Чергування ABBA зменшує дрейф.
     """
     from statistics import median
 
-    j = state.m  # Month 45; the independently observed hotspot.
+    j = state.m  # Місяць 45. Найвитратніша ділянка за незалежним спостереженням.
     previous, n = state.states[j-1], state.sizes[j-1]
     k, spec = state.lengths[j-1], state.specs[j]
     assert spec[1] == 0 and spec[3] == 0 and spec[0] <= n
@@ -718,7 +718,7 @@ def test_paired_hot_month_free_gap(state):
     methods = {"loop": _reference_free_gap_transfer,
                "accumulate": sparse_transfer}
     checks = 1
-    # Six samples per kernel, interleaved as ABBA to reduce time drift.
+    # Шість вимірів на ядро з чергуванням ABBA для зменшення впливу дрейфу часу.
     for _ in range(3):
         for key in ("loop", "accumulate", "accumulate", "loop"):
             started = monotonic()
@@ -744,8 +744,8 @@ def test_paired_hot_month_free_gap(state):
           format(new / old, ".4f") if old else
           "WEAVING_SPARSE_HOT_MONTH_AB_RATIO_NEW_OVER_OLD=UNAVAILABLE")
     print("WEAVING_SPARSE_HOT_MONTH_AB_EQUALITY=PASS")
-    # An independently bounded paired diagnostic for the support-aware
-    # alternative. Preserve the existing loop/accumulate ABBA metrics.
+    # Окрема парна діагностика для варіанта з урахуванням носія
+    # зі своїми обмеженнями. Зберігаємо наявні показники ABBA для loop/accumulate.
     assert _support_pruned_free_gap_transfer(previous, n, k, spec) == expected
     support_samples = {"baseline": [], "pruned": []}
     support_methods = {"baseline": sparse_transfer,
@@ -776,11 +776,11 @@ def test_paired_hot_month_free_gap(state):
 
 
 def test_support_prune_hotset(state):
-    """Paired exact QA on five empirically hot transfer months, research only.
+    """Дослідницька точна парна перевірка п’яти місяців з виміряними значними витратами на перехід.
 
-    Three ABBA rounds per month, always on the same real six-symbol median
-    prefix state. Equality is asserted; timing is diagnostic and must not be
-    interpreted as a full-year or representative performance acceptance.
+    Для кожного місяця проводимо три раунди ABBA з однаковим станом справжнього медіанного префікса
+    з шести символів. Перевіряється рівність. Час є діагностичним показником і не засвідчує
+    прийняття продуктивності для повного року або репрезентативної вибірки.
     """
     from statistics import median
 
@@ -836,11 +836,11 @@ def test_support_prune_hotset(state):
 
 
 def test_take_windowed_hotset(state):
-    """Five real post-take month states; exact paired ABBA, diagnostic only.
+    """П’ять справжніх станів місяців після take. Точне парне порівняння ABBA лише для діагностики.
 
-    The states follow six actual root-verified median choices. Three ABBA
-    rounds per month bound measurement cost. These are representative
-    transfer inputs, NOT a complete 4244-symbol rank/reverse-rank benchmark.
+    Стани отримано після шести справжніх медіанних виборів з перевіркою кореня. Три раунди ABBA
+    на місяць обмежують витрати на вимірювання. Ці типові вхідні дані переходів
+    не охоплюють повного вимірювання прямого й зворотного ранжування 4244 символів.
     """
     from statistics import median
 
@@ -890,11 +890,11 @@ def test_take_windowed_hotset(state):
 
 
 def test_take_unsliced_hotset(state):
-    """Paired bounded ABBA on actual median-prefix take states.
+    """Обмежене парне порівняння ABBA для справжніх станів take медіанного префікса.
 
-    The complete finite rank/unrank occurrence-poset oracle and signed
-    scalar differential remain independent correctness gates. This test
-    compares only five transfer states, not the full 4244-day workload.
+    Повний скінченний еталон часткового порядку появ для ранжування й відновлення
+    та знакове скалярне порівняння залишаються незалежними перевірками правильності.
+    Ця перевірка охоплює лише п’ять станів переходу із загального обсягу 4244 днів.
     """
     from statistics import median
 
@@ -943,11 +943,11 @@ def test_take_unsliced_hotset(state):
 
 
 def test_take_phase_hotset(state):
-    """Bounded exact five-month, six-sample/arm phase-attribution experiment.
+    """Обмежений точний експеримент з розподілу витрат за фазами для п’яти місяців і шести вимірів на варіант.
 
-    A 65-check paired ABBA compares the original fused transfer to a
-    split-phase surrogate. Report prefix/multiply/trim as surrogate costs,
-    NOT calibrated shares of the original kernel. No 4244-day acceptance.
+    Парне порівняння ABBA із 65 перевірок зіставляє початковий об’єднаний перехід
+    і поетапну модель. Витрати на префікс, множення й обрізання стосуються лише моделі,
+    без калібрування часток початкового ядра. Прийняття для 4244 днів не засвідчено.
     """
     from statistics import median
 
@@ -1039,7 +1039,7 @@ def test_median_prefix():
     assert root.bit_length() == 22470
     digest = sha256(root.to_bytes((root.bit_length()+7)//8, "big")).hexdigest()
     assert digest == "925c8a377ab6e61ed5d71f5ca7b7b5b184923308a0b7a27113bbd0085af0c5da"
-    # This deliberately probes ONLY the first six choices for total//2.
+    # Проба навмисно охоплює лише перші шість виборів для total//2.
     residual_rank = root // 2
     prefix = []
     for _ in range(6):
@@ -1052,7 +1052,7 @@ def test_median_prefix():
                 prefix.append(c)
                 break
         else:
-            raise AssertionError("no legal median-prefix transition")
+            raise AssertionError("Немає допустимого переходу для медіанного префікса")
     assert tuple(prefix) == (1, 2, 3, 4, 5, 6)
     assert state.total == count_prefix(months, tuple(prefix))
     elapsed = monotonic() - started

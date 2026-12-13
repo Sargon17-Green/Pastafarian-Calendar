@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Independent direct-permutation oracle for finite Native Chapel lexical rank/unrank.
+"""Незалежний еталон прямого перебору перестановок для скінченного лексикографічного ранжування й відновлення на Chapel.
 
-This does NOT import the Chapel insertion recurrence or the Python sparse transfer.
-Runtime and result are bounded; no production or Stage 6 acceptance claim.
+Код не імпортує рекурентну схему вставки Chapel або розріджений перехід Python.
+Час виконання та обсяг результату обмежені. Прийняття виробничого коду чи етапу 6 не засвідчується.
 """
 from collections import Counter, defaultdict
 from itertools import permutations, product
@@ -51,12 +51,12 @@ def main():
              "test/weaving_native_prefix_rank_probe.chpl", "-o", str(binary)],
             cwd=ROOT, capture_output=True, text=True, timeout=150)
         if build.returncode:
-            raise RuntimeError("Native compilation failed:\n"+build.stdout+build.stderr)
+            raise RuntimeError("Не вдалося скомпілювати нативну програму:\n"+build.stdout+build.stderr)
         native = subprocess.run(["/usr/bin/time","-f","NATIVE_PREFIX_WALL=%e\\nNATIVE_PREFIX_RSS_KIB=%M",
                                  str(binary)],cwd=ROOT,capture_output=True,text=True,
                                 timeout=90)
         if native.returncode:
-            raise RuntimeError("Native prefix probe failed:\n"+
+            raise RuntimeError("Не пройдено нативну перевірку префікса:\n"+
                                native.stdout[-4000:]+native.stderr[-4000:])
     observed_counts = {}
     observed_words = defaultdict(list)
@@ -88,7 +88,7 @@ def main():
     assert observed_counts == {lengths:len(words) for lengths,words in oracle.items()}
     for lengths, words in oracle.items():
         assert observed_words[lengths] == list(enumerate(words)), lengths
-    assert observed_prefixes == prefix_reference, "Incorrect finite prefix counts"
+    assert observed_prefixes == prefix_reference, "Хибні кількості для скінченних префіксів"
     assert observed_invalid == {
         lengths: (len(lengths),0) for lengths in cases if len(lengths) > 1}
     baseline_layers = int(summaries.pop("NATIVE_PREFIX_INCREMENTAL_BASELINE_LAYERS"))

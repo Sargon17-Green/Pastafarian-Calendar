@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Research-only Chapel 4244 exact ranks median-1 and median+1.
+"""Дослідження точних рангів median-1 і median+1 для 4244 символів на Chapel.
 
-Each of four Native directions is a separate OS-measured process. The median
-itself is NOT executed here. Exact independent dense prefix counts and a
-separate Python/GMP reverse-rank algorithm validate every completed pair.
-A partial/timeout result cannot be accepted; no Stage6 or production claim.
+Кожен із чотирьох нативних напрямків працює в окремому процесі з вимірюваннями ОС.
+Саму медіану тут не перевіряємо. Незалежні щільні точні підрахунки префіксів та окремий
+алгоритм зворотного ранжування Python/GMP перевіряють кожну завершену пару.
+Частковий результат чи перевищення часу не дають підстав для прийняття Stage6 або виробничого коду.
 """
 import argparse
 import hashlib
@@ -35,65 +35,65 @@ def sha_root(root):
 def parse_trace(raw, direction, expected_rank, expected_root, lengths, depths,
                 delta=None):
     require(raw.endswith(b"\n") and b"\r" not in raw and raw.isascii(),
-            "noncanonical or incomplete stdout")
+            "Неканонічний або неповний стандартний вивід")
     lines = raw.decode("ascii").splitlines()
     extras = ["NATIVE_NONMEDIAN_RANK_DELTA="+str(delta)] if delta else []
-    require(len(lines)==len(depths)+4+len(extras), "unexpected transcript lines")
-    require(lines[0] == "NATIVE_MEDIAN_ROOT="+str(expected_root), "root mismatch")
+    require(len(lines)==len(depths)+4+len(extras), "Неочікувані рядки журналу")
+    require(lines[0] == "NATIVE_MEDIAN_ROOT="+str(expected_root), "Не збігається корінь")
     pos=1
     if extras:
-        require(lines[pos] == extras[0], "rank offset mismatch")
+        require(lines[pos] == extras[0], "Не збігається зміщення рангу")
         pos+=1
     entries=[]
     for depth in depths:
         prefix="NATIVE_MEDIAN_CHECKPOINT="+str(depth)+";"
-        require(lines[pos].startswith(prefix), "checkpoint missing/out of order")
+        require(lines[pos].startswith(prefix), "Контрольна точка відсутня або порушено порядок")
         count=lines[pos][len(prefix):]
         require(re.fullmatch(r"[1-9][0-9]*",count) is not None,
-                "checkpoint count not canonical/positive")
+                "Неканонічна або недодатна кількість у контрольній точці")
         entries.append((depth,int(count)))
         pos+=1
     word_prefix="NATIVE_MEDIAN_WORD="
-    require(lines[pos].startswith(word_prefix), "missing witness")
+    require(lines[pos].startswith(word_prefix), "Відсутній свідок")
     encoded=lines[pos][len(word_prefix):]
     require(re.fullmatch(r"[1-9][0-9]*(,[1-9][0-9]*)*",encoded) is not None,
-            "invalid witness encoding")
+            "Хибне кодування свідка")
     word=tuple(int(x) for x in encoded.split(","))
-    require(len(word)==sum(lengths), "witness cardinality")
+    require(len(word)==sum(lengths), "Кількість елементів свідка")
     oracle.verify_fifo_word(lengths,word)
     pos+=1
     if direction=="unrank":
-        require(lines[pos]=="NATIVE_MEDIAN_RESIDUAL=0", "nonzero residual")
+        require(lines[pos]=="NATIVE_MEDIAN_RESIDUAL=0", "Ненульовий залишок")
     else:
         require(lines[pos]=="NATIVE_MEDIAN_RESULT_RANK="+str(expected_rank),
-                "reverse rank mismatch")
-    require(lines[pos+1]=="NATIVE_MEDIAN_COMPLETE=1", "not complete")
-    require(pos+2==len(lines), "unapproved trailing output")
-    require(expected_root>0, "invalid root")
+                "Не збігається зворотний ранг")
+    require(lines[pos+1]=="NATIVE_MEDIAN_COMPLETE=1", "Виконання не завершено")
+    require(pos+2==len(lines), "Зайвий вивід наприкінці")
+    require(expected_root>0, "Хибний корінь")
     for depth, count in entries:
         require(oracle.count_prefix(lengths,word[:depth])==count,
-                "independent dense prefix count mismatch at "+str(depth))
-    require(entries[-1][1]==1, "terminal count mismatch")
+                "Розбіжність незалежного щільного підрахунку префікса на глибині "+str(depth))
+    require(entries[-1][1]==1, "Не збігається кінцева кількість")
     return word,entries
 
 
 def independently_rank(word, expected_root, expected_rank):
-    # GMP implementation is separate from Chapel and the dense prefix oracle.
+    # Реалізація GMP відокремлена від Chapel і щільного еталона префіксів.
     import weaving_gmpy2_backend_probe as g
     saved=g.dual.sparse_transfer
     try:
         g.dual.sparse_transfer=g.gmp_transfer
         state=g.dual.SparseDualWeaving(LENGTHS)
-        require(int(state.total)==expected_root, "GMP root mismatch")
+        require(int(state.total)==expected_root, "Не збігається корінь GMP")
         ordinal=0
         for symbol in word:
             blocks=state.blocks()
-            require(sum(blocks)==state.total, "GMP candidate partition")
-            require(blocks[symbol]>0, "GMP illegal symbol")
+            require(sum(blocks)==state.total, "Розбиття за кандидатами GMP")
+            require(blocks[symbol]>0, "Недопустимий символ GMP")
             ordinal+=sum(map(int,blocks[1:symbol]))
             state.take(symbol)
-        require(int(state.total)==1, "GMP terminal mismatch")
-        require(ordinal==expected_rank, "independent GMP lexical rank mismatch")
+        require(int(state.total)==1, "Розбіжність кінцевого стану GMP")
+        require(ordinal==expected_rank, "Розбіжність незалежного лексикографічного рангу GMP")
         return ordinal
     finally:
         g.dual.sparse_transfer=saved
@@ -115,7 +115,7 @@ def self_test():
     lengths=(2,2)
     legal=((1,1,2,2),(1,2,1,2))
     root=oracle.count_prefix(lengths)
-    require(root==2, "synthetic root")
+    require(root==2, "Штучний корінь")
     depths=(1,2,3,4)
     positives=0
     negatives=0
@@ -124,7 +124,7 @@ def self_test():
             delta=-1 if direction=="unrank" else None
             raw=synthetic_transcript(direction,word,root,rank,depths,delta)
             got,_=parse_trace(raw,direction,rank,root,lengths,depths,delta)
-            require(got==word, "positive selftest")
+            require(got==word, "Позитивна самоперевірка")
             positives+=1
             variants=[
                 raw[:-1],
@@ -143,13 +143,13 @@ def self_test():
                     ("NATIVE_MEDIAN_RESULT_RANK="+str(rank)).encode(),
                     b"NATIVE_MEDIAN_RESULT_RANK=3"))
             for variant in variants:
-                require(variant!=raw,"non-mutating selftest fixture")
+                require(variant!=raw,"Вхід самоперевірки залишився без змін")
                 try:
                     parse_trace(variant,direction,rank,root,lengths,depths,delta)
                 except (ValueError,AssertionError):
                     negatives+=1
                 else:
-                    raise AssertionError("evidence mutation was accepted")
+                    raise AssertionError("Прийнято спотворені докази")
     print("NATIVE_NONMEDIAN_SELFTEST_POSITIVE="+str(positives))
     print("NATIVE_NONMEDIAN_SELFTEST_MUTATION_REJECTS="+str(negatives))
     print("NATIVE_NONMEDIAN_SELFTEST_RESULT=PASS")
@@ -162,10 +162,10 @@ def execute(args):
         ["git","rev-parse","HEAD"],text=True).strip()
     require(actual_sha==args.source_sha and
             re.fullmatch(r"[a-f0-9]{40}",actual_sha) is not None,
-            "source HEAD mismatch")
+            "Не збігається HEAD джерела")
     version=native.subprocess.check_output(
         ["chpl","--version"],text=True).splitlines()[0]
-    require("2.10.0" in version, "wrong Chapel version")
+    require("2.10.0" in version, "Хибна версія Chapel")
     binary=args.binary.resolve()
     binary_sha=hashlib.sha256(binary.read_bytes()).hexdigest()
     args.outdir.mkdir(parents=True,exist_ok=True)
@@ -175,7 +175,7 @@ def execute(args):
         "stage6":"NOT_CLAIMED"},sort_keys=True)+"\n")
     root=oracle.count_prefix(LENGTHS)
     require(root.bit_length()==22470 and sha_root(root)==oracle.ROOT_SHA256,
-            "independent exact root lock")
+            "Зафіксоване незалежне точне значення кореня")
     pairs_passed=0
     for delta,name in PAIRS:
         pair_dir=args.outdir/name
@@ -198,7 +198,7 @@ def execute(args):
             return 0 if rres["status"].startswith("INCONCLUSIVE") else 1
         ranked_word,rank_entries=parse_trace(rpath.read_bytes(),"rank",target,root,
                                    LENGTHS,DEPTHS)
-        require(word==ranked_word, "roundtrip word differs")
+        require(word==ranked_word, "Після зворотного перетворення слово відрізняється")
         independent=independently_rank(word,root,target)
         evidence={
             "schema":1,"source_sha":actual_sha,"binary_sha256":binary_sha,
@@ -212,12 +212,12 @@ def execute(args):
             "rank_checkpoints":[{"depth":d,"count":str(n)} for d,n in rank_entries],
             "status":"PASS_RESEARCH_ONLY","stage6":"NOT_CLAIMED"}
         require(evidence["independent_dense_comparisons"]==24,
-                "dense checkpoint cardinality")
+                "Кількість контрольних точок щільного подання")
         (pair_dir/"validated.json").write_text(
             json.dumps(evidence,sort_keys=True)+"\n")
         pairs_passed+=1
         print("NATIVE_NONMEDIAN_"+name.upper()+"=PASS_RESEARCH_ONLY",flush=True)
-    require(pairs_passed==2,"both offsets required")
+    require(pairs_passed==2,"Потрібні обидва зміщення")
     print("NATIVE_NONMEDIAN_PAIRS=2")
     print("NATIVE_NONMEDIAN_NATIVE_DIRECTIONS=4")
     print("NATIVE_NONMEDIAN_INDEPENDENT_DENSE_CHECKS=48")
@@ -235,11 +235,11 @@ def main():
     args=p.parse_args()
     if args.self_test:
         require(not (args.binary or args.source_sha or args.outdir),
-                "self-test excludes Native options")
+                "Самоперевірка виключає параметри нативного запуску")
         self_test()
         return 0
     require(args.binary is not None and args.source_sha and args.outdir,
-            "missing Native input")
+            "Бракує вхідних даних нативної перевірки")
     try:
         return execute(args)
     except (ValueError,AssertionError) as exc:

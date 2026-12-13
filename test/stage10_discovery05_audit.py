@@ -110,9 +110,9 @@ def main() -> int:
 
     expected_keys = {(case_index, k) for case_index in CASES for k in range(1, 8)}
     if set(actual) != expected_keys:
-        raise SystemExit("Native output не містить рівно 28 унікальних значень прихованих крапель")
+        raise SystemExit("Нативний вивід не містить рівно 28 унікальних значень прихованих крапель")
     if set(counts) != set(CASES):
-        raise SystemExit("Native output не містить підсумків усіх чотирьох випадків")
+        raise SystemExit("Нативний вивід не містить підсумків усіх чотирьох випадків")
 
     stones = build_snapshot_stones()
     total_divergent = 0
@@ -125,20 +125,20 @@ def main() -> int:
         for k in range(1, 8):
             value = actual[(case_index, k)]
             if value != legacy[k - 1]:
-                raise SystemExit(f"legacy output mismatch at case={case_index}, k={k}")
+                raise SystemExit(f"Розбіжність історичного результату у випадку {case_index}, k={k}")
             if value != correct[k - 1]:
                 divergent += 1
             else:
                 controls += 1
         if (divergent, controls) != (6, 1) or counts[case_index] != (6, 1):
-            raise SystemExit(f"unexpected differential counts at case={case_index}")
+            raise SystemExit(f"Неочікувані кількості порівнянь у випадку {case_index}")
         if actual[(case_index, 4)] != correct[3]:
-            raise SystemExit(f"middle coefficient control failed at case={case_index}")
+            raise SystemExit(f"Не пройдено контроль середнього коефіцієнта у випадку {case_index}")
         total_divergent += divergent
         total_controls += controls
 
     if (total_divergent, total_controls) != (24, 4):
-        raise SystemExit("aggregate expected-red counts differ from 24/4")
+        raise SystemExit("Сумарні кількості відхилень і збігів відрізняються від 24/4")
 
     print("STAGE_10_INDEPENDENT_AUDIT|cases=4|values=28|divergent=24|controls=4")
     print("STAGE_10_DIFFERENTIAL_RESULT=PASS_EXPECTED_RED")

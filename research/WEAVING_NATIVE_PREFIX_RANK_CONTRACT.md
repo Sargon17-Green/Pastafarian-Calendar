@@ -1,33 +1,33 @@
-# Research-only Native Chapel prefix-rank baseline (pre–Stage 6)
+# Базове ранжування за префіксами у нативному Chapel (лише дослідження перед Stage 6)
 
-**Source lock:** parent f38abd1f3e0fc8a7f90595c57ed27271d862a3e6 (native polynomial root passed in CI 44716482398). The legacy year-boundary GateOracle 180-second exit 124 is independent and inconclusive.
+**Зафіксоване джерело** — батьківський коміт f38abd1f3e0fc8a7f90595c57ed27271d862a3e6 (нативна перевірка кореневого значення полінома пройшла у CI 44716482398). Старий GateOracle на межі року вичерпав ліміт 180 секунд із кодом 124. Це окремий результат без певного висновку.
 
-## Testable finite contract
+## Скінченний перевірюваний контракт
 
-Input: an ordered tuple of 1–4 month lengths, each in 1..3, with total days <=8. There are precisely 88 tuples. A legal word uses each month identifier its specified number of times, with first and last occurrences of identifiers both strictly ascending.
+Вхід — упорядкований кортеж із 1–4 довжин місяців у діапазоні 1..3, загальна кількість днів <=8. Таких кортежів рівно 88. У допустимому слові кожний ідентифікатор місяця повторюється задану кількість разів. Позиції перших і останніх появ ідентифікаторів строго зростають.
 
-Output: exact bigint count for a prefix; zero-based lexicographic rank for each legal complete word; and a complete legal word for each rank 0..count-1. Prefix blocks partition the number of completions. Out-of-range and invalid-first-symbol cases return zero or reject. The algorithm is exact integer arithmetic: it applies the same-branch one-dimensional insertion transfer to each candidate prefix, *recomputing* DP states; no floating-point estimates or text translations.
+Вихід — точна кількість продовжень префікса типу bigint, лексикографічний ранг з нумерацією від нуля для кожного допустимого повного слова й повне допустиме слово для кожного рангу 0..count-1. Блоки префіксів розбивають множину продовжень на неперетинні частини. Для виходу за межі або недопустимого першого символу повертається нуль чи відмова. Алгоритм використовує точну цілочислову арифметику. До кожного префікса-кандидата він застосовує одновимірний перехід вставкою з цієї ж гілки, *перераховуючи* стани DP, без оцінок із рухомою комою та перекладу тексту.
 
-Independent oracle: Python standard-library **direct multiset permutations**, ordered lexicographically by symbol; no imports from Chapel, Python insertion transfer, sparse DP, or GMP. Acceptance requires exactly 88 families, 42,221 distinct permutations inspected, 331 legal words, 662 Native rank/unrank roundtrips, 2,698 prefix-count cross-check observations (including duplicate prefixes reached along different words), and invalid-first-month checks for every multi-month family. Native Chapel 2.10.0 build must compile, finish in <90 seconds and <=512 MiB RSS. A mismatched rank, word, count, fixture identity, output cardinality or limit is FAIL, not inconclusive.
+Незалежний еталон використовує **прямий перебір перестановок мультимножини** засобами стандартної бібліотеки Python у лексикографічному порядку символів, без імпорту з Chapel, реалізації переходів вставкою на Python, розрідженого DP чи GMP. Для прийняття потрібні рівно 88 родин, 42,221 перевірена унікальна перестановка, 331 допустиме слово, 662 нативні взаємні перевірки ранжування й відновлення, 2,698 перехресних перевірок кількості продовжень префікса (включно з повторними префіксами різних слів) та перевірки неприпустимого першого місяця для кожної родини з кількома місяцями. Нативна програма Chapel 2.10.0 має скомпілюватися й завершитися за <90 секунд із використанням <=512 MiB RSS. Розбіжність у ранзі, слові, кількості, тотожності контрольних даних, обсязі виходу або порушення ліміту однозначно означає FAIL.
 
-## Explicit boundaries and next step
+## Точні межі та наступний крок
 
-This is a finite **polynomial prefix-count baseline**, not an optimized incremental retained-state implementation. Rank/unrank currently recomputes prefix counts and has no bounded full-year median runtime evidence. Its 4244-symbol rank and reverse-rank status is **NOT_TESTED**; Stage 6 and Legacy witness #3 are NOT_CLAIMED. No edits to `src/`, main, releases or protected branches.
+Це скінченна **базова реалізація поліноміального підрахунку продовжень префікса**. Оптимізації з поступовим оновленням збереженого стану ще немає. Ранжування й відновлення щоразу перераховують кількості для префіксів. Дотримання ліміту часу для повнорічної медіани не доведено. Для 4244 символів обидва напрямки мають статус **NOT_TESTED**. Для Stage 6 і свідчення Legacy №3 статус NOT_CLAIMED. Не змінювати `src/`, main, випуски чи захищені гілки.
 
-Once exact Native CI passes, implement and verify reusable incremental prefix DP/state updates and reverse-adjoint block computation on bounded finite cases with the independent oracle; then two separate 4244-symbol Native median rank/unrank runs each <=180 s and <=512 MiB with dense checkpoints, FIFO witness, and SHA-256 before considering a Stage 6 contract.
+Після точної нативної перевірки в CI реалізувати повторне використання оновлень префіксних станів DP і обчислення блоків зворотним проходом спряжених операторів. Перевірити їх на обмежених скінченних випадках із незалежним еталоном. Далі виконати два окремі нативні медіанні запуски для 4244 символів, ранжування й відновлення, кожний за <=180 с і <=512 MiB, зі щільними контрольними точками, свідченням FIFO та SHA-256. Лише тоді розглядати контракт Stage 6.
 
 
-## Retained-state finite research extension (after Native finite PASS)
-Appending month symbol s leaves DP layers m < s unaffected. In this Chapel
-research implementation a tentative candidate recomputes only layers
-m >= max(2,s) and commits those rows only after selection; preceding layers are
-retained. The original full-recomputation rank/unrank remains the finite
-within-Chapel baseline. The Python oracle still directly enumerates unique
-multiset permutations (not any DP recurrence).
+## Розширення скінченного дослідження зі збереженням стану (після нативного скінченного результату PASS)
+Додавання символу місяця s не змінює шарів DP з m < s. У цій дослідницькій реалізації Chapel
+для попередньої оцінки кандидата перераховуються лише шари
+m >= max(2,s). Рядки фіксуються тільки після вибору, попередні шари
+зберігаються. Первинне ранжування й відновлення з повним перерахунком залишається скінченним
+еталоном у Chapel. Еталон на Python і далі прямо перебирає унікальні
+перестановки мультимножини без рекурентних співвідношень DP.
 
-Acceptance: Native Chapel 2.10; the original 88 finite families, 42,221
-independent unique permutations, 331 legal words, 662 retained-state
-rank/unrank checks, 2,698 retained-state prefix checks, 85 forbidden-first
-checks; strictly positive saved DP layers (report baseline/visited/evaluations),
-<90s and <=512MiB RSS. Stage6 and 4244-symbol Native rank remain NOT_TESTED.
-Dense retained tables are research-only, not a proven full-year implementation.
+Для прийняття потрібні нативний Chapel 2.10, початкові 88 скінченних родин, 42,221
+незалежно отримана унікальна перестановка, 331 допустиме слово, 662 перевірки
+ранжування й відновлення зі збереженням стану, 2,698 таких перевірок префікса, 85 перевірок забороненого
+першого символу й строго додатна кількість збережених шарів DP (звітувати baseline/visited/evaluations).
+Ліміти <90s і <=512MiB RSS. Stage6 і нативне ранжування 4244 символів залишаються NOT_TESTED.
+Щільні таблиці зі збереженням стану призначені для досліджень. Їхню придатність для повного року не доведено.

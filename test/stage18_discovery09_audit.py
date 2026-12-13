@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent Stage 18 audit: recompute visible drops and reverse-rank permutations."""
+"""Незалежна перевірка етапу 18. Повторне обчислення видимих крапель і перестановок за зворотним рангом."""
 from __future__ import annotations
 
 import math
@@ -82,7 +82,7 @@ def independent_visible_drop(calc_day: int, target_day: int,
 
 def lexicographic_unrank(rank0: int) -> list[int]:
     if not 0 <= rank0 <= 719:
-        raise ValueError("zero-based rank outside 0..719")
+        raise ValueError("Ранг з відліком від нуля поза межами 0..719")
     available = [1, 2, 3, 4, 5, 6]
     result: list[int] = []
     remainder = rank0
@@ -102,7 +102,7 @@ def read_records(log: str):
         if tag in {"STAGE_18_DROP", "STAGE_18_ONE_BASED",
                    "STAGE_18_INPUT_RANK0", "STAGE_18_REVERSE_RANK0"}:
             if len(parts) != 3:
-                raise SystemExit(f"malformed {tag}")
+                raise SystemExit(f"Хибний формат запису {tag}")
             table = {
                 "STAGE_18_DROP": drops,
                 "STAGE_18_ONE_BASED": one_based,
@@ -111,75 +111,75 @@ def read_records(log: str):
             }[tag]
             key = int(parts[1])
             if key in table:
-                raise SystemExit(f"duplicate {tag} case {key}")
+                raise SystemExit(f"Повторений запис {tag} у випадку {key}")
             table[key] = int(parts[2])
         elif tag == "STAGE_18_ORDER":
             if len(parts) != 8:
-                raise SystemExit("malformed STAGE_18_ORDER")
+                raise SystemExit("Хибний формат запису STAGE_18_ORDER")
             key = int(parts[1])
             if key in orders:
-                raise SystemExit(f"duplicate order case {key}")
+                raise SystemExit(f"Повторений запис порядку у випадку {key}")
             orders[key] = [int(value) for value in parts[2:]]
         elif tag == "STAGE_18_RESULT":
             if len(parts) != 5:
-                raise SystemExit("malformed STAGE_18_RESULT")
+                raise SystemExit("Хибний формат запису STAGE_18_RESULT")
             key = int(parts[1])
             if key in results:
-                raise SystemExit(f"duplicate result case {key}")
+                raise SystemExit(f"Повторений результат у випадку {key}")
             results[key] = tuple(int(value) for value in parts[2:])
         elif tag == "STAGE_18_BOUNDARY":
             if len(parts) != 9:
-                raise SystemExit("malformed STAGE_18_BOUNDARY")
+                raise SystemExit("Хибний формат запису STAGE_18_BOUNDARY")
             key = int(parts[1])
             if key in boundaries:
-                raise SystemExit(f"duplicate boundary input {key}")
+                raise SystemExit(f"Повторені граничні дані {key}")
             boundaries[key] = (int(parts[2]), [int(value) for value in parts[3:]])
     return drops, one_based, input_ranks, reverse_ranks, orders, results, boundaries
 
 
 def main() -> int:
     if len(sys.argv) != 2:
-        raise SystemExit("usage: stage18_discovery09_audit.py NATIVE_LOG")
+        raise SystemExit("Запускайте командою stage18_discovery09_audit.py NATIVE_LOG")
     log = Path(sys.argv[1]).read_text(encoding="utf-8")
     if "NATIVE_EXIT=1" not in log:
-        raise SystemExit("Stage18 Native must finish with expected exit 1")
+        raise SystemExit("Для Stage18 очікується код завершення нативної перевірки 1")
     if "STAGE_18_DISCOVERY09_EXPECTED_RED=CONFIRMED" not in log:
-        raise SystemExit("Stage18 expected-red marker is missing")
+        raise SystemExit("Відсутній маркер очікуваного дефекту Stage18")
 
     drops, one_based, input_ranks, reverse_ranks, orders, results, boundaries = read_records(log)
     expected_cases = set(CASES)
     for table in (drops, one_based, input_ranks, reverse_ranks, orders, results):
         if set(table) != expected_cases:
-            raise SystemExit("Native output must contain exactly four records of each case type")
+            raise SystemExit("Нативний вивід має містити рівно по чотири записи кожного типу випадку")
 
     stones = make_stones()
     for case_number, (calc_day, target_day) in CASES.items():
         drop = independent_visible_drop(calc_day, target_day, stones)
         if drops[case_number] != drop:
-            raise SystemExit(f"independent visible-drop mismatch in case {case_number}")
+            raise SystemExit(f"Розбіжність незалежного обчислення видимої краплі у випадку {case_number}")
         one = ((drop - 1) % 720) + 1
         rank0 = one - 1
         reverse_rank0 = 719 - rank0
         if one_based[case_number] != one or input_ranks[case_number] != rank0:
-            raise SystemExit(f"Stage17 rank handoff mismatch in case {case_number}")
+            raise SystemExit(f"Розбіжність переданого зі Stage17 рангу у випадку {case_number}")
         if reverse_ranks[case_number] != reverse_rank0:
-            raise SystemExit(f"reverse-rank mismatch in case {case_number}")
+            raise SystemExit(f"Розбіжність зворотного рангу у випадку {case_number}")
         observed = orders[case_number]
         if observed != lexicographic_unrank(reverse_rank0):
-            raise SystemExit(f"reverse-order mismatch in case {case_number}")
+            raise SystemExit(f"Розбіжність зворотного порядку у випадку {case_number}")
         if observed == lexicographic_unrank(rank0):
-            raise SystemExit(f"expected divergence missing in case {case_number}")
+            raise SystemExit(f"Відсутня очікувана розбіжність у випадку {case_number}")
         if sorted(observed) != [1, 2, 3, 4, 5, 6]:
-            raise SystemExit(f"invalid six-ID permutation in case {case_number}")
+            raise SystemExit(f"Хибна перестановка шести ідентифікаторів у випадку {case_number}")
         if results[case_number] != (1, 0, 1):
-            raise SystemExit(f"order/out-of-range/divergence flags mismatch in case {case_number}")
+            raise SystemExit(f"Розбіжність ознак порядку, виходу за межі або розходження у випадку {case_number}")
 
     expected_boundaries = {
         0: (719, lexicographic_unrank(719)),
         719: (0, lexicographic_unrank(0)),
     }
     if boundaries != expected_boundaries:
-        raise SystemExit("reverse-rank boundary controls mismatch")
+        raise SystemExit("Не збігаються граничні контрольні випадки зворотного рангу")
     print("STAGE_18_INDEPENDENT_AUDIT|valid=4/4|divergent=4/4|boundary=2/2")
     print("STAGE_18_DIFFERENTIAL_RESULT=PASS_EXPECTED_RED")
     return 0

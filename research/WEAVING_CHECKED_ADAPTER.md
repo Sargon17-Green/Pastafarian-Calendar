@@ -1,15 +1,15 @@
-# Checked isolated adapter — research only
+# Ізольований адаптер з перевірками — лише дослідження
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN
-Base source: 31a81db88d747dc8b4fd989b07a628a9a039d164; previous run 46147805254, native job 140987586428.
-Selected-rank reference artifact 15265091052, ZIP SHA-256 7178d5d68bb3dcba8bd823d675aea463b7b9816f24dc199f21301e775cf626e3.
+Базовий коміт 31a81db88d747dc8b4fd989b07a628a9a039d164, попередній запуск 46147805254, нативне завдання 140987586428.
+Еталонний артефакт вибраного рангу 15265091052, ZIP SHA-256 7178d5d68bb3dcba8bd823d675aea463b7b9816f24dc199f21301e775cf626e3.
 
-The already validated standalone adjoint kernel and current normative sparse kernel have the same transfer/transpose structure. A wrapper alone is not a reason to repeat the checked timeouts. This candidate reuses the branch-local previously finite-tested singleton/forward-window/transpose-window routines in a scratch copy only, and initializes count/unrank state once in chooseMonthWeaving. The checked production source and previous gate remain unchanged. No --fast, no Stage 6, no main/merge.
+Раніше перевірене окреме спряжене ядро й поточне нормативне розріджене ядро мають однакову структуру перенесення та транспонування. Сама обгортка не обґрунтовує повторення запусків із перевірками, які перевищили час. Лише в тимчасовій копії кандидат повторно використовує функції для одиночного кроку, прямого й транспонованого вікон, раніше перевірені на скінченному наборі в цій гілці. Стан підрахунку й відновлення за рангом ініціалізується один раз у chooseMonthWeaving. Виробничий код із перевірками та попередній критерій збережено. Параметр --fast не застосовують. До Stage 6 не переходять, main не змінюють, злиття не виконують.
 
-Run from the exact clean branch checkout on Ubuntu 24.04 with Chapel 2.10.0:
+Команди для чистої копії точної версії гілки в Ubuntu 24.04 із Chapel 2.10.0
 ```sh
 python3 test/weaving_checked_adapter.py --static-only --outdir /tmp/chapel-adapter-static
 python3 test/weaving_checked_adapter.py --reference-zip /path/to/chapel-native-selected-rank-research-evidence.zip --outdir /tmp/chapel-adapter-evidence
 ```
-The reference ZIP must match the historical artifact digest exactly. The finite driver checks 137 families / 991 words / 1982 directional comparisons against exhaustive multiset enumeration and independent opening/closing order constraints. Canonical root (22470 bits), rank1 = rank0 + 1, all 45 lengths and 4244 symbols must exactly match the independent prior witness. Structure and calendarDate each require separate checked execution within 240 s and 512 MiB RSS, then six-field differential. Compilation <=150 s; runtime RSS cap is distinct from compiler budget. Retain all logs, source/binary digests, OS metrics and exit codes. First failed gate stops later dependent gates; no successful marker may be inferred from an incomplete execution.
+Еталонний ZIP повинен точно збігатися за контрольною сумою з історичним артефактом. На скінченному наборі сценарій перевіряє 137 родин / 991 слово / 1982 порівняння за напрямками відносно повного перебору мультимножин і незалежних обмежень порядку відкриття та закриття. Канонічний корінь (22470 бітів), rank1 = rank0 + 1, усі 45 довжин і 4244 символи повинні точно збігатися з попереднім незалежним свідченням. Структура та calendarDate потребують окремих запусків з перевірками в межах 240 с і 512 МіБ RSS кожен. Далі порівнюються шість полів. Компіляція <=150 с. Межа RSS під час виконання відрізняється від бюджету компілятора. Зберегти всі журнали, контрольні суми джерел і виконуваних файлів, показники ОС та коди завершення. Перша невдала перевірка зупиняє подальші залежні перевірки. Незавершене виконання не дає підстав вважати маркер успіху отриманим.
 
-Commit deliberately skips the generic push workflow because it would repeat the unchanged failed production gate. Targeted execution is pending, not Native PASS. Original production gate remains NOT_ACCEPTED even if this isolated adapter passes.
+Цей коміт навмисно пропускає загальний робочий процес push, оскільки той повторив би незмінену невдалу виробничу перевірку. Цільове виконання ще попереду. Результату PASS для нативного запуску немає. Первісна виробнича перевірка залишається NOT_ACCEPTED навіть за успішного випробування цього ізольованого адаптера.

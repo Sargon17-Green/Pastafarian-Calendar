@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""DISCOVERY03: bounded, genuine 45-month median-prefix cost decomposition.
+"""DISCOVERY03. Обмежений розподіл витрат для справжнього медіанного префікса 45 місяців.
 
-Research-only timing. A partially observed prefix is not a full rank/unrank,
-a legacy counterexample, or Stage 6 acceptance.
+Дослідницьке вимірювання часу. Частково спостережений префікс не доводить повного ранжування
+чи відновлення за рангом, історичного контрприкладу або прийняття етапу 6.
 """
 from hashlib import sha256
 from resource import RUSAGE_SELF, getrusage
@@ -49,7 +49,7 @@ def main():
             else:
                 selected = candidate
                 break
-        assert selected > 0, ("no median continuation", position)
+        assert selected > 0, ("Немає медіанного продовження", position)
         t = monotonic()
         state.take(selected)
         take_time = monotonic() - t

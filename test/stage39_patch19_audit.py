@@ -52,7 +52,7 @@ def expected(snapshot):
         rows.append(row("PROBE",n,*flags,*modified,1,1))
     return rows+[MARKER]
 def audit(snapshot,actual):
-    check(actual==expected(snapshot),"Неповний або неправильний Native журнал")
+    check(actual==expected(snapshot),"Неповний або неправильний нативний журнал")
 def selftest(snapshot):
     good=expected(snapshot);audit(snapshot,good)
     muts=[good[:-1],good+["EXTRA"]]

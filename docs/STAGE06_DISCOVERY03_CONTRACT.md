@@ -1,96 +1,96 @@
-# Stage 6 — DISCOVERY03: historical distance between day tags
+# Stage 6 — DISCOVERY03. Історична відстань між тегами днів
 
-Status: CLOSED_EXPECTED_RED on exact HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901. Discovery 03 is accepted; Patch03 was a separate Stage 7.
+Статус CLOSED_EXPECTED_RED на точному HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901. Discovery 03 прийнято. Patch03 виконано окремо на Stage 7.
 
-## Canonical contract
+## Канонічний контракт
 
-The canonical implementation prompt defines stage ordinal 6 as DISCOVERY 03. Its historical defect is:
+Канонічне завдання на реалізацію визначає етап 6 як DISCOVERY 03. Історичний дефект описує формула
 
     oldDistance(c,t) = abs(dayTag(c) - dayTag(t))
 
-The next stage, PATCH 03, is separately defined to replace a divergent legacy value with chronological distance and then add one. Therefore Stage 6 must expose the old tag-distance behavior without applying that correction.
+Для наступного етапу PATCH 03 окремо передбачено заміну хибного значення хронологічною відстанню в разі розбіжності, а потім додавання одиниці. Тож Stage 6 має показати застаріле обчислення відстані між тегами без цього виправлення.
 
-The normative appendix defines the inclusive distance as:
+Нормативний додаток визначає відстань із включенням обох кінців за формулою
 
     distance(c,t) = abs(t-c) + 1
 
-The relevant canonical source was checked directly:
-- 06-implementation-prompt.md, lines 668–684: Patch 03 legacy and correction.
-- 06-implementation-prompt.md, lines 956–964: ordinal 6 is DISCOVERY 03 and ordinal 7 is PATCH 03.
-- 06-implementation-prompt.md, lines 930–1049: each Discovery adds the current legacy defect, connects it to a real route, adds a regression, and preserves all earlier regressions.
-- 06-implementation-prompt.md, lines 1767–1803: normative distance is inclusive chronological distance.
+Безпосередньо перевірено такі місця канонічного джерела
+- 06-implementation-prompt.md, рядки 668–684. Історична поведінка та виправлення Patch 03.
+- 06-implementation-prompt.md, рядки 956–964. Етап 6 відповідає DISCOVERY 03, етап 7 — PATCH 03.
+- 06-implementation-prompt.md, рядки 930–1049. На кожному етапі Discovery додають відповідний історичний дефект, під’єднують його до справжнього маршруту й додають регресійну перевірку, зберігаючи всі попередні перевірки.
+- 06-implementation-prompt.md, рядки 1767–1803. Нормативна відстань є хронологічною та включає обидва кінці.
 
-## Input and output contract
+## Вхідні та вихідні дані
 
-Inputs:
-- calculationDay: arbitrary-precision signed Chapel bigint.
-- targetDay: arbitrary-precision signed Chapel bigint.
+Вхідні параметри
+- calculationDay — ціле число зі знаком довільної точності типу bigint у Chapel.
+- targetDay — ціле число зі знаком довільної точності типу bigint у Chapel.
 
-For each input day d, the Stage 5 Patch02 route supplies its corrected day tag:
+Для кожного вхідного дня d маршрут Stage 5 Patch02 надає виправлений тег дня
 - d < FOUNDATION_DAY: 2 * abs(d - FOUNDATION_DAY)
 - d >= FOUNDATION_DAY: 2 * abs(d - FOUNDATION_DAY) + 1
 
-The Stage 6 production route must obtain both tags from separate real makePatch02Context calls. It must not calculate the tag through a copied formula in production and must not import NormativeOracle.
+Виробничий маршрут Stage 6 має отримати обидва теги через окремі справжні виклики makePatch02Context. У виробничому коді заборонено обчислювати тег за скопійованою формулою та імпортувати NormativeOracle.
 
-Output:
-- discovery03CalculationTag: Patch02 tag for calculationDay.
-- discovery03TargetTag: Patch02 tag for targetDay.
-- discovery03LegacyOutput: absolute difference between those two tags.
-- status discovery03Only and phase stoppedAtDiscovery03Boundary.
+Вихідні дані
+- discovery03CalculationTag — тег Patch02 для calculationDay.
+- discovery03TargetTag — тег Patch02 для targetDay.
+- discovery03LegacyOutput — абсолютна різниця цих двох тегів.
+- Статус discovery03Only і фаза stoppedAtDiscovery03Boundary.
 
-The returned context records that both Patch02 contexts passed their status and phase checks. Trace and metrics remain observational: production routing never reads them back to decide whether to proceed; tests inspect them independently. The legacy function accepts tags, not raw days, so its semantics are explicit.
+Повернений контекст фіксує успішну перевірку статусу й фази обох контекстів Patch02. Траса й метрики слугують для спостереження. Виробничий код не читає їх для ухвалення рішень про подальший маршрут. Тести перевіряють їх незалежно. Застаріла функція приймає саме теги днів, що однозначно визначає її семантику й виключає подання необроблених днів.
 
-## Isolated architecture
+## Ізоляція в архітектурі
 
-- Add src/LegacyDistance.chpl with only oldDistance(abs(tag difference)).
-- Add Discovery03 phase/status and output fields to MonsterContext.
-- Add Discovery03Dispatcher and makeDiscovery03Context.
-- makeDiscovery03Context constructs two independent Patch02 contexts, validates each by status and phase, and dispatches only their corrected tag outputs to oldDistance.
-- Branch traces and metrics are never read by production control flow; the tests assert both contexts' traces and metrics as observational evidence.
-- Existing Bootstrap, Discovery01, Patch01, Discovery02, and Patch02 routes remain unchanged.
-- No Patch03 module, adapter, correction, or normative fallback is added.
-- Normative chronology is used only in tests and the independent Python audit.
+- Додати src/LegacyDistance.chpl лише з функцією oldDistance, яка обчислює abs від різниці тегів.
+- Додати до MonsterContext поля фази, статусу й результатів Discovery03.
+- Додати Discovery03Dispatcher і makeDiscovery03Context.
+- makeDiscovery03Context створює два незалежні контексти Patch02, перевіряє статус і фазу кожного з них і передає до oldDistance лише виправлені теги.
+- Виробничий код не читає трасу розгалужень чи метрики для керування виконанням. Тести перевіряють траси й метрики обох контекстів як свідчення спостереженої поведінки.
+- Наявні маршрути Bootstrap, Discovery01, Patch01, Discovery02 і Patch02 залишаються без змін.
+- Модуль Patch03, адаптер, виправлення та резервний нормативний маршрут не додаються.
+- Нормативну хронологію використовують лише в тестах і незалежному аудиті на Python.
 
-## Measurable Native regression
+## Вимірювана нативна регресійна перевірка
 
-The directed matrix contains 42 cases:
-- Six local boundary/control pairs around FOUNDATION_DAY, each tested in both directions.
-- Five arbitrary-precision pair families at 257, 300, and 521 bits, each tested in both directions.
-- Both negative and positive sides, same-day controls, and reversed pairs are included.
+Матриця напрямків містить 42 випадки
+- Шість пар локальних граничних і контрольних значень навколо FOUNDATION_DAY, кожна перевіряється в обох напрямках.
+- П’ять родин пар довільної точності з розрядностями 257, 300 і 521 біт, кожна перевіряється в обох напрямках.
+- Охоплено від’ємні й додатні значення, контрольні випадки одного дня та пари у зворотному порядку.
 
-Independent arithmetic predicts:
-- 26 cases where oldDistance differs from abs(targetDay-calculationDay)+1.
-- 16 controls where the values coincide.
-- Reversal symmetry for all 21 unordered pairs.
+Незалежний арифметичний розрахунок прогнозує
+- 26 випадків, у яких oldDistance відрізняється від abs(targetDay-calculationDay)+1.
+- 16 контрольних випадків, у яких значення збігаються.
+- Симетрію при зміні напрямку для кожної з 21 невпорядкованої пари.
 
-The Chapel regression verifies:
-- Both real Patch02 contexts were accepted.
-- Both tags match an independently written test formula.
-- The production result is exactly the legacy tag difference.
-- The new route ends at the Stage 6 boundary.
-- Prior route traces and metrics remain intact; the new metric appears only on the new route.
-- The exact 42/26/16 counts are observed.
+Регресійний тест на Chapel перевіряє такі умови
+- Обидва справжні контексти Patch02 прийнято.
+- Обидва теги відповідають незалежно записаній тестовій формулі.
+- Виробничий результат точно дорівнює застарілій різниці тегів.
+- Новий маршрут закінчується на межі Stage 6.
+- Траси й метрики попередніх маршрутів збережено. Нова метрика з’являється лише в новому маршруті.
+- Спостерігаються точні кількості 42/26/16.
 
-The Native regression executable is expected to exit 1 after printing the exact marker STAGE_06_DISCOVERY_03_EXPECTED_RED=CONFIRMED and the specified historical-divergence reason. The shell gate treats only that exact exit-plus-marker combination as expected RED and returns 0. Any compile error, timeout, missing marker, other exit code, invariant failure, or arithmetic mismatch fails the gate.
+Нативна програма регресійної перевірки має завершитися з кодом 1 після виведення точного маркера STAGE_06_DISCOVERY_03_EXPECTED_RED=CONFIRMED і визначеної причини історичної розбіжності. Сценарій оболонки визнає очікуваний результат RED лише за цього точного поєднання коду й маркера та повертає 0. Помилка компіляції, перевищення часу, відсутність маркера, інший код завершення, порушення інваріанта чи арифметична розбіжність означають невдалу перевірку.
 
-A separate Python audit recomputes every record using Python integers and the canonical foundation day, checks all 42 rows, checks reverse-pair symmetry, and confirms 26 divergences plus 16 controls.
+Окремий аудит на Python повторно обчислює кожен запис за допомогою цілих чисел Python та канонічного дня заснування, перевіряє всі 42 рядки й симетрію зворотних пар, підтверджує 26 розбіжностей та 16 контрольних збігів.
 
-## Acceptance gates
+## Умови прийняття
 
-1. Chapel 2.10.0 Native compilation succeeds.
-2. Stage 1 through Stage 5 regressions remain green: 51 + 27 + 115 + 48 + 77 = 318 checks, zero failures.
-3. Stage 6 Native executable exits 1 only for the exact expected historical divergence; its runner exits 0 only after verifying that condition.
-4. Independent Python audit passes 42/42 and confirms 26 divergences, 16 controls, and reversal symmetry.
-5. Canonical names lock passes on the exact tested HEAD.
-6. Run, job, logs, artifact, source SHA/tree, exit codes, and artifact manifest are retained and independently auditable.
+1. Нативна компіляція в Chapel 2.10.0 успішна.
+2. Регресійні перевірки від Stage 1 до Stage 5 залишаються успішними. Усього 51 + 27 + 115 + 48 + 77 = 318 перевірок без помилок.
+3. Нативна програма Stage 6 завершується з кодом 1 лише при точній очікуваній історичній розбіжності. Сценарій повертає 0 лише після перевірки цієї умови.
+4. Незалежний аудит на Python проходить 42/42 перевірок і підтверджує 26 розбіжностей, 16 контрольних збігів та симетрію при зміні напрямку.
+5. Для точного перевіреного HEAD успішно підтверджено незмінність канонічних назв.
+6. Збережено дані запуску й завдання, журнали, артефакт, SHA і дерево джерел, коди завершення та маніфест артефакту для незалежного аудиту.
 
-Stage 6 acceptance is not a production-correctness claim: the expected RED is the intended historical Discovery state. Stage 7/Patch03 is not part of this contract and must not be implemented in the same stage.
+Прийняття Stage 6 не підтверджує правильності виробничого результату. Очікуваний результат RED є навмисним історичним станом Discovery. Stage 7/Patch03 виходить за межі цього контракту, тому його заборонено реалізовувати в межах цього ж етапу.
 
-## Exact-head acceptance evidence
+## Докази прийняття для конкретної версії коду
 
-- Run: 47415289854; Native job: 145329252627; all three workflow jobs completed SUCCESS.
-- Exact checkout: 9d12944f78bed5f667cc13c0a6f4de87cadc5901.
-- Stage 1–5: 318/318, zero errors.
-- Stage 6: 42/42; 26 chronology divergences; 16 controls; exact expected-red marker; Native exit 1 and runner exit 0.
-- Artifact: 15885235877; API digest SHA-256 f1e26aa6c93ffd287e187396f905f6f5bb8a0249b15c90a80a86e77ce5a4a977; CRC/manifest 7/7 verified.
-- Stage 7 was accepted separately; it is not folded into this Stage 6 contract.
+- Запуск 47415289854, нативне завдання 145329252627. Усі три завдання завершилися зі статусом SUCCESS.
+- Перевірено точний коміт 9d12944f78bed5f667cc13c0a6f4de87cadc5901.
+- Stage 1–5 — 318/318, жодної помилки.
+- Stage 6 — 42/42, 26 хронологічних розбіжностей, 16 контрольних збігів і точний маркер очікуваної хиби. Код завершення нативної програми 1, код сценарію 0.
+- Артефакт 15885235877. Контрольна сума за API SHA-256 f1e26aa6c93ffd287e187396f905f6f5bb8a0249b15c90a80a86e77ce5a4a977. Перевірено CRC й маніфест 7/7.
+- Stage 7 прийнято окремо. Він не входить до цього контракту Stage 6.

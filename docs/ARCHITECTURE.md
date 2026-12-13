@@ -1,103 +1,118 @@
-# Архітектура після етапу 1
+# Архітектура календаря на Chapel
 
-Поточна архітектура навмисно ще не є історичним спагеті. Вона містить лише нейтральну основу, на яку наступні етапи поступово нашаровуватимуть застарілу поведінку й точні обхідні латки.
+[Інтеграцію етапу 54](STAGE54_INTEGRATION_CONTRACT.md) прийнято. [Аудит етапу 55](STAGE55_AUDIT_CONTRACT.md) залишається відкритим. Приклад виклику наведено в [README](../README.md).
 
-## Володіння станом
+## Як формується відповідь
 
-Кожен `MonsterContext` належить одній операції. Семантичний стан не спільний між викликами. Метрики й журнальні події є лише засобами спостереження та не можуть бути прочитані назад для прийняття нормативного рішення.
+[`calendarDateSpaghetti`](../src/CalendarSpaghetti.chpl) створює окремий `CalendarManager` і `CalendarControls` зі стандартними значеннями. Метод `resolve` приймає два номери днів типу `bigint`. Кожен виклик створює власний `CalendarTransaction`. Поле `phase` визначає наступну операцію.
 
-## Тестовий еталон
+| Фаза | Дія | Умова переходу |
+| --- | --- | --- |
+| 0, 10 | Знайти рік 5000 для дня розрахунку й перейти до року цілі | `openGateDay < targetDay <= closeGateDay` |
+| 20 | Звірити ключ і захисні поля кешу | Підтверджений запис переходить до фази 70. За відсутності збігу починається фаза 30 |
+| 30 | Обчислити соус для першого дня знайденого року | Число котлет, параметри потоку, усі шість чаш і їхній порядок мають збігтися з контрольним обчисленням |
+| 40 | Вибрати дозволене розбиття й назви котлет | Розбиття враховує обов’язковий розріз на внутрішніх воротах дня розрахунку, коли він потрібен |
+| 50, 60 | Визначити довжини місяців, повне плетіння й назви | Значення за рангом береться з віртуального списку. За ввімкненої сумісності повторне читання дає ті самі довжини |
+| 70 | Перевірити структуру, зокрема отриману з кешу | Збігаються межі, розміри, кількість появ, порядок перших та останніх появ. Індекси назв у кожній групі унікальні |
+| 80 | Знайти котлету й місяць та сформувати `FiveFields` | Порядковий номер появи місяця збігається з окремим зворотним підрахунком. День котлети додатний |
+| 90 | Зафіксувати результат і повернути його | Нову структуру дозволено записати лише після перевірки |
 
-`NormativeOracle` — окремий тестовий модуль. Виробничий каркас не імпортує його і не може використовувати його як резервний шлях.
+[Обхід років](../src/Patch26OpenClosedYear.chpl) переходить на один рік за крок. [`oldJumpGuess`](../src/Patch18YearWalk.chpl) зберігає історичне припущення на основі 365 днів для спостереження. Воно не задає року або довжини переходу. Для реєстру дні воріт мають тип `bigint`, індекси — `int`. На спільних воротах результат належить року, який закінчується цього дня.
 
-## Майбутнє зростання
+[`occurrenceDay`](../src/Patch25OccurrenceDay.chpl) лічить появи місяця від першого дня року до цілі включно. У фазі 80 числові індекси перетворюються на назви через [незмінний каталог](SOURCE_LANGUAGE_CATALOG.md). Календар повертає лише `yearNumber`, `cutletName`, `dayInCutlet`, `monthName`, `dayInMonth`.
 
-Жодного поля або координатора, специфічного для латок 01–26, на етапі 1 немає. Такі елементи мають виникати лише у власному історичному етапі.
+## Кеш і помилки
 
-## Етап 2 — ізольоване історичне відкриття
+Кеш належить одному `CalendarManager`. Окремі звернення до публічної функції створюють різні екземпляри. Для повторних звернень через той самий екземпляр зберігається ключ за номером року. `guardMatches` порівнює точний день розрахунку, номер року та обидві пари «індекс воріт, день воріт». За незбігу запис залишається незмінним до успішного завершення нового обчислення.
 
-Доданий Chapel-модуль `LegacyRemainder` зберігає стару семантику остачі. Маршрут `makeDiscovery01Context` активує `Discovery01Dispatcher` після базового входу й завершується у `stoppedAtDiscovery01Boundary`. У контексті окремо зберігаються `discovery01Input` та `discovery01LegacyOutput`; метрики не впливають на результат. `makeBootstrapContext` має незмінний маршрут.
+[`sauceWithScars`](../src/SauceWithScars.chpl) відновлює обчислення після тимчасової відмови. У фазі 80 повтор відкидає локального кандидата й заново обчислює дату за перевіреною структурою. Стандартний бюджет `retryBudget` дорівнює 2. Вичерпання бюджету або розбіжність копій спричиняє помилку. Некоректні внутрішні значення в деяких допоміжних процедурах призводять до `halt`. Журнали й лічильники не визначають вибору. `NormativeOracle` доступний для тестів і не є резервним обчислювачем.
 
-Наразі існує лише діагностична обчислювальна гілка — жодного нормативного фінального результату у виробничому каркасі немає. `NormativeOracle` використовується тільки тестами. Адаптер виправлення Patch 01 не додано.
+## Історична архітектура етапів 1–13
 
-Гейт етапу 2 закрито на підставі нативної перевірки 27/27 та регресійної 51/51, з незалежним замком назв: https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/41032545295. Відомий нуль на кратних M лишається в історичній гілці. Етап 3 залишається неавторизованим.
+Тут збережено спостереження на час кожного запису. Зміни на наступних етапах наведено в [історії розробки](../SPAGHETTI_DEVELOPMENT_HISTORY.md).
 
-## Етап 3 — адаптер латки 01 (завершено)
+### Етап 1 — нейтральна основа
 
-`Patch01Adapter` окремо коригує нульову остачу до M. `Patch01Dispatcher` отримує історичний результат, записує `patch01CorrectedOutput` і зупиняється на `stoppedAtPatch01Boundary`. Маршрут Discovery та старий дефект не змінено; нормативну дату поки не обчислено.
+На етапі 1 підготовлено лише основу майбутньої історичної архітектури. Кожен `MonsterContext` належав одній операції. Між викликами не було спільного семантичного стану. Метрики й події журналу призначалися лише для спостереження. Виробничий каркас не імпортував окремого тестового модуля `NormativeOracle` і не міг звертатися до нього як до резервного шляху. Поля та координатори латок 01–26 мали з’являтися лише на відповідних етапах.
 
+### Етап 2 — ізольоване відтворення першого дефекту
 
-Етап 3 закрито на основі Native CI 115/115, регресій 27/27 і 51/51 та `verify`: https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/41055649858.
+Модуль Chapel `LegacyRemainder` зберігає стару семантику остачі. Маршрут `makeDiscovery01Context` активує `Discovery01Dispatcher` після базового входу й завершується у `stoppedAtDiscovery01Boundary`. Контекст окремо зберігає `discovery01Input` та `discovery01LegacyOutput`. Метрики не впливають на результат. Маршрут `makeBootstrapContext` лишився незмінним.
 
-## Етап 4 — Discovery 02 (завершено)
+На цьому етапі діяла лише діагностична гілка без остаточного нормативного результату й адаптера латки 01. `NormativeOracle` використовувався тільки в тестах. [Запуск 41032545295](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/41032545295) підтвердив 27/27 нативних і 51/51 регресійних перевірок та незалежну перевірку каталогу. Нуль на кратних M залишився в історичній гілці. Етап 3 тоді ще не було дозволено.
 
-Модуль `LegacyDayTag` навмисно обчислює парний тег `2·abs(d−F)` без виправлення непарності для d≥F. `Discovery02Dispatcher` додає шар після Patch 01, зберігає окремі `discovery02Input` та `discovery02LegacyOutput` і завершує роботу в `stoppedAtDiscovery02Boundary`. Лічильник `discovery02.calls` тільки спостерігає, а старі маршрути не викликають нового коду. Нормативний еталон парності існує тільки в тестах; жодного виправлення (Patch 02) або підрахунку п'яти компонентів на цьому етапі немає.
+### Етап 3 — PATCH01
 
+`Patch01Adapter` окремо коригує нульову остачу до M. `Patch01Dispatcher` отримує історичний результат, записує `patch01CorrectedOutput` і зупиняється на `stoppedAtPatch01Boundary`. Початковий маршрут виявлення та старий дефект не змінено. Нормативну дату ще не обчислено.
 
-Етап 4 закрито на підставі Native CI 48/48, регресій 115/115, 27/27, 51/51 та `verify`: https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/41092317475.
+[Запуск 41055649858](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/41055649858) підтвердив 115/115 нативних перевірок, регресії 27/27 і 51/51 та завдання `verify`.
 
-## Етап 5 — Patch 02 (завершено)
+### Етап 4 — DISCOVERY02
 
-`Patch02Adapter.applyPatch02` залишає історичний `LegacyDayTag.oldDayTag` незмінним та додає непарну одиницю до результату для днів від F включно. `makePatch02Context` після `makeDiscovery02Context` записує лише `patch02CorrectedOutput`, окремий статус, фазу, лічильник і подію трасування. Попередні маршрути не викликають адаптер; нормативний оракул залишається лише в тестах. Native Chapel 2.10.0 підтвердив 77/77 тестів Patch 02 і 241/241 регресійних тестів; незалежний `verify` завершився успішно: https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/41097490914. Stage 6 is now in progress under the separate DISCOVERY03 contract; Patch03 remains out of scope until Stage 6 acceptance.
+Модуль `LegacyDayTag` навмисно обчислює парний тег `2·abs(d−F)` без виправлення для `d≥F`. `Discovery02Dispatcher` додає шар після латки 01, зберігає окремі `discovery02Input` та `discovery02LegacyOutput` і завершує роботу в `stoppedAtDiscovery02Boundary`. Лічильник `discovery02.calls` тільки спостерігає. Старі маршрути не викликають нового коду. Нормативний еталон парності існує тільки в тестах. Латки 02 та обчислення п’яти компонентів тут ще немає.
 
-## Етап 6 — Discovery 03 (закрито: CLOSED_EXPECTED_RED)
+[Запуск 41092317475](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/41092317475) підтвердив 48/48 нативних перевірок, регресії 115/115, 27/27 і 51/51 та завдання `verify`.
 
-המודול LegacyDistance מוסיף את oldDistance(abs(tag(c)-tag(t))): המרחק ההיסטורי בין תגי היום המתוקנים של Patch 02. המסלול makeDiscovery03Context יוצר שני הקשרי Patch 02 עצמאיים — עבור יום החישוב ועבור יום היעד — ובודק רק את ה-status וה-phase שלהם לפני העברת התגים ל-Discovery03Dispatcher. אין שימוש ב-NormativeOracle בייצור ואין תיקון כרונולוגי בשלב זה.
+### Етап 5 — PATCH02
 
-ה-metrics וה-branchTrace הם תצפיתיים בלבד. קוד הייצור אינו קורא אותם כדי להחליט אם להמשיך; בדיקות Stage 6 בוחנות בנפרד את עקבות שני ההקשרים ואת בידוד המדדים. מטריצת Native מצופה להציג Expected RED ביחס למרחק הכרונולוגי הכולל abs(t-c)+1. Patch03 לא יתווסף לפני קבלת Discovery03.
+`Patch02Adapter.applyPatch02` залишає історичний `LegacyDayTag.oldDayTag` незмінним і додає одиницю до результату для днів від F включно. `makePatch02Context` після `makeDiscovery02Context` записує лише `patch02CorrectedOutput`, окремий статус, фазу, лічильник і подію трасування. Попередні маршрути не викликають адаптера. Нормативний еталон залишається лише в тестах.
 
-## Етап 7 — Patch 03 (закрито: CLOSED_PASS)
+[Запуск 41097490914](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/41097490914) з Chapel 2.10.0 підтвердив 77/77 тестів латки 02 і 241/241 регресійних тестів. Незалежне завдання `verify` успішне. На час цього запису етап 6 тривав за окремим контрактом `DISCOVERY03`, а латку 03 відклали до його прийняття.
 
-Patch03Adapter зберігає історичний результат Discovery 03, порівнює його з abs(targetDay-calculationDay), замінює лише локальне значення за потреби й повертає виправлене значення +1. Історичні теги, legacy-вихід, status/phase та попередні маршрути збережені; metrics і branchTrace лишаються спостережними. Native Chapel 2.10.0 підтвердив 42/42, 26 історичних divergences і 16 controls; Stage 6 зберіг точний EXPECTED RED. Доказ на HEAD 9d12944f78bed5f667cc13c0a6f4de87cadc5901, run 47415289854, artifact 15884921306.
+### Етап 6 — DISCOVERY03 (`CLOSED_EXPECTED_RED`)
 
-## Інтеграція production weaving (окремий gate: PASS)
+У `LegacyDistance` функція `oldDistance` обчислює історичну відстань `abs(tag(c)-tag(t))` між виправленими тегами латки 02. `makeDiscovery03Context` створює два незалежні контексти латки 02 для дня розрахунку й цільового дня. Перед передаванням тегів до `Discovery03Dispatcher` він перевіряє лише `status` і `phase`. Виробничий код не звертається до `NormativeOracle`. Хронологічного виправлення на етапі 6 ще немає.
 
-На тому самому HEAD перевірено checked production kernels, структуру 147/0, п'ять порівнянь calendarDate, API 7/0 і шість незалежних полів differential. Повний вибір має 45 довжин / 4244 символи, root 22470 bits, residual 0, total 1; SHA root/rank/word збігаються з незалежними references. Структура — 61.793 s / 235968 KiB; API — 61.359 s / 237544 KiB; обидва процеси в межах 240 s / 512 MiB. Цей gate окремий від семантичного приймання Stage 6/7.
+`metrics` і `branchTrace` призначені для спостереження. Рішення про продовження не залежить від них. Тести окремо перевіряють сліди обох контекстів та ізоляцію метрик. Для нативної перевірки очікувалася розбіжність з інклюзивною хронологічною відстанню `abs(t-c)+1`. Додавання латки 03 залежало від прийняття `DISCOVERY03`.
 
-## Етап 8 — Discovery 04 (закрито: CLOSED_EXPECTED_RED)
+### Етап 7 — PATCH03 (`CLOSED_PASS`)
 
-LegacyStoneMutation додає mutateStonesWrong, що послідовно змінює п'ять полів StoneState in-place. getStoneTableThroughLegacyBuilder зберігає seed у slot 1 і будує slots 2..46 через legacy mutator. makeDiscovery04Context проходить через прийнятий makePatch03Context, перевіряє лише status/phase та зберігає 46-рядкову таблицю. NormativeOracle залишається test-only; production-код його не імпортує. Stage 8 закрито як EXPECTED_RED: 46 рядків, 45 рядків розходяться з snapshot oracle, 224 різні поля; перший перехід має 4/5 розбіжностей. Native exit 1 очікуваний, runner exit 0, артефакт і маніфест перевірені. Stage 9 / Patch 04 — реалізовано окремий snapshot-адаптер; exact-head Native GREEN gate ще очікує перевірки.
+`Patch03Adapter` порівнює історичний результат із `abs(targetDay-calculationDay)`, за потреби замінює лише локальне значення й додає одиницю. Старі теги, вихід, `status`, `phase` і попередні маршрути збережено. `metrics` та `branchTrace` лишилися спостережними. Chapel 2.10.0 підтвердив 42/42 перевірок, 26 історичних розбіжностей і 16 контрольних збігів. Етап 6 зберіг точний результат `EXPECTED RED`. Коміт `9d12944f78bed5f667cc13c0a6f4de87cadc5901`, [запуск 47415289854](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/47415289854), артефакт `15884921306`.
 
+### Окрема перевірка інтеграції виробничого плетіння (`PASS`)
 
-## Етап 9 — Patch 04 (CLOSED_PASS)
+На тому самому коміті перевірено виробничі процедури з увімкненими перевірками, структуру (147 успіхів, 0 помилок), п’ять порівнянь `calendarDate`, API (7 успіхів, 0 помилок) і шість незалежно зіставлених полів. Для 45 довжин отримано слово з 4244 символів, кореневе число завдовжки 22470 біт, `residual=0`, `total=1`. Контрольні суми SHA кореня, рангу та слова збігаються з незалежними еталонами. Перевірка структури потребувала 61,793 с та 235968 КіБ, перевірка API — 61,359 с та 237544 КіБ. Обидва процеси вклалися в межі 240 с та 512 МіБ. Цю перевірку проведено окремо від семантичного приймання етапів 6 і 7.
 
-Patch04Adapter зберігає `mutateStonesWrong` і викликає його на окремій копії рядка. До виклику створюється snapshot; після нього всі п'ять полів результату перезаписуються формулами, що читають лише snapshot. Новий `getStoneTableThroughPatch04Builder` формує окрему виправлену таблицю на 46 рядків. Історичний `getStoneTableThroughLegacyBuilder` і `discovery04StoneTable` залишаються незмінними.
+### Етап 8 — DISCOVERY04 (`CLOSED_EXPECTED_RED`)
 
-`makePatch04Context` проходить через прийнятий Stage 8, перевіряє його status/phase і додає власну таблицю, межу, trace-подію та спостережну метрику. Metrics і branchTrace не беруть участі в семантичному рішенні. `NormativeOracle` залишається test-only і не імпортується production-кодом.
+`LegacyStoneMutation` додає `mutateStonesWrong`, що послідовно змінює п’ять полів `StoneState` на місці. `getStoneTableThroughLegacyBuilder` зберігає початковий стан у позиції 1 та будує позиції 2–46 старою процедурою. `makeDiscovery04Context` проходить через прийнятий `makePatch03Context`, перевіряє лише `status` та `phase` і зберігає 46 рядків. Виробничий код не імпортує тестового `NormativeOracle`.
 
-Приймання Stage 9: run 47496376142, Native job145600305896, Native step COMPLETED_SUCCESS; verify145600306135 SUCCESS. Exact source HEAD a2272b52cefea43f1e8301527291527f27440b8e/tree4861cb3a78e95e6cfa8f11aeb60d33364ef3eadc. Chapel2.10.0, 72 checks, Native exit0, runner0; artifact15921948645 SHA256 c6eb0593aa71d3e15359ce69e28523f9cb6115db8adb83cc66bf7725a46dc776, CRC/manifest7/7. Differential 46/46 rows, 230/230 fields, 0 mismatches; Stage8 scar preserved 45/224, row2=4/5. Stage1–8 regressions and canonical names lock passed. Run 47496376142 завершився COMPLETED/SUCCESS. Stage10 закрито як CLOSED_EXPECTED_RED на run47498620520; Native step та незалежний аудит прийняті. Overall run47498620520 лишається IN_PROGRESS лише на окремому research-only tail.
+З 46 рядків 45 розійшлися з еталоном, що використовує знімок. Усього відрізнялися 224 поля, з них 4/5 у першому переході. Нативна програма очікувано повернула 1, сценарій — 0. Перевірено артефакт і маніфест. На момент запису для етапу 9 створено окремий адаптер зі знімком. Підтвердження нативної перевірки точного коміту тоді ще очікувалося.
 
+### Етап 9 — PATCH04 (`CLOSED_PASS`)
 
-## Етап 10 — Discovery 05 (CLOSED_EXPECTED_RED)
+`Patch04Adapter` викликає збережену `mutateStonesWrong` на окремій копії рядка. Перед викликом створюється знімок. Після нього всі п’ять полів перезаписуються за формулами, які читають лише знімок. `getStoneTableThroughPatch04Builder` формує окрему виправлену таблицю на 46 рядків. Історичні `getStoneTableThroughLegacyBuilder` і `discovery04StoneTable` залишаються незмінними.
 
-Новий `LegacyHiddenDrops` зберігає коефіцієнти прихованих крапель у зворотному порядку та навмисно індексує їх без near/far-перекладача. `makeDiscovery05Context` проходить через прийнятий `makePatch04Context`, бере виправлену таблицю каменів Patch 04 і попередні лічильники з контекстів Stage 6–9, а потім зупиняється на окремій межі Stage 10. Фізичне зберігання семи значень лишається зворотним із відповідним accessor; це не виправляє помилку коефіцієнтів. `NormativeOracle` використовується тільки в тестах. Очікуваний результат: 6/7 розбіжностей та один центральний control на кожній із чотирьох пар. Stage 11 / Patch 05 не реалізовано.
+`makePatch04Context` проходить через прийнятий етап 8, перевіряє `status` та `phase` і додає власну таблицю, межу, подію трасування й метрику. Метрики та `branchTrace` не беруть участі у виборі результату. Виробничий код не імпортує `NormativeOracle`.
 
+[Запуск 47496376142](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/47496376142) завершився `COMPLETED/SUCCESS`. Нативне завдання `145600305896` пройшло крок `COMPLETED_SUCCESS`, завдання `verify` з ідентифікатором `145600306135` завершилося `SUCCESS`. Коміт `a2272b52cefea43f1e8301527291527f27440b8e`, дерево `4861cb3a78e95e6cfa8f11aeb60d33364ef3eadc`. Chapel 2.10.0 виконав 72 перевірки. Коди нативного процесу та сценарію нульові. Артефакт `15921948645` має SHA256 `c6eb0593aa71d3e15359ce69e28523f9cb6115db8adb83cc66bf7725a46dc776`. CRC та 7/7 записів маніфесту перевірено. Збіглися 46/46 рядків і 230/230 полів. На етапі 8 збереглися 45 рядків із 224 розбіжностями та 4/5 розбіжностей у другому рядку. Пройшли регресії етапів 1–8 та перевірка каталогу.
 
-## Етап 11 — Patch 05 (CI_QUEUED)
+Етап 10 закрито як `CLOSED_EXPECTED_RED` за [запуском 47498620520](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/47498620520). Нативний крок та незалежний аудит прийнято. На момент запису загальний статус `IN_PROGRESS` стосувався лише окремої дослідницької частини.
 
-`Patch05Adapter.coeffForHidden(k)` перекладає near-first індекс через `LEGACY_HIDDEN_COEFF_REVERSED[8-k]`. `makeHiddenPatched` використовує ті самі accepted WorkCounts та 46-рядкову таблицю Patch04, додає п'ять каменів через checksum, застосовує SAVE і сім кроків grind з `hiddenStoneKind`. `buildHiddenWithBackwardStorage` зберігає результати у слотах 8-k; accessor `hiddenByNearness` зберігає near-first семантику. `makePatch05Context` додає лише окремі status/phase, trace і metric. Stage10 `discovery05HiddenStorage` залишається незмінним як історичний scar. Очікується GREEN differential 28/28 та незалежний Python oracle; Stage1–10 regressions і canonical names lock обов'язкові. Stage12 не відкрито.
+### Етап 10 — DISCOVERY05 (`CLOSED_EXPECTED_RED`)
 
+`LegacyHiddenDrops` зберігає коефіцієнти прихованих крапель у зворотному порядку й навмисно читає їх без перерахунку позицій за близькістю. `makeDiscovery05Context` проходить через прийнятий `makePatch04Context`, бере його виправлену таблицю каменів і попередні лічильники з контекстів етапів 6–9. Потім зупиняється на окремій межі етапу 10. Сім значень фізично збережено у зворотному порядку. Відповідний засіб доступу до значень не виправляє помилки коефіцієнтів. `NormativeOracle` використовується лише в тестах. Для кожної з чотирьох пар очікувалося 6/7 розбіжностей та один центральний контрольний збіг. Латки 05 тоді ще не було.
 
-## Stage 11 — Patch 05 (CLOSED_PASS)
+### Етап 11 — PATCH05 (`CI_QUEUED`)
 
-`coeffForHidden(k)` reads `LEGACY_HIDDEN_COEFF_REVERSED[8-k]`; the patched outputs are stored separately in backward slots. The exact-head Native gate on HEAD `349395aa93c321598662b9a88ffdcdded03ebdd3` passed 140 checks, 28/28 normative patched values, and preserved the Stage10 scar (24 divergences / 4 controls). Independent Python differential, canonical names lock and production-oracle isolation passed. Artifact15924371432 SHA256 `350183c0af8c786c365cd514a940d1cc24048beb35577b51dafa88c09cd5909a`, ZIP CRC PASS, manifest7/7. The overall Native job remains in progress only on a separate research-only 4244 tail. Stage12 DISCOVERY06 is next; no Stage13 implementation is included here.
+`Patch05Adapter.coeffForHidden(k)` переводить індекс за близькістю у зворотну позицію `8-k` таблиць `LEGACY_HIDDEN_COEFF_REVERSED`. `makeHiddenPatched` використовує раніше прийняті лічильники `HiddenWorkCounts` і таблицю латки 04 на 46 рядків, додає контрольну суму п’яти каменів, застосовує `SAVE` і сім кроків перетирання з `hiddenStoneKind`. `buildHiddenWithBackwardStorage` зберігає результати на позиціях `8-k`. `hiddenByNearness` читає від найближчої краплі. `makePatch05Context` додає окремі `status`, `phase`, подію трасування й метрику. Історичне сховище `discovery05HiddenStorage` збережено без змін. Вимагали 28/28 збігів, незалежного еталона на Python, регресій етапів 1–10 та перевірки каталогу. Етап 12 тоді ще не відкривали.
 
+### Етап 11 — PATCH05 (`CLOSED_PASS`)
 
-## Stage 12 — Discovery 06 (CLOSED_EXPECTED_RED)
+На коміті `349395aa93c321598662b9a88ffdcdded03ebdd3` пройшли 140 нативних перевірок. Усі 28 виправлених значень збіглися з нормативними. Збереглися 24 розбіжності й 4 контрольні збіги етапу 10. Незалежне порівняння на Python, перевірка назв і перевірка ізоляції еталона пройшли успішно. Артефакт `15924371432` має SHA256 `350183c0af8c786c365cd514a940d1cc24048beb35577b51dafa88c09cd5909a`. Підтверджено CRC архіву та 7/7 записів маніфесту. На момент запису в нативному завданні ще тривала окрема дослідницька перевірка для 4244 днів. Далі передбачався етап 12 без реалізації етапу 13.
 
-Raw `legacyPrior` sees only visible `dropStore[i-back]`. The production proof is one valid probe i=2/back=1/slot1 containing corrected Patch05 hidden1. Three missing-history cases produce slots 0,-2,-6 with no value; no hidden fallback, `priorPatch`, or visible-drop grind is present. Expected gate: 3 EXPECTED_RED, 0 MATCH, independent Python audit, Stage1–11 regressions and canonical names lock.
+### Етап 12 — DISCOVERY06 (`CLOSED_EXPECTED_RED`)
 
+`legacyPrior` бачить лише видиме значення `dropStore[i-back]`. Виробнича проба для `i=2`, `back=1` у позиції 1 містить першу приховану краплю після виправлення латкою 05. У трьох випадках позиції 0, −2, −6 не містять значень. Звернення до прихованих крапель, `priorPatch` і перетирання видимих крапель на цьому етапі відсутні. Вимагали 3 результати `EXPECTED_RED` і 0 результатів `MATCH`, незалежний аудит на Python, регресії етапів 1–11 і перевірку каталогу.
 
-## Stage 13 — Patch 06 (NOT_STARTED)
+### Підготовка етапу 13 — PATCH06 (`NOT_STARTED`)
 
-The next contract must preserve the raw visible-only `legacyPrior` scar from Stage12 and add a separate corrected `priorPatch` route. The precise canonical contract must be recovered before implementation. No visible-drop grind or later-stage logic is included at this point.
+Перед реалізацією слід було відновити точний нормативний контракт, зберегти поведінку видимого сховища `legacyPrior` етапу 12 і додати окремий виправлений маршрут `priorPatch`. Перетирання видимих крапель та логіка подальших етапів тоді ще не входили до обсягу робіт.
 
+### Уточнення меж етапу 12 — DISCOVERY06 (`CLOSED_EXPECTED_RED`)
 
-## Stage 12 — Discovery 06 (CLOSED_EXPECTED_RED)
+[Запуск 47501792899](https://github.com/Sargon17-Green/Pastafarian-Calendar/actions/runs/47501792899) на коміті `19d5e0e065b4406914bfce56919484c7435b95d2` пройшов 54 перевірки. Для видимих позицій 1, 3, 43, 45 одержано значення, для 0, −2, −6 їх немає. Повний діапазон видимого сховища — 1…46. Нативний процес очікувано повернув 1, сценарій — 0. Підтверджено незалежний аудит на Python, незмінність каталогу, ізоляцію еталона, CRC архіву й 7/7 записів маніфесту. Артефакт `15924554846` має SHA256 `967cd8106fa3758cbfb223d53614ada4d888a4639e7ed5bb841b0aeddc0dab54`. Далі передбачався етап 13.
 
-Exact-head range-hardening run47501792899 on HEAD `19d5e0e065b4406914bfce56919484c7435b95d2` passed: 54 checks; valid prior slots1,3,43,45; missing slots0,-2,-6; Native1 expected, runner0; independent Python audit, canonical names lock, production-oracle isolation, ZIP CRC and manifest7/7 PASS. Artifact15924554846 SHA256 `967cd8106fa3758cbfb223d53614ada4d888a4639e7ed5bb841b0aeddc0dab54`. The helper's positive range is the full1..46 visible store. Stage13/Patch06 is next.
+### Етап 13 — PATCH06 (`IMPLEMENTED_CI_PENDING`)
 
-
-## Stage 13 — Patch 06 (IMPLEMENTED_CI_PENDING)
-
-Added a separate `priorPatch` adapter. For positive `slot=i-back`, it delegates to the unchanged full-range `legacyPrior`; for nonpositive slots it computes `hiddenK=1-slot` and reads `hiddenByNearness(hiddenStore, hiddenK)`. The real Patch06 dispatcher probes all seven hidden indices and a positive visible-history slot. Stage12's raw visible-only missing-history scar is retained unchanged. The gate covers 28 hidden mappings across four fixed day pairs, positive slots1,3,43,45, Stage1–12 regressions and an independent Python oracle. No visible-drop grind or later-stage logic is included.
+Додано окремий адаптер `priorPatch`. Для додатної позиції `slot=i-back` він делегує читання незмінному `legacyPrior` з повним діапазоном. Для інших позицій обчислює `hiddenK=1-slot` та читає `hiddenByNearness(hiddenStore, hiddenK)`. Диспетчер латки 06 перевіряє всі сім прихованих індексів і додатну видиму позицію. Старий маршрут етапу 12 не змінено. Перевірка охоплює 28 прихованих відповідностей на чотирьох фіксованих парах днів, видимі позиції 1, 3, 43, 45, регресії етапів 1–12 і незалежний еталон на Python. Перетирання видимих крапель і логіки подальших етапів тоді ще не додавали.

@@ -1,23 +1,23 @@
-# Stage 6 DISCOVERY03 — implementation delta
+# Stage 6 DISCOVERY03 — зміни реалізації
 
-This is the isolated Stage 6 delta, separate from the historical contract.
+Зміни Stage 6 ізольовано й описано окремо від історичного контракту.
 
-Added:
-- src/LegacyDistance.chpl: arbitrary-precision absolute difference between two Patch02 day tags.
-- test/stage06_discovery03_tests.chpl: real-route regression, route/metric isolation, 42 directed cases, expected-red marker.
-- test/stage06_discovery03_audit.py: independent Python integer oracle and reversal audit.
-- test/run_stage06_tests.sh: bounded Chapel compile/run, exact expected-exit verification, source and canonical-name evidence, manifest.
+Додані файли
+- src/LegacyDistance.chpl обчислює абсолютну різницю між двома тегами днів Patch02 з довільною точністю.
+- test/stage06_discovery03_tests.chpl перевіряє регресію справжнього маршруту, ізоляцію маршруту й метрик, 42 спрямовані випадки та маркер очікуваної хиби.
+- test/stage06_discovery03_audit.py містить незалежний цілочисельний еталон на Python і перевіряє зміну напрямку.
+- test/run_stage06_tests.sh обмежує компіляцію та виконання Chapel, перевіряє точний очікуваний код завершення, зберігає докази версії джерел і незмінності канонічних назв та маніфест.
 
-Changed:
-- src/MonsterBootstrap.chpl: new Stage 6 phase/status, context outputs, dispatcher, and makeDiscovery03Context. The new route uses two separately validated Patch02 contexts.
-- .github/workflows/canonical-names-lock.yml: exact-head Stage 6 expected-red Native gate and evidence artifact; documentation-only commits are excluded from this Native workflow.
-- DEVELOPMENT_STAGE.md: records Stage 6 in progress, Stage 5 still the last completed stage, and EXPECTED_RED as the intended repository state.
+Змінені файли
+- У src/MonsterBootstrap.chpl додано нові фазу й статус Stage 6, вихідні поля контексту, диспетчер та makeDiscovery03Context. Новий маршрут використовує два окремо перевірені контексти Patch02.
+- У .github/workflows/canonical-names-lock.yml додано нативну перевірку очікуваної хиби Stage 6 на точному коміті й артефакт доказів. Коміти лише зі змінами документації виключено з цього нативного процесу.
+- DEVELOPMENT_STAGE.md фіксує виконання Stage 6. Останній завершений етап — Stage 5, очікуваний стан репозиторію — EXPECTED_RED.
 
-Preserved:
-- LegacyDayTag, Patch02Adapter, all Stage 1–5 test files and runners, NormativeOracle, canonical names lock contents, and all previous route semantics.
-- No Patch03 code or chronological correction.
-- No main, merge, release, or publication.
+Збережені компоненти та обмеження
+- Збережено LegacyDayTag, Patch02Adapter, усі тестові файли й сценарії Stage 1–5, NormativeOracle, вміст файлу фіксації канонічних назв і семантику всіх попередніх маршрутів.
+- Код Patch03 і виправлення хронологічної відстані не додано.
+- Змін main, злиття, випуску чи публікації не було.
 
-Architecture constraint:
-- Production validates only predecessor status/phase. It does not read branchTrace or metrics for routing.
-- Stage 6 tests inspect calculation and target Patch02 traces/metrics independently as observational evidence.
+Архітектурне обмеження
+- Виробничий код перевіряє лише статус і фазу попередника. Для вибору маршруту не використовуються branchTrace чи метрики.
+- Тести Stage 6 незалежно перевіряють траси й метрики Patch02 для дня розрахунку та цільового дня як свідчення спостереженої поведінки.

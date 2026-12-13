@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Research-only exact lexicographic rank/unrank with persistent transfer states.
+"""Дослідницьке точне лексикографічне ранжування та відновлення за рангом зі збереженням станів переходу.
 
-All calculation uses earlier independent transfer theorem; no Chapel production imports.
-This reduces repeated baseline recomputation, NOT the candidate-probe asymptotic
-bound. A full year runtime bound is deliberately not claimed here.
+Усі обчислення спираються на попередню незалежну теорему переходів без імпорту виробничих модулів Chapel.
+Це зменшує кількість повторних базових обчислень, зберігаючи асимптотичну межу
+перевірки кандидатів. Межу часу роботи для повного року тут не встановлено.
 """
 from collections import Counter
 from itertools import product
@@ -16,7 +16,7 @@ from weaving_prefix_transfer import count_prefix
 class IncrementalWeaving:
     def __init__(self, lengths):
         if not lengths or any(type(x) is not int or x <= 0 for x in lengths):
-            raise ValueError('lengths must be nonempty positive integers')
+            raise ValueError('Потрібна непорожня послідовність додатних цілих довжин')
         self.lengths = tuple(lengths)
         self.m = len(lengths)
         self.n = sum(lengths)
@@ -38,14 +38,14 @@ class IncrementalWeaving:
         self.total = sum(self.states[self.m])
 
     def probe(self, candidate):
-        """Return exact continuation count with only one temporary DP vector."""
+        """Повертає точну кількість продовжень з одним тимчасовим вектором динамічного програмування."""
         if not isinstance(candidate, int) or not 1 <= candidate <= self.m:
-            raise ValueError('candidate outside month alphabet')
+            raise ValueError('Кандидат поза абеткою місяців')
         left = self.lengths[candidate-1] - self.used[candidate]
         if (not left or candidate > self.opened + 1 or
                 (left == 1 and candidate != self.closed + 1)):
             return 0
-        # Prefix containing no letters beyond month 1 has the same DP base.
+        # Для префікса без літер після місяця 1 початкова умова динамічного програмування та сама.
         start = max(2, candidate)
         base = self.states[start - 1]
         for j in range(start, self.m + 1):
@@ -54,9 +54,9 @@ class IncrementalWeaving:
         return sum(base)
 
     def take(self, candidate, count):
-        """Rebuild only changed suffix in-place; memory O(m*N) bigint slots."""
+        """Перебудовуємо на місці лише змінений суфікс. Пам’ять O(m*N) комірок bigint."""
         if not 0 < count <= self.total:
-            raise ValueError('zero/invalid candidate count')
+            raise ValueError('Нульова або хибна кількість кандидатів')
         start = max(2, candidate)
         base = self.states[start-1]
         for j in range(start, self.m + 1):
@@ -78,7 +78,7 @@ class IncrementalWeaving:
 def incremental_rank(lengths, word):
     s = IncrementalWeaving(lengths)
     if len(word) != s.n or Counter(word) != Counter(dict(enumerate(lengths, 1))):
-        raise ValueError('wrong word length or multiplicity')
+        raise ValueError('Хибна довжина слова чи кратність')
     rank = 0
     for symbol in word:
         for c in range(1, symbol + 1):
@@ -94,7 +94,7 @@ def incremental_rank(lengths, word):
 def incremental_unrank(lengths, rank):
     s = IncrementalWeaving(lengths)
     if not isinstance(rank, int) or not 0 <= rank < s.total:
-        raise ValueError('rank outside valid range')
+        raise ValueError('Ранг поза допустимими межами')
     word = []
     for _ in range(s.n):
         for c in range(1, s.m + 1):
@@ -106,14 +106,14 @@ def incremental_unrank(lengths, rank):
                 word.append(c)
                 break
         else:
-            raise AssertionError('no legal next symbol')
+            raise AssertionError('Немає допустимого наступного символу')
     assert rank == 0 and s.total == 1
     return tuple(word)
 
 
 def test_finite():
-    # The independent brute force oracle generates complete permutations and
-    # filters first/last occurrence ordering; it uses no transfer recurrence.
+    # Незалежний еталон повного перебору утворює повні перестановки й відбирає їх за порядком
+    # перших і останніх появ без рекурентного обчислення переходів.
     from weaving_small_exact_oracle import brute_words, poset_oracle
     cases = [p for m in range(1, 5) for p in product(range(1, 5), repeat=m)
              if sum(p) <= 8]
@@ -151,7 +151,7 @@ def test_finite():
 
 
 def test_large_bounded_probe():
-    """Only bounded root/first-symbol profiling, not whole-year rank/unrank."""
+    """Вимірюємо лише корінь і перший символ. Ранжування й відновлення за рангом за весь рік не вимірюємо."""
     from weaving_reachability_oracle import MONTH_LENGTHS
     from resource import getrusage, RUSAGE_SELF
     from hashlib import sha256

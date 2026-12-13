@@ -165,7 +165,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify canonical names lock
+      - name: Перевірити незмінність канонічних назв
         shell: bash
         run: |
           set -euo pipefail
@@ -173,23 +173,23 @@ jobs:
             [ -n "$expected" ] || continue
             actual="$(git cat-file blob "HEAD:$path" | sha256sum | cut -d' ' -f1)"
             if [ "$actual" != "$expected" ]; then
-              echo "::error file=$path::Canonical name lock mismatch"
+              echo "::error file=$path::Канонічна назва не відповідає зафіксованій контрольній сумі"
               exit 1
             fi
           done < CANONICAL_NAMES_LOCK.sha256
   native-stage01:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    # Earlier Python audits import branch-local modules; keep their bytecode out of the checkout.
+    # Попередні перевірки Python імпортують модулі цієї гілки. Не записуємо їхній байткод у робочу копію.
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
-      - name: Checkout exact branch commit
+      - name: Отримати вказаний коміт гілки
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Verify fresh checkout is clean before generated workflow evidence
+      - name: Перевірити чистоту робочої копії до створення доказів
         shell: bash
         run: |
           set -euo pipefail
@@ -198,39 +198,51 @@ jobs:
           test -z "$(git status --porcelain)"
           echo 'INITIAL_CHECKOUT_CLEAN=PASS'
 
-      - name: Verify isolated weaving production integration diff
+      - name: Перевірити ізольовані зміни інтеграції виробничого плетіння
         if: github.sha == '9d12944f78bed5f667cc13c0a6f4de87cadc5901'
         shell: bash
         run: python3 test/weaving_production_static_gate.py
 
-      - name: Verify accepted production weaving integration remains unchanged
+      - name: Перевірити незмінність прийнятої інтеграції виробничого плетіння
         if: github.sha != '9d12944f78bed5f667cc13c0a6f4de87cadc5901' && (github.ref == 'refs/heads/Chapel+Українська-мова' || github.event_name == 'pull_request')
         shell: bash
         run: |
           set -euo pipefail
           integration='9d12944f78bed5f667cc13c0a6f4de87cadc5901'
           git merge-base --is-ancestor "$integration" HEAD
-          git diff --quiet "$integration" HEAD -- \
+          # Історичний і локалізований входи мають окремі обов’язкові контрольні суми.
+          languageBase=765503bcdc4d4d4194c410be8424ef55a45d362f
+          git merge-base --is-ancestor "$languageBase" HEAD
+          test "$(git rev-parse "$languageBase:src")" = 716a5bddc8154fea2a550a26b7f67cdddade9dde
+          test "$(git rev-parse HEAD:src)" = 0c5e7fecb79261ed4606852577c914aafc953691
+          git diff --quiet "$integration" "$languageBase" -- \
             src/NormativeOracle.chpl \
             test/weaving_production_reference.json \
             test/weaving_production_integration_evidence.py \
             test/weaving_production_static_gate.py \
             test/year_boundary_probe.chpl \
             test/run_year_boundary_probe.sh
-          actual="$(sha256sum src/NormativeOracle.chpl | cut -d' ' -f1)"
+          actual="$(git cat-file blob "$languageBase:src/NormativeOracle.chpl" | sha256sum | cut -d' ' -f1)"
           test "$actual" = '0b448af85f9d15f023884fe01cce8e68d10a19929ae8fcfab1e6a6d96f06c250'
+          test "$(git rev-parse HEAD:src/NormativeOracle.chpl)" = f48d82e49c1161393c1f221f7731f38b1d921272
+          test "$(git rev-parse HEAD:test/weaving_production_reference.json)" = 2b3a389b3782013a8778168aa376bdc8f6252358
+          test "$(git rev-parse HEAD:test/weaving_production_integration_evidence.py)" = b4d7b5f5d9e51d4d7841b8418e48853c3727daec
+          test "$(git rev-parse HEAD:test/weaving_production_static_gate.py)" = 7cb0605856b46e9cc4e218481e5d26c26f7ed5ac
+          test "$(git rev-parse HEAD:test/year_boundary_probe.chpl)" = d9438537d7292fc32bef6338a77c7d102f239400
+          test "$(git rev-parse HEAD:test/run_year_boundary_probe.sh)" = c9e6d07a845671849b5e0a502a488f85dea55405
+          test "$(sha256sum src/NormativeOracle.chpl | cut -d' ' -f1)" = d68e0af8b9cd3bedb1837af0900dbf0a018bdaf3ddc5297718b582f1511f1bd3
           echo 'WEAVING_PRODUCTION_INTEGRATION_PRESERVED=PASS'
 
-      - name: Download and verify Chapel 2.10.0 package
+      - name: Завантажити й перевірити пакет Chapel 2.10.0
         shell: bash
         env:
           CHAPEL_RELEASE_READ_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           package='chapel-2.10.0-1.ubuntu24.amd64.deb'
-          # Authenticate the release-metadata request to avoid anonymous API
-          # rate limits on shared GitHub-hosted runner IPs. The package still
-          # must match the publisher's SHA-256 digest before installation.
+          # Підтверджуємо повноваження під час запиту метаданих випуску, щоб уникнути
+          # обмежень анонімних запитів до API зі спільних IP-адрес виконавців GitHub.
+          # Перед установленням перевіряємо пакет за опублікованою сумою SHA-256.
           curl --fail --location --silent --show-error --retry 3 \
             --header "Authorization: Bearer ${CHAPEL_RELEASE_READ_TOKEN}" \
             --header 'Accept: application/vnd.github+json' \
@@ -243,14 +255,14 @@ jobs:
           name = 'chapel-2.10.0-1.ubuntu24.amd64.deb'
           matches = [asset for asset in data.get('assets', []) if asset.get('name') == name]
           if len(matches) != 1:
-              raise SystemExit('Expected exactly one Chapel package asset')
+              raise SystemExit('Випуск має містити рівно один відповідний пакет Chapel')
           asset = matches[0]
           digest = asset.get('digest') or ''
           url = asset.get('browser_download_url') or ''
           if not digest.startswith('sha256:') or len(digest) != 71:
-              raise SystemExit('Missing or invalid published SHA-256 digest')
+              raise SystemExit('Опублікована контрольна сума SHA-256 відсутня або некоректна')
           if not url.startswith('https://github.com/chapel-lang/chapel/releases/download/2.10.0/'):
-              raise SystemExit('Unexpected Chapel release download location')
+              raise SystemExit('Неочікувана адреса завантаження випуску Chapel')
           Path('chapel-package-url.txt').write_text(url, encoding='utf-8')
           Path('chapel-package-sha256.txt').write_text(digest[7:], encoding='ascii')
           PY
@@ -261,7 +273,7 @@ jobs:
           sudo apt-get install -y "./$package"
           chpl --version
 
-      - name: Execute Stage 1 using native Chapel
+      - name: Виконати етап 1 у нативному середовищі Chapel
         shell: bash
         run: |
           set -euo pipefail
@@ -269,7 +281,7 @@ jobs:
           bash test/run_stage01_tests.sh 2>&1 | tee -a chapel-stage01-native.log
           grep -Fxq 'STAGE_01_RESULT=PASS' chapel-stage01-native.log
 
-      - name: Execute Stage 2 discovery using native Chapel
+      - name: Виконати дослідження етапу 2 у нативному середовищі Chapel
         shell: bash
         run: |
           set -euo pipefail
@@ -277,7 +289,7 @@ jobs:
           bash test/run_stage02_tests.sh 2>&1 | tee -a chapel-stage02-native.log
           grep -Fxq 'STAGE_02_DISCOVERY_01_RESULT=PASS' chapel-stage02-native.log
 
-      - name: Execute Stage 3 patch 01 using native Chapel
+      - name: Виконати етап 3 Patch 01 у нативному середовищі Chapel
         shell: bash
         run: |
           set -euo pipefail
@@ -285,7 +297,7 @@ jobs:
           bash test/run_stage03_tests.sh 2>&1 | tee -a chapel-stage03-native.log
           grep -Fxq 'STAGE_03_PATCH_01_RESULT=PASS' chapel-stage03-native.log
 
-      - name: Execute Stage 4 discovery 02 using native Chapel
+      - name: Виконати етап 4 Discovery 02 у нативному середовищі Chapel
         shell: bash
         run: |
           set -euo pipefail
@@ -293,7 +305,7 @@ jobs:
           bash test/run_stage04_tests.sh 2>&1 | tee -a chapel-stage04-native.log
           grep -Fxq 'STAGE_04_DISCOVERY_02_RESULT=PASS' chapel-stage04-native.log
 
-      - name: Execute Stage 5 patch 02 using native Chapel
+      - name: Виконати етап 5 Patch 02 у нативному середовищі Chapel
         shell: bash
         run: |
           set -euo pipefail
@@ -301,7 +313,7 @@ jobs:
           bash test/run_stage05_tests.sh 2>&1 | tee -a chapel-stage05-native.log
           grep -Fxq 'STAGE_05_PATCH_02_RESULT=PASS' chapel-stage05-native.log
 
-      - name: Execute Stage 6 Discovery 03 expected-red Native regression
+      - name: Виконати етап 6 Discovery 03 — нативна регресійна перевірка очікуваної помилки
         shell: bash
         run: |
           set -euo pipefail
@@ -309,7 +321,7 @@ jobs:
           bash test/run_stage06_tests.sh 2>&1 | tee -a chapel-stage06-native.log
           grep -Fxq 'STAGE_06_NATIVE_GATE=PASS_EXPECTED_RED' chapel-stage06-native.log
 
-      - name: Retain Stage 6 expected-red evidence even on failure
+      - name: Зберегти докази очікуваної помилки етапу 6 навіть у разі помилки
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -320,7 +332,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Execute Stage 7 Patch 03 Native regression
+      - name: Виконати етап 7 Patch 03 — нативна регресійна перевірка
         shell: bash
         run: |
           set -euo pipefail
@@ -328,7 +340,7 @@ jobs:
           bash test/run_stage07_tests.sh 2>&1 | tee -a chapel-stage07-native.log
           grep -Fxq 'STAGE_07_NATIVE_GATE=PASS' chapel-stage07-native.log
 
-      - name: Retain Stage 7 evidence even on failure
+      - name: Зберегти докази етапу 7 навіть у разі помилки
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -339,7 +351,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Execute Stage 8 Discovery 04 expected-red Native regression
+      - name: Виконати етап 8 Discovery 04 — нативна регресійна перевірка очікуваної помилки
         shell: bash
         run: |
           set -euo pipefail
@@ -347,7 +359,7 @@ jobs:
           bash test/run_stage08_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage08-native.log"
           grep -Fxq 'STAGE_08_NATIVE_GATE=PASS_EXPECTED_RED' "$RUNNER_TEMP/chapel-stage08-native.log"
 
-      - name: Retain Stage 8 expected-red evidence even on failure
+      - name: Зберегти докази очікуваної помилки етапу 8 навіть у разі помилки
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -358,7 +370,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Execute Stage 9 Patch 04 Native GREEN differential
+      - name: Виконати етап 9 Patch 04 — нативна диференціальна перевірка виправлення
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -367,7 +379,7 @@ jobs:
           bash test/run_stage09_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage09-native.log"
           grep -Fxq 'STAGE_09_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage09-native.log"
 
-      - name: Retain Stage 9 Patch 04 Native evidence even on failure
+      - name: Зберегти докази етапу 9 Patch 04 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -378,7 +390,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Execute Stage 10 Discovery 05 expected-red Native regression
+      - name: Виконати етап 10 Discovery 05 — нативна регресійна перевірка очікуваної помилки
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -387,7 +399,7 @@ jobs:
           bash test/run_stage10_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage10-native.log"
           grep -Fxq 'STAGE_10_NATIVE_GATE=PASS_EXPECTED_RED' "$RUNNER_TEMP/chapel-stage10-native.log"
 
-      - name: Retain Stage 10 expected-red evidence even on failure
+      - name: Зберегти докази очікуваної помилки етапу 10 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -398,7 +410,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Execute Stage 11 Patch 05 Native GREEN differential
+      - name: Виконати етап 11 Patch 05 — нативна диференціальна перевірка виправлення
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -407,7 +419,7 @@ jobs:
           bash test/run_stage11_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage11-native.log"
           grep -Fxq 'STAGE_11_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage11-native.log"
 
-      - name: Retain Stage 11 Native evidence even on failure
+      - name: Зберегти докази етапу 11 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -418,7 +430,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Execute Stage 12 Discovery 06 expected-red Native regression
+      - name: Виконати етап 12 Discovery 06 — нативна регресійна перевірка очікуваної помилки
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -427,7 +439,7 @@ jobs:
           bash test/run_stage12_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage12-native.log"
           grep -Fxq 'STAGE_12_NATIVE_GATE=PASS_EXPECTED_RED' "$RUNNER_TEMP/chapel-stage12-native.log"
 
-      - name: Retain Stage 12 expected-red evidence even on failure
+      - name: Зберегти докази очікуваної помилки етапу 12 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -438,7 +450,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Execute Stage 13 Patch 06 Native GREEN differential
+      - name: Виконати етап 13 Patch 06 — нативна диференціальна перевірка виправлення
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -447,7 +459,7 @@ jobs:
           bash test/run_stage13_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage13-native.log"
           grep -Fxq 'STAGE_13_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage13-native.log"
 
-      - name: Retain Stage 13 Patch 06 evidence even on failure
+      - name: Зберегти докази етапу 13 Patch 06 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -459,7 +471,7 @@ jobs:
           retention-days: 30
 
 
-      - name: Execute Stage 14 Discovery 07 Native expected-red
+      - name: Виконати етап 14 Discovery 07 — нативна перевірка очікуваної помилки
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -468,7 +480,7 @@ jobs:
           bash test/run_stage14_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage14-native.log"
           grep -Fxq 'STAGE_14_NATIVE_GATE=PASS_EXPECTED_RED' "$RUNNER_TEMP/chapel-stage14-native.log"
 
-      - name: Retain Stage 14 Discovery 07 evidence even on failure
+      - name: Зберегти докази етапу 14 Discovery 07 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -480,7 +492,7 @@ jobs:
           retention-days: 30
 
 
-      - name: Execute Stage 15 Patch 07 Native GREEN differential
+      - name: Виконати етап 15 Patch 07 — нативна диференціальна перевірка виправлення
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -489,7 +501,7 @@ jobs:
           bash test/run_stage15_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage15-native.log"
           grep -Fxq 'STAGE_15_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage15-native.log"
 
-      - name: Retain Stage 15 Patch 07 evidence even on failure
+      - name: Зберегти докази етапу 15 Patch 07 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -501,7 +513,7 @@ jobs:
           retention-days: 30
 
 
-      - name: Execute Stage 16 Discovery 08 Native expected-red
+      - name: Виконати етап 16 Discovery 08 — нативна перевірка очікуваної помилки
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -510,7 +522,7 @@ jobs:
           bash test/run_stage16_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage16-native.log"
           grep -Fxq 'STAGE_16_NATIVE_GATE=PASS_EXPECTED_RED' "$RUNNER_TEMP/chapel-stage16-native.log"
 
-      - name: Retain Stage 16 Discovery 08 evidence even on failure
+      - name: Зберегти докази етапу 16 Discovery 08 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -522,7 +534,7 @@ jobs:
           retention-days: 30
 
 
-      - name: Execute Stage 17 Patch 08 Native GREEN differential
+      - name: Виконати етап 17 Patch 08 — нативна диференціальна перевірка виправлення
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -531,7 +543,7 @@ jobs:
           bash test/run_stage17_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage17-native.log"
           grep -Fxq 'STAGE_17_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage17-native.log"
 
-      - name: Retain Stage 17 Patch 08 evidence even on failure
+      - name: Зберегти докази етапу 17 Patch 08 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -542,7 +554,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Execute Stage 18 Discovery 09 Native expected-red
+      - name: Виконати етап 18 Discovery 09 — нативна перевірка очікуваної помилки
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -551,7 +563,7 @@ jobs:
           bash test/run_stage18_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage18-native.log"
           grep -Fxq 'STAGE_18_NATIVE_GATE=PASS_EXPECTED_RED' "$RUNNER_TEMP/chapel-stage18-native.log"
 
-      - name: Retain Stage 18 Discovery 09 evidence even on failure
+      - name: Зберегти докази етапу 18 Discovery 09 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -561,7 +573,7 @@ jobs:
             ${{ runner.temp }}/chapel-stage18-evidence/
           if-no-files-found: warn
           retention-days: 30
-      - name: Execute Stage 19 Patch 09 Native GREEN differential
+      - name: Виконати етап 19 Patch 09 — нативна диференціальна перевірка виправлення
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -570,7 +582,7 @@ jobs:
           bash test/run_stage19_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage19-native.log"
           grep -Fxq 'STAGE_19_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage19-native.log"
 
-      - name: Retain Stage 19 Patch09 evidence even on failure
+      - name: Зберегти докази етапу 19 Patch09 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -581,7 +593,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Execute Stage 20 Discovery 10 Native EXPECTED RED differential
+      - name: Виконати етап 20 Discovery 10 — нативна диференціальна перевірка очікуваної помилки
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -590,7 +602,7 @@ jobs:
           bash test/run_stage20_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage20-native.log"
           grep -Fxq 'STAGE_20_NATIVE_GATE=PASS_EXPECTED_RED' "$RUNNER_TEMP/chapel-stage20-native.log"
 
-      - name: Retain Stage 20 Discovery10 evidence even on failure
+      - name: Зберегти докази етапу 20 Discovery10 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -600,7 +612,7 @@ jobs:
             ${{ runner.temp }}/chapel-stage20-evidence/
           if-no-files-found: warn
           retention-days: 30
-      - name: Execute Stage 21 Patch10 Native GREEN differential
+      - name: Виконати етап 21 Patch10 — нативна диференціальна перевірка виправлення
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -609,7 +621,7 @@ jobs:
           bash test/run_stage21_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage21-native.log"
           grep -Fxq 'STAGE_21_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage21-native.log"
 
-      - name: Retain Stage 21 Patch10 evidence even on failure
+      - name: Зберегти докази етапу 21 Patch10 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -619,7 +631,7 @@ jobs:
             ${{ runner.temp }}/chapel-stage21-evidence/
           if-no-files-found: warn
           retention-days: 30
-      - name: Execute Stage 22 Discovery11 Native EXPECTED RED differential
+      - name: Виконати етап 22 Discovery11 — нативна диференціальна перевірка очікуваної помилки
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -628,7 +640,7 @@ jobs:
           bash test/run_stage22_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage22-native.log"
           grep -Fxq 'STAGE_22_NATIVE_GATE=PASS_EXPECTED_RED' "$RUNNER_TEMP/chapel-stage22-native.log"
 
-      - name: Retain Stage 22 Discovery11 evidence even on failure
+      - name: Зберегти докази етапу 22 Discovery11 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -638,7 +650,7 @@ jobs:
             ${{ runner.temp }}/chapel-stage22-evidence/
           if-no-files-found: warn
           retention-days: 30
-      - name: Execute Stage 23 Patch11 Native GREEN differential
+      - name: Виконати етап 23 Patch11 — нативна диференціальна перевірка виправлення
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -647,7 +659,7 @@ jobs:
           bash test/run_stage23_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage23-native.log"
           grep -Fxq 'STAGE_23_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage23-native.log"
 
-      - name: Retain Stage 23 Patch11 evidence even on failure
+      - name: Зберегти докази етапу 23 Patch11 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -658,7 +670,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Execute Stage 24 Discovery12 Native EXPECTED_RED differential
+      - name: Виконати етап 24 Discovery12 — нативна диференціальна перевірка очікуваної помилки
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -667,7 +679,7 @@ jobs:
           bash test/run_stage24_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage24-native.log"
           grep -Fxq 'STAGE_24_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage24-native.log"
 
-      - name: Retain Stage 24 Discovery12 evidence even on failure
+      - name: Зберегти докази етапу 24 Discovery12 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -678,7 +690,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Execute Stage 25 Patch12 Native GREEN differential
+      - name: Виконати етап 25 Patch12 — нативна диференціальна перевірка виправлення
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -687,7 +699,7 @@ jobs:
           bash test/run_stage25_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage25-native.log"
           grep -Fxq 'STAGE_25_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage25-native.log"
 
-      - name: Retain Stage 25 Patch12 evidence even on failure
+      - name: Зберегти докази етапу 25 Patch12 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -698,7 +710,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Execute Stage 26 Discovery13 Native EXPECTED_RED differential
+      - name: Виконати етап 26 Discovery13 — нативна диференціальна перевірка очікуваної помилки
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -707,7 +719,7 @@ jobs:
           bash test/run_stage26_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage26-native.log"
           grep -Fxq 'STAGE_26_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage26-native.log"
 
-      - name: Retain Stage 26 Discovery13 evidence even on failure
+      - name: Зберегти докази етапу 26 Discovery13 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -718,7 +730,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Execute Stage 27 Patch13 Native GREEN differential
+      - name: Виконати етап 27 Patch13 — нативна диференціальна перевірка виправлення
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -727,7 +739,7 @@ jobs:
           bash test/run_stage27_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage27-native.log"
           grep -Fxq 'STAGE_27_NATIVE_GATE=PASS' "$RUNNER_TEMP/chapel-stage27-native.log"
 
-      - name: Retain Stage 27 Patch13 evidence even on failure
+      - name: Зберегти докази етапу 27 Patch13 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -738,7 +750,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Execute Stage 28 Discovery14 expected-red Native regression
+      - name: Виконати етап 28 Discovery14 — нативна регресійна перевірка очікуваної помилки
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -747,7 +759,7 @@ jobs:
           bash test/run_stage28_tests.sh 2>&1 | tee -a "$RUNNER_TEMP/chapel-stage28-native.log"
           grep -Fxq 'STAGE_28_NATIVE_GATE=PASS_EXPECTED_RED' "$RUNNER_TEMP/chapel-stage28-native.log"
 
-      - name: Retain Stage 28 Discovery14 evidence even on failure
+      - name: Зберегти докази етапу 28 Discovery14 навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -758,7 +770,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Execute Виконати етап 29 Patch14 — нативна диференціальна перевірка
+      - name: Виконати етап 29 Patch14 — нативна диференціальна перевірка
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -943,7 +955,7 @@ jobs:
           retention-days: 30
 
 
-      - name: Bounded independent Discovery 03 research probe (not Stage 6 acceptance)
+      - name: Провести обмежене незалежне дослідження Discovery 03 без прийняття етапу 6
         shell: bash
         run: |
           set -euo pipefail
@@ -951,7 +963,7 @@ jobs:
           bash test/run_discovery03_probe.sh 2>&1 | tee -a chapel-discovery03-probe-native.log
           grep -Fxq 'DISCOVERY03_PROBE_RESULT=NO_WITNESS_IN_TESTED_FAMILIES' chapel-discovery03-probe-native.log
 
-      - name: Retain Discovery 03 research evidence even on failure
+      - name: Зберегти докази дослідження Discovery 03 навіть у разі помилки
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -960,7 +972,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Normative counter cache-reconfiguration diagnostics (not a Legacy Stage 6 claim)
+      - name: Перевірити переналаштування кешу нормативного лічильника без висновку про історичний дефект етапу 6
         shell: bash
         run: |
           set -euo pipefail
@@ -969,7 +981,7 @@ jobs:
           grep -Fxq 'BOUNDED_COMPOSITION_CACHE_REUSE_FIXED=PASS' chapel-normative-counter-cache-diagnostic.log
           grep -Fxq 'CUTLET_PARTITION_CACHE_REUSE_FIXED=PASS' chapel-normative-counter-cache-diagnostic.log
 
-      - name: Retain normative counter cache diagnostic evidence
+      - name: Зберегти докази перевірки кешу нормативного лічильника
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -978,7 +990,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Bounded Native Chapel polynomial weaving feasibility (research only)
+      - name: Дослідити здійсненність поліноміального плетіння в Chapel за обмежених ресурсів
         shell: bash
         run: |
           set -euo pipefail
@@ -986,7 +998,7 @@ jobs:
           python3 test/weaving_native_polynomial_gate.py 2>&1 | tee -a chapel-weaving-native-poly.log
           grep -Fxq 'WEAVING_NATIVE_POLY_RESULT=PASS' chapel-weaving-native-poly.log
 
-      - name: Finite Native Chapel prefix rank/unrank oracle (research only)
+      - name: Дослідити скінченний нативний еталон рангу префікса та відновлення за рангом у Chapel
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -995,7 +1007,7 @@ jobs:
           python3 test/weaving_native_prefix_rank_gate.py 2>&1 | tee -a chapel-weaving-native-prefix.log
           grep -Fxq 'WEAVING_NATIVE_PREFIX_RESULT=PASS' chapel-weaving-native-prefix.log
 
-      - name: Retain Native prefix-rank research evidence even on failure
+      - name: Зберегти докази нативного дослідження рангу префікса навіть у разі помилки
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -1004,7 +1016,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Retain Native polynomial feasibility evidence even on failure
+      - name: Зберегти докази нативної перевірки поліноміального методу навіть у разі помилки
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -1013,7 +1025,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Native median evidence contract static self-test (NOT Native 4244)
+      - name: Перевірити статично контракт доказів нативної медіани без запуску для 4244 позицій
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -1022,7 +1034,7 @@ jobs:
           grep -Fxq 'NATIVE_MEDIAN_EVIDENCE_SELFTEST_RESULT=PASS' chapel-native-median-evidence-selftest.log
           grep -Fxq 'NATIVE_MEDIAN_EVIDENCE_NATIVE_4244=NOT_TESTED' chapel-native-median-evidence-selftest.log
 
-      - name: Retain native median evidence contract self-test
+      - name: Зберегти результат самоперевірки контракту доказів нативної медіани
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -1031,7 +1043,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Bounded Native Chapel reverse-adjoint finite research (NOT median 4244)
+      - name: Дослідити зворотний спряжений прохід у Chapel на скінченних випадках за обмежених ресурсів без медіани для 4244 позицій
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -1048,7 +1060,7 @@ jobs:
           grep -Fxq 'NATIVE_ADJOINT_FINITE_RESULT=PASS' chapel-native-adjoint-gate.log
           grep -Fxq 'NATIVE_ADJOINT_4244=NOT_TESTED' chapel-native-adjoint-gate.log
 
-      - name: Retain Native reverse-adjoint finite research evidence
+      - name: Зберегти докази нативного дослідження зворотного спряженого проходу
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -1060,7 +1072,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Bounded two-process Native 4244 median research (NOT Stage 6)
+      - name: Дослідити медіану для 4244 позицій у двох нативних процесах за обмежених ресурсів поза етапом 6
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -1071,7 +1083,7 @@ jobs:
             --outdir chapel-native-4244-evidence \
             | tee chapel-native-4244-runner.log
 
-      - name: Retain bounded Native 4244 attempt, including incomplete evidence
+      - name: Зберегти результати обмеженої нативної спроби для 4244 позицій включно з неповними доказами
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -1082,13 +1094,13 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Set up independent GMP Python for branch-only nonmedian QA
+      - name: Налаштувати незалежну перевірку GMP у Python для немедіанних рангів лише в цій гілці
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Native nonmedian 4244 near-neighbor research (NOT Stage 6)
+      - name: Дослідити сусідні немедіанні ранги для 4244 позицій у нативному середовищі поза етапом 6
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -1103,7 +1115,7 @@ jobs:
             | tee chapel-native-nonmedian-runner.log
           grep -Fxq 'NATIVE_NONMEDIAN_RESULT=PASS_RESEARCH_ONLY' chapel-native-nonmedian-runner.log
 
-      - name: Retain nonmedian 4244 research and incomplete evidence
+      - name: Зберегти дослідження немедіанних рангів для 4244 позицій включно з неповними доказами
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -1115,14 +1127,14 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Source-fresh Year 5000 normative rank selection bridge (research only)
+      - name: Дослідити перехід до нормативного вибору рангу року 5000 на свіжій збірці
         run: |
           python3 test/weaving_canonical_rank_bridge.py --self-test | tee chapel-canonical-rank-selftest.log
           grep -Fxq 'CANONICAL_BRIDGE_SELFTEST_RESULT=PASS' chapel-canonical-rank-selftest.log
           python3 test/weaving_canonical_rank_bridge.py --source-sha="$(git rev-parse HEAD)" --outdir chapel-canonical-rank-evidence | tee chapel-canonical-rank-bridge.log
           grep -Fxq 'CANONICAL_RANK_BRIDGE_RESULT=PASS_RESEARCH_ONLY' chapel-canonical-rank-bridge.log
 
-      - name: Retain Year 5000 normative rank bridge evidence
+      - name: Зберегти докази переходу до нормативного вибору рангу року 5000
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -1133,7 +1145,7 @@ jobs:
             chapel-canonical-rank-evidence/
           if-no-files-found: warn
 
-      - name: Bounded Native 4244 canonical selected-rank research (NOT Stage 6)
+      - name: Дослідити нативний вибір канонічного рангу для 4244 позицій за обмежених ресурсів поза етапом 6
         if: github.ref == 'refs/heads/Chapel+Українська-мова'
         shell: bash
         run: |
@@ -1149,7 +1161,7 @@ jobs:
             | tee chapel-native-selected-rank-runner.log
           grep -Fxq 'NATIVE_SELECTED_RESULT=PASS_RESEARCH_ONLY' chapel-native-selected-rank-runner.log
 
-      - name: Retain Native selected-rank research evidence even on failure
+      - name: Зберегти докази нативного дослідження вибраного рангу навіть у разі помилки
         if: always() && github.ref == 'refs/heads/Chapel+Українська-мова'
         uses: actions/upload-artifact@v4
         with:
@@ -1161,7 +1173,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Independent GateOracle year-boundary and calendarDate decomposition probe
+      - name: Незалежно перевірити межі року в GateOracle і розкладання дати calendarDate
         if: github.sha == '9d12944f78bed5f667cc13c0a6f4de87cadc5901'
         shell: bash
         run: |
@@ -1170,7 +1182,7 @@ jobs:
           bash test/run_year_boundary_probe.sh 2>&1 | tee -a chapel-year-boundary-probe.log
           grep -Fxq 'YEAR_BOUNDARY_PROBE_RESULT=PASS' chapel-year-boundary-probe.log
 
-      - name: Retain year-boundary research evidence
+      - name: Зберегти докази дослідження меж року
         if: always() && github.sha == '9d12944f78bed5f667cc13c0a6f4de87cadc5901'
         uses: actions/upload-artifact@v4
         with:
@@ -1179,7 +1191,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Retain Stage 5 evidence even on failure
+      - name: Зберегти докази етапу 5 навіть у разі помилки
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -1188,7 +1200,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Retain Stage 4 evidence even on failure
+      - name: Зберегти докази етапу 4 навіть у разі помилки
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -1196,7 +1208,7 @@ jobs:
           path: chapel-stage04-native.log
           if-no-files-found: warn
           retention-days: 30
-      - name: Retain Stage 3 evidence even on failure
+      - name: Зберегти докази етапу 3 навіть у разі помилки
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -1205,7 +1217,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Retain Stage 2 evidence even on failure
+      - name: Зберегти докази етапу 2 навіть у разі помилки
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -1214,7 +1226,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Retain native execution evidence even on failure
+      - name: Зберегти докази нативного виконання навіть у разі помилки
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -1230,22 +1242,22 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - name: Checkout exact branch commit
+      - name: Отримати вказаний коміт гілки
         uses: actions/checkout@v4
-      - name: Set up Python
+      - name: Налаштувати Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Run bounded GMP probe only on the Chapel branch
+      - name: Виконати обмежену перевірку GMP лише в гілці Chapel
         shell: bash
         run: |
           set -euo pipefail
           if [[ "$GITHUB_REF" != "refs/heads/Chapel+Українська-мова" ]]; then
-            echo "GMP research probe is scoped to Chapel+Українська-мова; skipping."
+            echo "Дослідження GMP виконується лише в гілці Chapel+Українська-мова. Перевірку пропущено."
             exit 0
           fi
           python -m pip install --disable-pip-version-check --only-binary=:all: gmpy2==2.2.1
           python test/weaving_gmpy2_backend_probe.py
-          # Separate branch-only full-year feasibility probe. Inconclusive budgets are not PASS.
+          # Окреме дослідження здійсненності для повного року лише в цій гілці. Вичерпання ресурсів без висновку не означає PASS.
           python test/weaving_gmp_full_year_gate.py
 

@@ -1,14 +1,14 @@
-# Stage 13 — PATCH 06: map nonpositive prior slots to hidden history
+# Stage 13 — PATCH 06. Зіставлення недодатних позицій із прихованою історією
 
 PROJECT_ID: PC-BRANCH-CHAPEL-UKRAINIAN  
-Base HEAD: 35a3fffe5b62d51f9408c1231f5b26d8de2f7fab  
-Status: CLOSED_PASS
+Базовий HEAD 35a3fffe5b62d51f9408c1231f5b26d8de2f7fab  
+Стан CLOSED_PASS
 
-## Canonical contract
+## Канонічний контракт
 
-Original source: `06-implementation-prompt.md`, section 4, “PriorPatch”.
+Первинне джерело — `06-implementation-prompt.md`, розділ 4 «PriorPatch».
 
-The patch adds a separate adapter and must not alter the Stage12 raw helper:
+Латка додає окремий адаптер і залишає без змін первісну допоміжну процедуру Stage12.
 
 ```text
 priorPatch(dropStore, hiddenStore, i, back):
@@ -19,48 +19,48 @@ priorPatch(dropStore, hiddenStore, i, back):
     return hiddenByNearness(hiddenStore, hiddenK)
 ```
 
-Two branches only:
-1. Positive slot: delegate to the unchanged `legacyPrior` and return the visible-history value.
-2. Nonpositive slot: calculate `hiddenK=1-slot` and read the corresponding hidden value with `hiddenByNearness`.
+Є лише дві гілки
+1. Для додатної позиції викликати незмінену процедуру `legacyPrior` й повернути значення з видимої історії.
+2. Для недодатної позиції обчислити `hiddenK=1-slot` та прочитати відповідне приховане значення через `hiddenByNearness`.
 
-The Stage12 raw helper remains visible-only and continues to report missing for slots 0, -2 and -6. Patch06 does not retrofit or modify that helper.
+Первісна процедура Stage12 працює лише з видимими краплями й далі повідомляє про відсутні значення для позицій 0, -2 і -6. Patch06 не доповнює й не змінює цю процедуру.
 
-## Real route
+## Фактичний маршрут
 
-`makePatch06Context` calls the accepted `makeDiscovery06Context`, validates its status/phase, and preserves all Stage1–12 context. The dispatcher calls `priorPatch` for:
-- i=1, back=1..7, producing slots 0,-1,-2,-3,-4,-5,-6 and hidden indices1..7
-- i=2, back=1, producing positive slot1 and delegating to raw `legacyPrior`
+`makePatch06Context` викликає прийняту процедуру `makeDiscovery06Context`, перевіряє її status/phase та зберігає весь контекст Stage1–12. Диспетчер викликає `priorPatch` у двох випадках
+- i=1, back=1..7 дає позиції 0,-1,-2,-3,-4,-5,-6 та індекси прихованих крапель 1..7
+- i=2, back=1 дає додатну позицію slot1 і передає виклик первісній процедурі `legacyPrior`
 
-The Stage12 positive slot1 value is a bounded probe fixture, not a computed visible-drop semantic output. Unit tests separately exercise positive slots1,3,43,45 against a 46-entry visible-history fixture.
+У Stage12 додатна позиція slot1 містить контрольне значення обмеженої проби. Обчислення самої видимої краплі ще не проводилося. Модульні тести окремо перевіряють додатні позиції 1,3,43,45 на контрольній видимій історії з 46 записів.
 
-No visible-drop grind, visible-drop recurrence, or later-stage code is included in this patch.
+Латка не містить перетирання видимої краплі, рекурентного обчислення видимих крапель або коду пізніших етапів.
 
-## Acceptance gates
+## Критерії прийняття
 
-- Chapel 2.10.0; compile timeout 240 s; Native timeout 60 s; virtual memory cap 4 GiB.
-- Four fixed day pairs (F=-15055671):
+- Chapel 2.10.0, до 240 с на компіляцію, до 60 с на нативне виконання, ліміт віртуальної пам’яті 4 GiB.
+- Чотири фіксовані пари днів (F=-15055671)
   1. (F,F+1)
   2. (F+2,F-3)
   3. (F+12345,F+67890)
   4. (F,F)
-- For each pair, all seven nonpositive slots map to the normative hidden values: 28/28 exact outputs.
-- Positive helper delegation works for slots1,3,43,45.
-- Stage12 missing slots and expected-red counts remain unchanged; raw LegacyPrior source remains free of hidden mapping.
-- Stage1–12 regression steps pass on the exact source HEAD.
-- Production modules do not import `NormativeOracle`; test-only normative oracle and independent Python audit agree.
-- Native exit0 and runner exit0; retain source HEAD/tree, compiler, logs, differential output, runner exit and SHA-256 manifest.
+- У кожній парі всі сім недодатних позицій відповідають нормативним прихованим значенням. Разом 28/28 точних результатів.
+- Для додатних позицій 1,3,43,45 працює передавання виклику допоміжній процедурі.
+- У Stage12 відсутні позиції й кількість очікуваних помилок залишаються незмінними. Первісний код LegacyPrior не містить зіставлення з прихованими краплями.
+- На точному HEAD джерел пройдено регресійні кроки Stage1–12.
+- Виробничі модулі не імпортують `NormativeOracle`. Тестовий нормативний еталон дає ті самі результати, що й незалежний аудит на Python.
+- Native exit0 і виконавець exit0. Зберегти HEAD і дерево джерел, дані компілятора, журнали, результат порівняння, код завершення виконавця та маніфест SHA-256.
 
-## Boundaries
+## Межі
 
-Stage13 adds only PATCH06 / `priorPatch`. It does not change Stage12 `legacyPrior`, does not add the visible-drop grind or recurrence, and does not implement Stage14. No main, merge, release, or canonical-name changes.
+Stage13 додає лише PATCH06 / `priorPatch`. Процедуру Stage12 `legacyPrior` не змінено. Перетирання видимої краплі, рекурентне обчислення й Stage14 не реалізовано. Без змін у main, злиття, випуску або зміни канонічних назв.
 
 
-## Acceptance evidence
+## Докази прийняття
 
-Exact source HEAD `a6de3584baf85dd0547d47b0cb88f52247e8a68e`; tree `1cf98cf4515fc43354e442a4e07597fc02df23af`; run `47503148937` (`COMPLETED/SUCCESS`). Native job `145621459266`, verify job `145621459488`, and GMP research job `145621459496` all completed SUCCESS. All Stage1–13 execution steps completed successfully.
+Точний HEAD джерел `a6de3584baf85dd0547d47b0cb88f52247e8a68e`, дерево `1cf98cf4515fc43354e442a4e07597fc02df23af`, запуск `47503148937` (`COMPLETED/SUCCESS`). Нативне завдання `145621459266`, завдання verify `145621459488` та дослідницьке завдання GMP `145621459496` завершено зі статусом SUCCESS. Усі кроки виконання Stage1–13 пройдено успішно.
 
-Stage13 Native: Chapel 2.10.0; 182 checks; Native exit 0; runner exit 0. Independent Python differential: 28/28 hidden mappings, four positive probes, 4/4 positive LegacyPrior helper probes and 7/7 hidden-index helper probes. Stage12 scar preserved; production-oracle isolation and canonical names lock PASS.
+Нативне виконання Stage13 у Chapel 2.10.0, 182 перевірки, Native exit 0, виконавець exit 0. Незалежне порівняння на Python охопило 28/28 зіставлень прихованих значень, чотири додатні проби, 4/4 додатних проби процедури LegacyPrior та 7/7 проб допоміжної процедури для прихованих індексів. Історичну помилку Stage12 збережено. Ізоляція еталона від виробничого коду й захист канонічних назв PASS.
 
-Artifact `15925287473`, SHA256 `f26222c73301ed23c4049632c42a80a0084473588a252fcfdd0045ee7f34246d`; ZIP CRC PASS; manifest 7/7. Stage12 same-run artifact `15925851738`, SHA256 `350ab8c07f8c90283e11497584b51c1134f03056af3928c90a04af76e8b2c88a`; 54 checks; expected-red slots 0,-2,-6; Native exit 1 expected; runner exit 0; manifest 7/7.
+Артефакт `15925287473`, SHA256 `f26222c73301ed23c4049632c42a80a0084473588a252fcfdd0045ee7f34246d`, ZIP CRC PASS, маніфест 7/7. Артефакт Stage12 з того самого запуску `15925851738`, SHA256 `350ab8c07f8c90283e11497584b51c1134f03056af3928c90a04af76e8b2c88a`, 54 перевірки, очікувані помилки у позиціях 0,-2,-6, очікуваний Native exit 1, виконавець exit 0, маніфест 7/7.
 
-Stage13 is CLOSED_PASS. Stage14 DISCOVERY07 is the next stage. No main, merge, or release.
+Stage13 CLOSED_PASS. Наступний етап Stage14 DISCOVERY07. Без змін у main, злиття чи випуску.

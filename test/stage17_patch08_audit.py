@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent Stage 17 audit of the explicit modulo/one-based/factoradic chain."""
+"""Незалежна перевірка етапу 17 від остачі й переходу до відліку від одиниці до факторіального подання."""
 from __future__ import annotations
 import math, sys
 from pathlib import Path
@@ -40,7 +40,7 @@ def visible_drop(calc,target,stones):
         old=value; value=save(old*old+a*old+b*p1+c*p3+d*p7+first[kind])
     return value
 def unrank0(rank0):
-    if not 0<=rank0<720: raise ValueError("rank0 outside 0..719")
+    if not 0<=rank0<720: raise ValueError("rank0 поза межами 0..719")
     remaining=[1,2,3,4,5,6]; order=[]
     for slots_left in range(6,0,-1):
         q,rank0=divmod(rank0,math.factorial(slots_left-1))
@@ -48,7 +48,7 @@ def unrank0(rank0):
     return order
 
 def main():
-    if len(sys.argv)!=2: raise SystemExit("usage: stage17_patch08_audit.py NATIVE_LOG")
+    if len(sys.argv)!=2: raise SystemExit("Запускайте командою stage17_patch08_audit.py NATIVE_LOG")
     log=Path(sys.argv[1]).read_text(encoding="utf-8")
     drops={}; one_based={}; ranks={}; orders={}; results={}
     for line in log.splitlines():
@@ -60,17 +60,17 @@ def main():
         elif p[0]=="STAGE_17_RESULT" and len(p)==4: results[int(p[1])]=(int(p[2]),int(p[3]))
     expected=set(CASES)
     if any(set(d)!=expected for d in (drops,one_based,ranks,orders,results)):
-        raise SystemExit("Native output must contain exactly four records of every type")
+        raise SystemExit("Нативний вивід має містити рівно по чотири записи кожного типу")
     stones=build_stones()
     for case,(calc,target) in CASES.items():
         drop=drops[case]
-        if drop!=visible_drop(calc,target,stones): raise SystemExit(f"drop mismatch {case}")
+        if drop!=visible_drop(calc,target,stones): raise SystemExit(f"Розбіжність краплі у випадку {case}")
         one=((drop-1)%720)+1
         rank0=one-1
-        if one_based[case]!=one or ranks[case]!=rank0: raise SystemExit(f"rank chain mismatch {case}")
-        if not 1<=one<=720 or not 0<=rank0<=719: raise SystemExit(f"normalized domain mismatch {case}")
-        if orders[case]!=unrank0(rank0): raise SystemExit(f"permutation mismatch {case}")
-        if results[case]!=(1,0): raise SystemExit(f"order flags mismatch {case}")
+        if one_based[case]!=one or ranks[case]!=rank0: raise SystemExit(f"Розбіжність послідовності рангів у випадку {case}")
+        if not 1<=one<=720 or not 0<=rank0<=719: raise SystemExit(f"Розбіжність нормалізованого діапазону у випадку {case}")
+        if orders[case]!=unrank0(rank0): raise SystemExit(f"Розбіжність перестановки у випадку {case}")
+        if results[case]!=(1,0): raise SystemExit(f"Розбіжність ознак порядку у випадку {case}")
     print("STAGE_17_INDEPENDENT_AUDIT|normalized=4/4|orders=4/4")
     print("STAGE_17_DIFFERENTIAL_RESULT=PASS")
     return 0

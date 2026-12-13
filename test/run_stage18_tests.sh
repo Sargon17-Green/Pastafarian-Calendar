@@ -8,7 +8,7 @@ out="$(realpath -m "$out")"
 
 case "$out/" in
   "$root/"*)
-    echo "Stage 18 evidence must be outside the checkout." >&2
+    echo "Докази етапу 18 мають бути поза робочим деревом." >&2
     exit 2
     ;;
 esac
@@ -58,15 +58,15 @@ if grep -Fq 'use NormativeOracle' \
   src/LegacyPermutationOrder.chpl src/Patch08Adapter.chpl \
   src/Patch07Adapter.chpl src/Patch06Adapter.chpl \
   src/LegacyVisibleDrop.chpl src/LegacyPrior.chpl; then
-  echo "NormativeOracle must remain test-only." >&2
+  echo "Використання NormativeOracle дозволено лише в тестах." >&2
   exit 1
 fi
 if grep -E 'hiddenByNearness|priorPatch|hiddenK' src/LegacyPrior.chpl; then
-  echo "LegacyPrior must remain raw visible-only history." >&2
+  echo "LegacyPrior має зберігати первісну історію лише видимих крапель." >&2
   exit 1
 fi
 if grep -Fq 'regularMod' src/Discovery09Adapter.chpl; then
-  echo "Discovery09 must consume the Stage17 rank without re-normalizing." >&2
+  echo "Discovery09 має використовувати ранг етапу 17 без повторної нормалізації." >&2
   exit 1
 fi
 grep -Fq 'return oldPermutationUnrank0(dropValue - 1)' src/LegacyPermutationOrder.chpl
@@ -75,7 +75,7 @@ grep -Fq 'const legacyRank0 = oneBased - 1' src/Patch08Adapter.chpl
 grep -Fq 'oldPermutationUnrank0(legacyRank0)' src/Patch08Adapter.chpl
 grep -Fq 'oldPermutationUnrank0(result.reverseRank0)' src/Discovery09Adapter.chpl
 if grep -Eq 'Discovery09Adapter|legacyReverseLexicographicOrder' src/MonsterBootstrap.chpl src/LegacyBowlPours.chpl; then
-  echo "The reverse-rank diagnostic must stay outside the production route." >&2
+  echo "Діагностика зворотного ранжування має залишатися за межами виробничого маршруту." >&2
   exit 1
 fi
 grep -Fq 'ctx.discovery09Pours = legacyPours(' src/MonsterBootstrap.chpl
@@ -103,7 +103,7 @@ set -e
 printf 'NATIVE_EXIT=%s\n' "$native_exit" >> "$out/native.log"
 
 if [[ "$native_exit" -ne 1 ]]; then
-  echo "Stage 18 Discovery09 must expose the expected fixed-bowl divergence (Native exit 1); received $native_exit." >&2
+  echo "На етапі 18 Discovery09 має відтворити очікувану розбіжність через фіксовану чашу (код завершення 1). Отримано $native_exit." >&2
   exit 1
 fi
 grep -Fxq 'STAGE_18_DISCOVERY09_EXPECTED_RED=CONFIRMED' "$out/native.log"

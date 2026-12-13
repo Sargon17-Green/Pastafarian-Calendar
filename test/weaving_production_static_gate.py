@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail-closed static audit for the isolated Chapel weaving integration commit."""
+"""Статична перевірка ізольованого коміту інтеграції плетіння Chapel із відмовою за відсутності доказів."""
 import hashlib, json, os, subprocess
 from pathlib import Path
 BASE="1d92348a0037ff40ae2235de1133058051c50c81"
@@ -21,42 +21,42 @@ def block(text,marker):
         elif text[i]=="}":
             depth-=1
             if depth==0: return text[start:i+1]
-    raise ValueError("unclosed block "+marker)
+    raise ValueError("Незакритий блок "+marker)
 
 
 def main():
     head=git("rev-parse","HEAD"); parent=git("rev-parse","HEAD^"); parent2=git("rev-parse","HEAD~2")
-    need(parent==BASE,"exact parent")
-    need(parent2==REF_SRC,"reference ancestry")
-    need(not git("status","--porcelain"),"dirty checkout")
+    need(parent==BASE,"Точний батьківський коміт")
+    need(parent2==REF_SRC,"Походження еталона")
+    need(not git("status","--porcelain"),"Робоче дерево містить незбережені зміни")
     branch=os.environ.get("GITHUB_REF","")
-    need(not branch or branch=="refs/heads/Chapel+Українська-мова","wrong branch")
+    need(not branch or branch=="refs/heads/Chapel+Українська-мова","Хибна гілка")
     changed=set(git("diff","--name-only",BASE,head).splitlines())
-    need(changed==EXPECTED,"changed paths "+repr(sorted(changed^EXPECTED)))
-    need(not git("diff","--check",BASE,head),"whitespace errors")
+    need(changed==EXPECTED,"Змінені шляхи "+repr(sorted(changed^EXPECTED)))
+    need(not git("diff","--check",BASE,head),"Помилки пробільних символів")
     base=git("show",BASE+":src/NormativeOracle.chpl")
     refsrc=git("show",REF_SRC+":src/NormativeOracle.chpl")
-    need(base==refsrc,"source-fresh baseline changed")
+    need(base==refsrc,"Змінилася база актуального джерела")
     src=Path("src/NormativeOracle.chpl").read_text(encoding="utf-8")
-    need(block(base,"  record SparseWeavingCounter {")==block(src,"  record SparseWeavingCounter {"),"counter API changed")
+    need(block(base,"  record SparseWeavingCounter {")==block(src,"  record SparseWeavingCounter {"),"Змінено API лічильника")
     select=src[src.index("  proc chooseMonthWeavingEvidence("):src.index("\n  proc chooseMonthWeaving(",src.index("  proc chooseMonthWeavingEvidence("))]
     wrapper=src[src.index("  proc chooseMonthWeaving("):src.index("\n  proc chooseMonthNameIndices(",src.index("  proc chooseMonthWeaving("))]
-    need(select.count("sparseWeavingSetup(")==1 and select.count("sparseWeavingUnrankFromState(")==1,"single setup/unrank")
-    need("chooseRank(stream,root)" in select and "rank1 < 1 || rank1 > root" in select,"rank semantics")
-    need("writeln(" not in select,"production debug output")
-    need("chooseMonthWeavingEvidence" in wrapper and "sparseWeavingSetup(" not in wrapper,"wrapper not shared")
-    need(src.count("proc sparseWeavingForward(")==1 and src.count("sparseWeavingForward(")==4,"three forward call sites")
-    need(src.count("proc sparseWeavingTransposeWindowed(")==1 and src.count("sparseWeavingTransposeWindowed(")==2,"one transpose call site")
-    need(src.count("sparseWeavingTransfer(")==3 and src.count("sparseWeavingTranspose(")==1,"fallback preservation")
-    for marker in ("ADAPTER_ROOT","ADAPTER_RANK1","ADAPTER_WORD","adapterCsv"): need(marker not in src,"research marker leaked")
+    need(select.count("sparseWeavingSetup(")==1 and select.count("sparseWeavingUnrankFromState(")==1,"Одноразова підготовка та відновлення за рангом")
+    need("chooseRank(stream,root)" in select and "rank1 < 1 || rank1 > root" in select,"Семантика рангу")
+    need("writeln(" not in select,"Налагоджувальний вивід у виробничому коді")
+    need("chooseMonthWeavingEvidence" in wrapper and "sparseWeavingSetup(" not in wrapper,"Обгортка не використовує спільний маршрут")
+    need(src.count("proc sparseWeavingForward(")==1 and src.count("sparseWeavingForward(")==4,"Три місця виклику прямого переходу")
+    need(src.count("proc sparseWeavingTransposeWindowed(")==1 and src.count("sparseWeavingTransposeWindowed(")==2,"Одне місце виклику транспонування")
+    need(src.count("sparseWeavingTransfer(")==3 and src.count("sparseWeavingTranspose(")==1,"Збереження запасного маршруту")
+    for marker in ("ADAPTER_ROOT","ADAPTER_RANK1","ADAPTER_WORD","adapterCsv"): need(marker not in src,"Дослідницький маркер потрапив у виробничий код")
     probe=Path("test/year_boundary_probe.chpl").read_text(encoding="utf-8")
-    for marker in ("sparseWeavingTransposeWindowed(packed,n,k,spec)","sparseWeavingForwardSingleton(packed,n,k,spec)","sparseWeavingForwardWindowed(packed,n,k,spec)","chooseMonthWeavingEvidence(r, structure.monthLengths)","YEAR_BOUNDARY_WEAVING_WORD="): need(marker in probe,"test observer "+marker)
+    for marker in ("sparseWeavingTransposeWindowed(packed,n,k,spec)","sparseWeavingForwardSingleton(packed,n,k,spec)","sparseWeavingForwardWindowed(packed,n,k,spec)","chooseMonthWeavingEvidence(r, structure.monthLengths)","YEAR_BOUNDARY_WEAVING_WORD="): need(marker in probe,"Спостерігач перевірки "+marker)
     runner=Path("test/run_year_boundary_probe.sh").read_text(encoding="utf-8")
-    for marker in ("run_checked_resource_gate.py","--researchOnly=true","--structureOnly=true","weaving_production_integration_evidence.py","524288","240"): need(marker in runner,"runner gate "+marker)
+    for marker in ("run_checked_resource_gate.py","--researchOnly=true","--structureOnly=true","weaving_production_integration_evidence.py","524288","240"): need(marker in runner,"Обов’язкова умова запуску "+marker)
     workflow=Path(".github/workflows/canonical-names-lock.yml").read_text(encoding="utf-8")
-    need("fetch-depth: 0" in workflow and "python3 test/weaving_production_static_gate.py" in workflow,"workflow static gate")
+    need("fetch-depth: 0" in workflow and "python3 test/weaving_production_static_gate.py" in workflow,"Статична перевірка робочого процесу")
     fixture=json.loads(Path("test/weaving_production_reference.json").read_text(encoding="utf-8"))
-    need(fixture["reference_source_sha"]==parent2,"fixture source")
+    need(fixture["reference_source_sha"]==parent2,"Джерело контрольних даних")
     digest=hashlib.sha256(src.encode("utf-8")).hexdigest()
     print("WEAVING_PRODUCTION_STATIC_PARENT="+parent)
     print("WEAVING_PRODUCTION_STATIC_HEAD="+head)

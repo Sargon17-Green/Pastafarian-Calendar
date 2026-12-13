@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent arithmetic audit of native records; not production code."""
+"""Незалежна арифметична перевірка нативних записів поза виробничим кодом."""
 import sys
 from pathlib import Path
 
@@ -13,7 +13,7 @@ def fixtures():
     rows = []
     for x, y in offsets:
         for c, t in ((F+x, F+y), (F+y, F+x)):
-            # Signed sides are expressed separately from the tested implementation.
+            # Знаки напрямків задаються окремо від перевірюваної реалізації.
             def tag(d):
                 return 2*(F-d) if d < F else 2*(d-F)+1
             raw = max(c,t)-min(c,t)
@@ -24,9 +24,9 @@ def audit(lines):
     expected = fixtures()
     actual = [tuple(map(int, s.split("|")[1:])) for s in lines if s.startswith("CASE|")]
     if actual != expected:
-        raise SystemExit("Native records differ from independent oracle")
+        raise SystemExit("Нативні записи відрізняються від незалежного еталона")
     if lines.count("DISCOVERY03_DISTANCE_QA=PASS_RESEARCH_ONLY") != 1:
-        raise SystemExit("Missing/duplicate Native completion marker")
+        raise SystemExit("Відсутній або повторений маркер завершення нативної перевірки")
     assert len(actual) == 42
     assert sum(r[2] != r[3] for r in actual) == 26
     assert sum(r[2] != r[4] for r in actual) == 26
@@ -34,5 +34,5 @@ def audit(lines):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        raise SystemExit("usage: discovery03_distance_audit.py NATIVE_LOG")
+        raise SystemExit("Запускайте командою discovery03_distance_audit.py NATIVE_LOG")
     audit(Path(sys.argv[1]).read_text(encoding="utf-8").splitlines())

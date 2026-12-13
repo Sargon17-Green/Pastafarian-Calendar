@@ -1,57 +1,57 @@
-# Stage 19 — PATCH09: position-to-bowl aliases
+# Етап 19 — PATCH09. Відповідність між позицією і чашею
 
-## Source contract
+## Нормативний контракт
 
-The authoritative branch-local implementation prompt, revision 3, defines PATCH09 as:
+Нормативний опис реалізації для цієї гілки в редакції 3 задає правило PATCH09.
 
 `bowlAlias[position] = order[position]`
 
-Every legacy-position bowl read used by a pour must resolve through that alias. The fixed-ID reader from Stage18 remains intact as the historical discovery path.
+Під час кожного доливання читання чаші за історичною позицією має відбуватися через цей псевдонім. Засіб читання за фіксованим ідентифікатором (ID) зі Stage18 збережено як історичний маршрут виявлення дефекту.
 
-## Input and output
+## Вхід і результат
 
-- Input is the accepted Stage18 context for the first visible drop (`i=1`), with the validated Stage17/08 permutation order, six initial bowls, and the original stone row.
-- Build all six aliases, one for each position 1–6.
-- For positions 1–3, compute the corrected pours through `oldBowls[bowlAlias[position]]`:
+- Вхідні дані — прийнятий контекст Stage18 для першої видимої краплі (`i=1`) з перевіреним порядком перестановки Stage17/08, шістьма початковими чашами та оригінальним рядком каменів.
+- Побудувати всі шість псевдонімів, по одному для кожної позиції 1–6.
+- Для позицій 1–3 обчислити виправлені доливання через `oldBowls[bowlAlias[position]]` за наведеними формулами.
   - `SAVE(drop² + wheat * aliasedBowl(1) + 3*i)`
   - `SAVE(drop² + barley * aliasedBowl(2) + 5*i)`
   - `SAVE(drop² + salt * aliasedBowl(3) + 7*i)`
-- Positions 4–6 remain zero.
-- Preserve Stage18's fixed-ID output and all earlier context. Stage19 adds one trace entry and two metrics, and stops at its own boundary.
-- This stage does not add snapshot/pending writes or stirring; those belong to later stages.
+- Позиції 4–6 залишаються нульовими.
+- Зберегти результат читання за фіксованим ідентифікатором (ID) Stage18 та весь попередній контекст. Stage19 додає один запис трасування й дві метрики та зупиняється на власній межі.
+- Знімок, відкладені записи та перемішування належать до наступних етапів. Тут їх не додають.
 
-## Acceptance oracle
+## Еталон для прийняття
 
-A separate Python oracle independently recomputes the visible drop, rank, lexicographic order, initial bowls, and all six alias/pour outputs for the four inherited date pairs and the two rank endpoints (0 and 719).
+Окремий еталон на Python незалежно обчислює видиму краплю, ранг, лексикографічний порядок, початкові чаші та всі шість пар значень псевдоніма й доливання для чотирьох успадкованих пар дат і двох крайніх рангів (0 та 719).
 
-Required exact coverage:
-- 36/36 aliases equal the canonical order.
-- 18/18 active pours equal the independently computed aliased-bowl result.
-- 18/18 inactive positions equal zero.
-- Stage18's fixed-ID path remains unchanged and retains its 13 divergences and 5 active agreements.
+Для прийняття потрібне точне покриття.
+- Усі 36/36 псевдонімів збігаються з канонічним порядком.
+- Усі 18/18 активних доливань збігаються з незалежно обчисленим результатом для чаші, визначеної за псевдонімом.
+- На 18/18 неактивних позиціях значення дорівнюють нулю.
+- Маршрут Stage18 за фіксованими ідентифікаторами (ID) залишається незмінним і зберігає 13 розбіжностей та 5 збігів на активних позиціях.
 
-## Execution limits
+## Обмеження виконання
 
-- Chapel compiler 2.10.0.
-- Compile timeout 240 seconds.
-- Native timeout 60 seconds.
-- Virtual-memory cap 4 GiB.
-- Two Native worker threads per locale.
+- Компілятор Chapel 2.10.0.
+- Межа часу компіляції — 240 секунд.
+- Межа часу нативного виконання — 60 секунд.
+- Віртуальна пам’ять — до 4 ГіБ.
+- Два нативні робочі потоки на кожну локаль Chapel.
 
-## Acceptance and next stage
+## Прийняття й наступний етап
 
-Stage19 is accepted only on the exact source HEAD when all Stage1–18 regressions pass, Stage19 Native exits 0 with the GREEN marker, the independent Python differential passes, canonical names lock passes, and the retained artifact's CRC and manifest verify. Stage20 DISCOVERY10 may begin only after this acceptance. No main, merge, or release is authorized.
+Stage19 приймається лише для точного HEAD вихідного коду за умови проходження всіх регресій Stage1–18. На Stage19 нативна програма має повернути код 0 з маркером GREEN. Потрібні успішне незалежне диференційне порівняння на Python, перевірка незмінності канонічних назв і підтвердження CRC та маніфесту збереженого артефакту. Stage20 DISCOVERY10 можна почати лише після прийняття. Зміни main, злиття чи випуск не дозволені.
 
 
-## Acceptance — 2026-12-05
+## Прийняття — 2026-12-05
 
-Stage19 PATCH09 is accepted on code HEAD `d5f2c51da54a01fdd0397431485efd67b6b26630`, tree `5f1fe2a96b9dfe85d9b5ec3ccf4d5dc9b4cfdc36`.
+Stage19 PATCH09 прийнято на HEAD вихідного коду `d5f2c51da54a01fdd0397431485efd67b6b26630`, дерево `5f1fe2a96b9dfe85d9b5ec3ccf4d5dc9b4cfdc36`.
 
-- CI run `47529699606`; all Stage1–19 execution steps completed successfully on the exact code HEAD.
-- Stage19 Native step 38 completed success: 165 checks, Native exit 0, runner exit 0, Chapel 2.10.0.
-- Independent Python differential: 36/36 aliases, 18/18 active pours, 18/18 zero positions; Stage18 scar preserved (13 divergences, 5 agreements).
-- Canonical names lock and verify job completed success.
-- Artifact `15935874934`, SHA-256 `d2772ce3b92f6e835a3ff142f5c188ecedd9a4d144a31e654b463fe8c5ee8ddf`; CRC 9/9; manifest 7/7.
-- The enclosing Native job and workflow remain `in_progress` only on the separate non-gating research-only tail. No overall workflow success is claimed; this does not invalidate the completed Stage1–19 acceptance gates.
+- У запуску CI `47529699606` усі кроки виконання Stage1–19 успішно завершилися на точному HEAD коду.
+- Нативний крок Stage19 під номером 38 пройдено. Виконано 165 перевірок, код виходу нативної програми 0, сценарію 0, Chapel 2.10.0.
+- Незалежне порівняння на Python підтвердило 36/36 псевдонімів, 18/18 активних доливань і 18/18 нульових позицій. Збережено історичний дефект Stage18 (13 розбіжностей, 5 збігів).
+- Перевірка незмінності канонічних назв і завдання verify успішно завершилися.
+- Артефакт `15935874934`, SHA-256 `d2772ce3b92f6e835a3ff142f5c188ecedd9a4d144a31e654b463fe8c5ee8ddf`. Перевірено CRC 9/9 та маніфест 7/7.
+- Нативне завдання й загальний процес залишаються у стані `in_progress` лише через окрему дослідницьку частину, яка не входить до критеріїв прийняття. Успіх усього процесу не заявлено. Завершені перевірки прийняття Stage1–19 залишаються чинними.
 
-Stage20 DISCOVERY10 is next. Before implementation, recover the exact probe fixture and expected-red scope from the authoritative project contract; do not guess. Stage21 PATCH10 snapshot/pending logic remains out of scope. No Stage6 acceptance, main, merge, or release.
+Наступний етап — Stage20 DISCOVERY10. Перед реалізацією відновити з нормативного контракту проєкту точні дані проби й обсяг очікуваних розбіжностей без припущень. Логіка знімка й відкладених записів Stage21 PATCH10 поза межами цього етапу. Без прийняття Stage6, зміни main, злиття чи випуску.

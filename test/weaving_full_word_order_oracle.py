@@ -1,47 +1,47 @@
 #!/usr/bin/env python3
-"""Independent, linear-time FIFO first/last-occurrence witness audit.
+"""Незалежна перевірка свідка FIFO за першими й останніми появами за лінійний час.
 
-Research QA only. Does not import Chapel, sparse transfer, or GMP and does not
-establish Stage 6 acceptance. This verifies membership, not lexical rank.
+Дослідницька перевірка не імпортує Chapel, розріджений перехід чи GMP і не підтверджує
+прийняття етапу 6. Перевіряється лише належність слова без його лексикографічного рангу.
 """
 from itertools import permutations, product
 
 
 def verify_fifo_word(lengths, word):
-    """Reject words unless first and last occurrences each follow month order.
+    """Відхиляє слова, у яких перші або останні появи порушують порядок місяців.
 
-    This is a streaming occurrence-order checker, independent from the
-    transfer/counting and rank/unrank algorithms.
+    Ця потокова перевірка порядку появ незалежна від алгоритмів переходів,
+    підрахунку, ранжування й відновлення за рангом.
     """
     if not lengths or any(type(n) is not int or n < 1 for n in lengths):
-        raise ValueError("positive integer month lengths required")
+        raise ValueError("Довжини місяців мають бути додатними цілими числами")
     if len(word) != sum(lengths):
-        raise ValueError("word length mismatch")
+        raise ValueError("Не збігається довжина слова")
     left = list(lengths)
     opened = closed = 0
     for symbol in word:
         if type(symbol) is not int or not 1 <= symbol <= len(left):
-            raise ValueError("invalid month identifier")
+            raise ValueError("Хибний ідентифікатор місяця")
         index = symbol - 1
         if left[index] == 0:
-            raise ValueError("month multiplicity exceeded")
+            raise ValueError("Перевищено кратність місяця")
         if left[index] == lengths[index]:
             if symbol != opened + 1:
-                raise ValueError("first occurrences not ordered")
+                raise ValueError("Порушено порядок перших появ")
             opened += 1
         if left[index] == 1:
             if symbol != closed + 1:
-                raise ValueError("last occurrences not ordered")
+                raise ValueError("Порушено порядок останніх появ")
             closed += 1
         left[index] -= 1
     if any(left) or opened != len(lengths) or closed != len(lengths):
-        raise ValueError("incomplete occurrence order")
+        raise ValueError("Неповний порядок появ")
     return len(word)
 
 
 def test_small_exhaustive():
-    # Independent positional oracle enumerates all multiset permutations and
-    # compares their first/last occurrence indices, not DP transition counts.
+    # Незалежний позиційний еталон перебирає всі перестановки мультимножини
+    # й порівнює індекси перших та останніх появ без підрахунку переходів динамічного програмування.
     families = [p for m in range(1, 5)
                 for p in product(range(1, 4), repeat=m) if sum(p) <= 8]
     families.append((2, 2, 2, 2))
@@ -62,7 +62,7 @@ def test_small_exhaustive():
             accepted += observed
             rejected += not observed
             cases += 1
-    # Explicit shape/type/adversarial guards.
+    # Явні перевірки форми, типу й навмисно некоректних даних.
     invalid = [((2, 2), (1, 2, 1)),
                ((2, 2), (1, 1, 2, 0)),
                ((2, 2), (1, 1, 2, 3)),
@@ -76,7 +76,7 @@ def test_small_exhaustive():
         except ValueError:
             pass
         else:
-            raise AssertionError((lengths, word, "invalid accepted"))
+            raise AssertionError((lengths, word, "Помилково прийнято хибні дані"))
     assert verify_fifo_word((2, 2), (1, 2, 1, 2)) == 4
     print("WEAVING_FIFO_ORACLE_FAMILIES=" + str(len(families)))
     print("WEAVING_FIFO_ORACLE_PERMUTATIONS=" + str(cases))

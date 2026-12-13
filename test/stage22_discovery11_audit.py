@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent full 46-drop / 12-post-stir oracle for Discovery11."""
+"""Незалежний повний еталон для Discovery11 з 46 краплями та 12 подальшими перемішуваннями."""
 from pathlib import Path
 import sys
 
@@ -11,7 +11,7 @@ from stage18_pours_audit import POUR_CASES, PRIMES, initial_bowls, parse_rows
 
 def lex_unrank0(rank0):
     if not 0 <= rank0 < 720:
-        raise ValueError(f"rank outside 0..719: {rank0}")
+        raise ValueError(f"Ранг поза межами 0..719: {rank0}")
     remaining = [1, 2, 3, 4, 5, 6]
     order = []
     for slots_left in range(6, 0, -1):
@@ -136,14 +136,14 @@ def expected_records():
 
 def main():
     if len(sys.argv) != 2:
-        raise SystemExit("usage: stage22_discovery11_audit.py NATIVE_LOG")
+        raise SystemExit("Запускайте командою stage22_discovery11_audit.py NATIVE_LOG")
     lines = Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()
     for marker in ("NATIVE_EXIT=1", "STAGE_22_DISCOVERY11_EXPECTED_RED=CONFIRMED"):
         if lines.count(marker) != 1:
-            raise ValueError(f"Missing/duplicate {marker}")
+            raise ValueError(f"Відсутній або повторений маркер {marker}")
     coverage = "STAGE_22_COVERAGE|order_overwritten=6/6|successor_mismatch=30/36|controls=6/36"
     if lines.count(coverage) != 1:
-        raise ValueError("Unexpected Discovery11 Native coverage marker")
+        raise ValueError("Неочікуваний маркер покриття нативної перевірки Discovery11")
 
     expected = expected_records()
     inputs, drops, poststirs, orders, successors, final_bowls, overwritten, mismatches, controls = expected
@@ -156,10 +156,10 @@ def main():
         parse_rows(lines, "STAGE_22_FINAL_BOWL", 2, 1),
     )
     if observed != (inputs, drops, poststirs, orders, successors, final_bowls):
-        raise ValueError("Full 46-drop, post-stir, overwritten-order, successor or final-bowl differential mismatch")
+        raise ValueError("Розбіжність повного порівняння 46 крапель, подальших перемішувань, перезаписаного порядку, наступника чи кінцевого стану чаш")
     if (len(drops), len(poststirs), len(orders), len(successors), len(final_bowls),
         overwritten, mismatches, controls) != (276, 72, 36, 36, 36, 6, 30, 6):
-        raise ValueError("Unexpected Discovery11 coverage")
+        raise ValueError("Неочікуване покриття Discovery11")
 
     print("STAGE_22_DIFFERENTIAL_RESULT=PASS_EXPECTED_RED")
     print("STAGE_22_COVERAGE|drops=276/276|poststirs=72/72|orders=36/36|"

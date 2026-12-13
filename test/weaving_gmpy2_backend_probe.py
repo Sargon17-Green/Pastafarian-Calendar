@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Bounded research probe: keep the sparse DP but move its integer backend to GMP.
+"""Обмежена дослідницька проба заміни цілочислового модуля на GMP зі збереженням розрідженого динамічного програмування.
 
-This is not a production change or a full 4244-symbol rank/unrank acceptance.
-Correctness is checked against signed differential cases and an independent
-finite occurrence-poset oracle. Performance is a paired five-month diagnostic.
+Проба не змінює виробничий код і не підтверджує повного ранжування й відновлення за рангом для 4244 символів.
+Правильність перевіряємо на знакових випадках порівняння та за незалежним
+скінченним еталоном часткового порядку появ. Продуктивність вимірюємо попарно для п’яти місяців.
 """
 import hashlib
 import resource
@@ -152,7 +152,7 @@ def build_median_prefix(transfer):
                     prefix.append(symbol)
                     break
             else:
-                raise AssertionError("no legal median-prefix transition")
+                raise AssertionError("Немає допустимого переходу для медіанного префікса")
         assert tuple(prefix) == (1, 2, 3, 4, 5, 6)
         return state, root, tuple(prefix), time.perf_counter() - started
     finally:
@@ -217,14 +217,14 @@ def test_paired_hotset():
 
 
 def test_bounded_extended_median_prefix():
-    """Research only: exact GMP rank-prefix steps, bounded by wall time and RSS.
+    """Дослідницькі точні кроки префікса для рангу GMP обмежено за часом і RSS.
 
-    This deliberately cannot certify full 4244-day rank or reverse-rank.
-    A separate process isolates peak RSS from the preceding comparison runs.
+    Проба не засвідчує пряме чи зворотне ранжування для всіх 4244 днів.
+    Окремий процес відокремлює піковий RSS від попередніх запусків порівняння.
     """
     import signal
 
-    assert sys.platform.startswith("linux"), "Linux CI is required for RSS KiB and SIGALRM"
+    assert sys.platform.startswith("linux"), "Для вимірювання RSS у КіБ та сигналу SIGALRM потрібне середовище CI на Linux"
     target, seconds_limit, rss_limit_kib = 96, 110.0, 512 * 1024
     reference_depths = (6, 16, 32, 64, 96)
     expected_root = "925c8a377ab6e61ed5d71f5ca7b7b5b184923308a0b7a27113bbd0085af0c5da"
@@ -237,7 +237,7 @@ def test_bounded_extended_median_prefix():
     saved_handler = signal.getsignal(signal.SIGALRM)
 
     def alarm_handler(_signum, _frame):
-        raise TimeoutError("bounded GMP median-prefix wall clock expired")
+        raise TimeoutError("Вичерпано час перевірки медіанного префікса GMP")
 
     print("WEAVING_GMPY2_EXTENDED_TARGET=" + str(target), flush=True)
     print("WEAVING_GMPY2_EXTENDED_LIMIT_SECONDS=" + str(seconds_limit), flush=True)
@@ -262,16 +262,16 @@ def test_bounded_extended_median_prefix():
                 else:
                     choice = symbol
                     break
-            assert choice is not None, "no legal median-prefix choice"
+            assert choice is not None, "Немає допустимого вибору для медіанного префікса"
             state.take(choice)
             completed.append(choice)
             assert 0 <= remaining < state.total
             if len(completed) == 6:
                 assert tuple(completed) == (1, 2, 3, 4, 5, 6)
             if len(completed) in reference_depths:
-                # Separate dense insertion recurrence, not GMP sparse state.
+                # Окреме рекурентне обчислення вставок у щільному поданні без розрідженого стану GMP.
                 independent = dual.count_prefix(MONTH_LENGTHS, tuple(completed))
-                assert independent == int(state.total), "independent prefix-count mismatch"
+                assert independent == int(state.total), "Розбіжність незалежного підрахунку за префіксом"
                 reference_checks += 1
                 print("WEAVING_GMPY2_EXTENDED_CHECKPOINT=" + str(len(completed)) +
                       ":DENSE_REFERENCE_EQUAL", flush=True)
@@ -287,10 +287,10 @@ def test_bounded_extended_median_prefix():
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, saved_handler)
         dual.sparse_transfer = saved_transfer
-    # Six previously verified positions plus independent dense confirmation are
-    # minimum QA gates. A shorter run is a regression, not a successful probe.
+    # Мінімальні вимоги перевірки охоплюють шість раніше перевірених позицій та незалежне підтвердження
+    # у щільному поданні. Коротший запуск означає регресію й не зараховується.
     assert len(completed) >= 6 and reference_checks >= 1, (
-        "extended prefix failed minimum 6-symbol/independent-reference gate",
+        "Розширений префікс не пройшов мінімальну перевірку 6 символів і незалежного еталона",
         len(completed), reference_checks, outcome)
     prefix_bytes = ",".join(map(str, completed)).encode("ascii")
     print("WEAVING_GMPY2_EXTENDED_RESULT=" + outcome)
@@ -317,9 +317,9 @@ if __name__ == "__main__":
         test_paired_hotset()
         print("WEAVING_GMPY2_FULL_4244_RANK_UNRANK=NOT_TESTED")
         print("WEAVING_GMPY2_PRODUCTION_CHANGE=NONE")
-        # Process isolation keeps the expanded prefix peak RSS attributable.
-        # The child has an internal 110s alarm and an external 125s hard cap.
+        # Ізоляція процесу дає змогу окремо виміряти піковий RSS розширеного префікса.
+        # Дочірній процес має внутрішній таймер на 110 с і зовнішнє жорстке обмеження 125 с.
         subprocess.run([sys.executable, "-u", str(Path(__file__).resolve()),
                         "--extended-prefix"], check=True, timeout=125)
     else:
-        raise SystemExit("unexpected probe arguments")
+        raise SystemExit("Неочікувані аргументи проби")

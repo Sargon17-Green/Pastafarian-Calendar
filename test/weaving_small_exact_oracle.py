@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent small-N oracle for FIFO month weaving. Standard library only."""
+"""Незалежний еталон плетіння місяців FIFO для малих N. Лише стандартна бібліотека."""
 from functools import lru_cache
 from itertools import product
 from math import comb, factorial, prod
@@ -58,7 +58,7 @@ def poset_oracle(lengths):
 
     def unrank(r):
         if not 0 <= r < count(0):
-            raise ValueError("rank out of bounds")
+            raise ValueError("Ранг поза межами")
         mask, word = 0, []
         while mask != full:
             for symbol, k in sorted(choices(mask)):
@@ -69,7 +69,7 @@ def poset_oracle(lengths):
                     break
                 r -= group_count
             else:
-                raise AssertionError("no legal successor")
+                raise AssertionError("Немає допустимого наступника")
         return tuple(word)
 
     def rank(word):
@@ -82,9 +82,9 @@ def poset_oracle(lengths):
                     mask |= 1 << k
                     break
             else:
-                raise ValueError("illegal prefix")
+                raise ValueError("Недопустимий префікс")
         if mask != full:
-            raise ValueError("truncated word")
+            raise ValueError("Обрізане слово")
         return r
     return count(0), rank, unrank, count.cache_info().currsize
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Research: share transfer-DP states across all next-symbol candidates.
+"""Дослідження спільного використання станів динамічного програмування переходів для кандидатів на наступний символ.
 
-No production imports. Baseline transfer and finite oracle are separate modules.
+Виробничих імпортів немає. Базовий перехід і скінченний еталон реалізовано в окремих модулях.
 """
 from itertools import product
 from collections import Counter
@@ -31,8 +31,8 @@ def extend_spec(spec, month, candidate):
     q, fixed_sum, first_fixed, tail = spec
     if month == candidate:
         return q, fixed_sum, first_fixed, tail + 1
-    # For a larger month, the appended candidate becomes an old letter,
-    # freezing the old trailing gap and creating a new empty trailing gap.
+    # Для місяця з більшим номером доданий кандидат стає попередньою літерою,
+    # фіксує попередній кінцевий проміжок і створює новий порожній кінцевий проміжок.
     if first_fixed < 0 and tail:
         first_fixed = q
     return q + 1, fixed_sum + tail, first_fixed, 0
@@ -52,19 +52,19 @@ def transfer(previous, n, k, spec):
 
 
 def candidate_counts(lengths, prefix=()):
-    """Exact counts for each possible next symbol; one shared DP prefix chain.
+    """Точні кількості для кожного можливого наступного символу зі спільним ланцюжком префіксів.
 
-    For candidate c, stages j<c are unchanged. At j=c only the tail
-    is extended; at j>c the prior tail is frozen. Baseline states
-    through j=c-1 are reused. O(m^2*N) bigint operations worst case.
+    Для кандидата c етапи j<c не змінюються. При j=c подовжується лише хвіст,
+    а при j>c попередній хвіст фіксується. Повторно використовуємо базові стани
+    до j=c-1 включно. У найгіршому разі потрібно O(m^2*N) операцій bigint.
     """
     m, length = len(lengths), sum(lengths)
     if m == 0 or any(x <= 0 for x in lengths):
-        raise ValueError('positive nonempty lengths required')
+        raise ValueError('Потрібна непорожня послідовність додатних довжин')
     if len(prefix) > length or any(
         not isinstance(x, int) or x < 1 or x > m for x in prefix
     ):
-        raise ValueError('invalid prefix')
+        raise ValueError('Хибний префікс')
     if len(prefix) == length:
         return (0,) * m
     consumed = Counter(prefix)
@@ -104,12 +104,12 @@ def batched_rank(lengths, word):
     if len(word) != sum(lengths) or Counter(word) != Counter({
         j: k for j, k in enumerate(lengths, 1)
     }):
-        raise ValueError('invalid multiplicity')
+        raise ValueError('Хибна кратність')
     rank, prefix = 0, ()
     for symbol in word:
         blocks = candidate_counts(lengths, prefix)
         if blocks[symbol - 1] == 0:
-            raise ValueError('illegal first/last appearance order')
+            raise ValueError('Недопустимий порядок перших чи останніх появ')
         rank += sum(blocks[:symbol - 1])
         prefix += (symbol,)
     return rank
@@ -118,7 +118,7 @@ def batched_rank(lengths, word):
 def batched_unrank(lengths, rank):
     total = count_prefix(lengths)
     if not 0 <= rank < total:
-        raise ValueError('rank out of bounds')
+        raise ValueError('Ранг поза межами')
     prefix = ()
     for _ in range(sum(lengths)):
         for symbol, ways in enumerate(candidate_counts(lengths, prefix), 1):
@@ -128,13 +128,13 @@ def batched_unrank(lengths, rank):
                 prefix += (symbol,)
                 break
         else:
-            raise AssertionError('no possible continuation')
+            raise AssertionError('Немає можливого продовження')
     assert rank == 0
     return prefix
 
 
 def test_finite():
-    # Direct enumeration of all words, independent of the transfer DP.
+    # Прямий перебір усіх слів незалежно від динамічного обчислення переходів.
     def brute(lengths):
         remain = list(lengths)
         out = []
@@ -193,7 +193,7 @@ def test_finite():
 
 
 def test_year5000_profile():
-    """Bound two sampled candidate-count calls, NOT full rank/unrank."""
+    """Обмежено два вибіркові підрахунки кандидатів. Повне ранжування й відновлення за рангом не перевіряються."""
     from weaving_reachability_oracle import MONTH_LENGTHS
     from resource import getrusage, RUSAGE_SELF
 
@@ -212,8 +212,8 @@ def test_year5000_profile():
     assert sum(opened_blocks) == count_prefix(lengths, opened)
     elapsed = monotonic() - started
     rss_kib = getrusage(RUSAGE_SELF).ru_maxrss
-    assert elapsed < 25.0, ("profile time gate exceeded", elapsed)
-    assert rss_kib < 512 * 1024, ("RSS gate exceeded", rss_kib)
+    assert elapsed < 25.0, ("Перевищено ліміт часу профілювання", elapsed)
+    assert rss_kib < 512 * 1024, ("Перевищено ліміт RSS", rss_kib)
     print('WEAVING_BATCH_FULL_MONTHS=45')
     print('WEAVING_BATCH_FULL_DAYS=4244')
     print('WEAVING_BATCH_FULL_PROFILES=2')

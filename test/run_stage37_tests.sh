@@ -8,7 +8,7 @@ out="$(realpath -m "$out")"
 
 case "$out/" in
   "$root/"*)
-    echo "Stage37 evidence must be outside the worktree." >&2
+    echo "Докази етапу 37 мають бути поза робочим деревом." >&2
     exit 2
     ;;
 esac
@@ -50,7 +50,7 @@ git diff --quiet 55edad4934825cbd0f96d9c966512b426c0a5fdc HEAD -- src
 git status --porcelain --untracked-files=all > "$out/worktree-status.txt"
 git ls-files --others -- src test docs .github > "$out/untracked-inputs.txt"
 if [[ -s "$out/untracked-inputs.txt" ]]; then
-  echo "Stage37 rejects untracked source, test, documentation, or workflow inputs." >&2
+  echo "Етап 37 відхиляє невідстежувані файли джерел, тестів, документації чи робочих процесів." >&2
   cat "$out/untracked-inputs.txt" >&2
   exit 1
 fi

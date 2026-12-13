@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Незалежний аудит Discovery06: visible-only prior та три missing-history slots."""
+"""Незалежна перевірка Discovery06 для prior лише з видимими краплями й трьох позицій без історії."""
 
 from __future__ import annotations
 
@@ -93,15 +93,15 @@ def main() -> int:
         (46, 1, 45, 1, 4545),
     ]
     if sorted(valid) != sorted(expected_valid):
-        raise SystemExit(f"positive visible-slot range mismatch: {valid}")
+        raise SystemExit(f"Розбіжність діапазону додатних видимих позицій {valid}")
 
     if len(probe) != 1:
-        raise SystemExit(f"очікувався один production probe, отримано {len(probe)}")
+        raise SystemExit(f"Очікувалася одна виробнича проба, отримано {len(probe)}")
     i, back, slot, has_value, value = probe[0]
     if (i, back, slot, has_value) != (2, 1, 1, 1):
-        raise SystemExit("production probe не відповідає i=2/back=1/slot=1")
+        raise SystemExit("Виробнича проба не відповідає i=2/back=1/slot=1")
     if value != hidden_one_for_probe():
-        raise SystemExit("production probe value не збігається з незалежним Patch05 hidden1")
+        raise SystemExit("Значення виробничої проби відрізняється від незалежного обчислення hidden1 у Patch05")
 
     expected = [
         (1, 1, 1, 0, 0, 0, 1),
@@ -109,11 +109,11 @@ def main() -> int:
         (3, 1, 7, -6, 0, 0, 7),
     ]
     if sorted(missing) != expected:
-        raise SystemExit(f"missing-history cases mismatch: {missing}")
+        raise SystemExit(f"Не збігаються випадки без історії {missing}")
     if "STAGE_12_DISCOVERY06_EXPECTED_RED=CONFIRMED" not in log:
-        raise SystemExit("відсутній expected-red marker")
+        raise SystemExit("Відсутній маркер очікуваного дефекту")
     if "NATIVE_EXIT=1" not in log:
-        raise SystemExit("Native exit має бути expected 1")
+        raise SystemExit("Очікуваний код завершення нативної перевірки дорівнює 1")
 
     print("STAGE_12_INDEPENDENT_AUDIT|valid_slots=1,3,43,45|production_probe=PASS|missing=3/3|red_slots=0,-2,-6")
     print("STAGE_12_DIFFERENTIAL_RESULT=PASS")

@@ -13,10 +13,10 @@ python3 test/weaving_extreme_ranks.py
 timeout --signal=TERM --kill-after=5s 30s python3 test/weaving_dual_adjoint.py
 timeout --signal=TERM --kill-after=5s 30s python3 test/weaving_sparse_dual.py
 timeout --signal=TERM --kill-after=5s 30s python3 test/weaving_sparse_kernel_differential.py
-# Diagnostic only: bounded actual median decisions, not full-year acceptance.
+# Діагностика обмеженої вибірки фактичних рішень щодо медіани. Прийняття цілого року не перевіряється.
 timeout --signal=TERM --kill-after=5s 65s python3 -u test/weaving_sparse_median_profile.py
 
-# Finite Chapel research checks use --fast and are explicitly non-acceptance.
+# Скінченні дослідницькі перевірки Chapel із --fast не зараховуються для прийняття.
 printf '%s\n' 'YEAR_BOUNDARY_RESEARCH_BUILD_MODE=--fast_RESEARCH_ONLY_NOT_ACCEPTANCE'
 timeout --signal=TERM --kill-after=5s 120s \
   chpl --fast -M src -M test test/year_boundary_probe.chpl \
@@ -33,9 +33,9 @@ if [ "$research_rc" -ne 0 ] || ! grep -Fxq 'YEAR_BOUNDARY_RESEARCH_ONLY_RESULT=P
   exit 1
 fi
 
-# Research diagnostics only: unchanged 240s watchdog and gate semantics.
-# Record CPU versus wall time, plus cgroup throttling snapshots when available.
-# Missing host metrics must not change the probe's exit code.
+# Лише дослідницька діагностика. Межу 240 с і критерії прийняття збережено.
+# Фіксуємо процесорний і реальний час та за наявності показники обмеження ресурсів cgroup.
+# Відсутність системних показників не повинна впливати на код завершення проби.
 run_checked_timed() {
   local label="$1" output="$2" rc
   shift 2

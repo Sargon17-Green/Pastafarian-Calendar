@@ -8,7 +8,7 @@ out="$(realpath -m "$out")"
 
 case "$out/" in
   "$root/"*)
-    echo "Stage 12 evidence must be outside the checkout." >&2
+    echo "Докази етапу 12 мають бути поза робочим деревом." >&2
     exit 2
     ;;
 esac
@@ -45,11 +45,11 @@ done < CANONICAL_NAMES_LOCK.sha256
 echo 'CANONICAL_NAMES_LOCK=PASS' > "$out/verify.log"
 
 if grep -Fq 'use NormativeOracle' src/MonsterBootstrap.chpl src/LegacyPrior.chpl; then
-  echo "NormativeOracle must remain test-only." >&2
+  echo "Використання NormativeOracle дозволено лише в тестах." >&2
   exit 1
 fi
 if grep -E 'hiddenByNearness|priorPatch|hiddenK' src/LegacyPrior.chpl; then
-  echo "LegacyPrior must remain visible-only with no hidden fallback." >&2
+  echo "LegacyPrior має враховувати лише видимі краплі без резервного звернення до прихованих." >&2
   exit 1
 fi
 grep -Fq 'dropStore[i-back]' src/LegacyPrior.chpl
@@ -73,7 +73,7 @@ set -e
 printf 'NATIVE_EXIT=%s\n' "$native_exit" >> "$out/native.log"
 
 if [[ "$native_exit" -ne 1 ]]; then
-  echo "Stage 12 Native must exit 1 as expected-red; received $native_exit." >&2
+  echo "Відтворення очікуваного дефекту на етапі 12 має завершитися з кодом 1. Отримано $native_exit." >&2
   exit 1
 fi
 grep -Fxq 'STAGE_12_DISCOVERY06_EXPECTED_RED=CONFIRMED' "$out/native.log"
