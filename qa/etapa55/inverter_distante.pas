@@ -143,7 +143,11 @@ begin
             end;
           until False;
           Exigir((H=N) and (Par(Y)=Bloco(7)),'Extremos do ano.');
+          {$ifdef QA_ETAPA55_EXTREMOS}
+          if (I>=4999) or (I=5000-Id) then begin
+          {$else}
           if I>=4999 then begin
+          {$endif}
             Teste:=Oraculo.PreviousYear(C,Anterior);
             Exigir((Par(Teste)=Par(Y)) and (BigCompare(Teste.Number,Y.Number)=0),
               'Escolha do calendário normativo.');
@@ -199,9 +203,17 @@ var
   Texto,Esperado:string;
   Particao,Fins,Costeletas,Comprimentos,Meses,Tecido:TIntArray;
   Frequencia,Ultima:TContagensMensais;
+  {$ifdef QA_ETAPA55_EXTREMOS}
+  Minimo,Maximo,N4,N123:Integer;
+  {$endif}
 begin
+  {$ifdef QA_ETAPA55_EXTREMOS}
+  if (ParamCount<>1) or ((ParamStr(1)<>'472') and (ParamStr(1)<>'1179') and
+    (ParamStr(1)<>'1116')) then Halt(2);
+  {$else}
   if (ParamCount<>1) or ((ParamStr(1)<>'1') and (ParamStr(1)<>'0') and
     (ParamStr(1)<>'-1')) then Halt(2);
+  {$endif}
   Id:=StrToInt(ParamStr(1));
   Oraculo:=TNormativeCalendar.Create; A:=TStringList.Create;
   try
@@ -250,6 +262,25 @@ begin
     WriteLn('TOTAL',#9,BigToDecimal(Total));
     WriteLn('POSICAO',#9,BigToDecimal(Indice));
     WriteLn('ANEL',#9,52,#9,45,#9,7,#9,14);
+    {$ifdef QA_ETAPA55_EXTREMOS}
+    Minimo:=124; Maximo:=0; N4:=0; N123:=0;
+    for I:=0 to High(Comprimentos) do begin
+      if Comprimentos[I]<Minimo then Minimo:=Comprimentos[I];
+      if Comprimentos[I]>Maximo then Maximo:=Comprimentos[I];
+      if Comprimentos[I]=4 then Inc(N4);
+      if Comprimentos[I]=123 then Inc(N123);
+    end;
+    Exigir((Minimo>=4) and (Maximo<=123),'Comprimento mensal.');
+    case Id of
+      472:Exigir((Dias=5778) and (Length(Meses)=47) and (Minimo>=120),
+        'Teto real do ano.');
+      1179:Exigir((Dias=5357) and (Y.CloseGateIndex-Y.OpenGateIndex=18),
+        'Dimensões do ano 1179.');
+      1116:Exigir((Dias=5330) and (Y.CloseGateIndex-Y.OpenGateIndex=17),
+        'Dimensões do ano 1116.');
+    end;
+    WriteLn('EXTREMOS',#9,Id,#9,Minimo,#9,Maximo,#9,N4,#9,N123);
+    {$endif}
     WriteLn('INVERSAO_DISTANTE_PASS');
   finally A.Free; Oraculo.Free end;
 end.

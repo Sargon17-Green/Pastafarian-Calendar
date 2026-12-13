@@ -1,0 +1,92 @@
+name: Etapa 55 Object Pascal — consultas dos três anos extremos em QA
+on:
+  push:
+    branches: ['qa/pascal-etapa55-extremos-v9-20261213']
+permissions:
+  contents: read
+concurrency:
+  group: pascal-etapa55-extremos-v9
+  cancel-in-progress: false
+jobs:
+  extremos:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Conferir origem e provas
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 'ec095062d1f293036971d60dd09ba4101c709d75'
+          test "$(git rev-parse HEAD:src)" = 'cdee0672bb4d034846595398e22ac517446eece3'
+          test "$(git rev-parse HEAD:test)" = 'd83c85301d95d526ed8569a4d0211c798d8786b9'
+          test "$(git rev-parse HEAD:CANONICAL_NAMES_LOCK.sha256)" = 'a9f38951b620b3dd0093cfc8b06697301ac00001'
+          esperados="$(printf '%s\n' '.github/workflows/stage55-extremos-object-pascal-qa.yml' 'docs/STAGE55_EXTREMOS_V9_20261213.md' 'qa/etapa55/extrair_distante.pas' 'qa/etapa55/inverter_distante.pas' | sort)"
+          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$esperados"
+          test "$(git diff --diff-filter=M --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' 'qa/etapa55/extrair_distante.pas' 'qa/etapa55/inverter_distante.pas')"
+          mkdir -p evidence build
+          git rev-parse HEAD 'HEAD^{tree}' HEAD^ HEAD:src HEAD:test HEAD:qa/etapa55 > evidence/recibo.txt
+          printf '%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_REF_NAME" >> evidence/recibo.txt
+          sha256sum -c qa/etapa55/provas/arquivos.sha256
+          unzip -qq qa/etapa55/provas/percurso-v4.zip -d entrada
+          unzip -qq qa/etapa55/provas/consultas-v5.zip -d referencia
+          unzip -qq qa/etapa55/provas/perguntas-v6.zip -d campanha
+          (cd entrada && sha256sum --quiet -c manifest.sha256)
+          (cd referencia && sha256sum --quiet -c manifest.sha256)
+          (cd campanha && sha256sum --quiet -c manifest.sha256)
+          unzip -qq qa/etapa55/provas/percurso-v4.zip 'lotes/*.p.tsv' -d producao
+          cp campanha/percurso-4928.tsv producao/fluxos.tsv
+          sha256sum --quiet -c referencia/memoria.sha256
+      - name: Instalar o compilador
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler fp-units-fcl
+          fpc -iV > evidence/compilador.txt
+          test "$(cat evidence/compilador.txt)" = 3.2.2
+      - name: Extrair e inverter os anos selecionados na campanha
+        shell: bash
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          ulimit -v 2097152
+          ulimit -v > evidence/limite.txt
+          mkdir build/consulta build/oraculo
+          timeout --kill-after=5s 120s fpc -B -O2 -Cr -Co -dQA_ETAPA55_TRECHOS -dQA_ETAPA55_EXTREMOS -Fu./src -Fu./qa/etapa55 -FU./build/consulta -FE./build/consulta qa/etapa55/extrair_distante.pas > evidence/compilar-consulta.log 2>&1 || { cat evidence/compilar-consulta.log; exit 1; }
+          timeout --kill-after=5s 120s fpc -B -O2 -Cr -Co -dQA_ETAPA55_TRECHOS -dQA_ETAPA55_EXTREMOS -Fu./src -Fu./test -Fu./qa/etapa55 -FU./build/oraculo -FE./build/oraculo qa/etapa55/inverter_distante.pas > evidence/compilar-oraculo.log 2>&1 || { cat evidence/compilar-oraculo.log; exit 1; }
+          sha256sum build/consulta/extrair_distante build/oraculo/inverter_distante > evidence/binarios.txt
+          medir() {
+            local nome=$1 limite=$2
+            shift 2
+            timeout --kill-after=5s "${limite}s" /usr/bin/time -f '%e\t%M\t%x\t%C' -o "evidence/$nome.tempo" "$@" > "evidence/$nome.tsv" 2> "evidence/$nome.log" || { cat "evidence/$nome.log"; exit 1; }
+            test ! -s "evidence/$nome.log"
+            tail -n1 "evidence/$nome.tsv"
+          }
+          medir ano472 120 build/consulta/extrair_distante 472 -38500 -38491 -34381727 -34375949
+          medir prova472 30 build/oraculo/inverter_distante 472 < evidence/ano472.tsv
+          medir ano1179 120 build/consulta/extrair_distante 1179 -32496 -32478 -31372122 -31366765
+          medir prova1179 30 build/oraculo/inverter_distante 1179 < evidence/ano1179.tsv
+          medir ano1116 120 build/consulta/extrair_distante 1116 -33057 -33040 -31637673 -31632343
+          medir prova1116 30 build/oraculo/inverter_distante 1116 < evidence/ano1116.tsv
+          sha256sum --quiet -c referencia/memoria.sha256
+          git diff --exit-code HEAD
+      - name: Preservar os registos
+        if: always()
+        run: |
+          cd evidence
+          find . -type f ! -name manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c --quiet manifest.sha256
+          sha256sum manifest.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: extremos-v9
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 21

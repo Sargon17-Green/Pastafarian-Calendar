@@ -14,7 +14,11 @@ var I,Dias,IC,DC,IM,DM,P,Id,Consultas:Integer;
     D:TDiagnosticoCalendario; Assinatura:string;
 begin
   if ParamCount<>5 then Halt(2);
+  {$ifdef QA_ETAPA55_EXTREMOS}
+  Id:=StrToInt(ParamStr(1)); Exigir((Id=472) or (Id=1179) or (Id=1116));
+  {$else}
   Id:=StrToInt(ParamStr(1)); Exigir((Id>=-1) and (Id<=1));
+  {$endif}
   C:=BigFromInt64(FOUNDATION);
   T:=BigFromDecimal(ParamStr(5));
   GlobalYearStructureCache.Clear;
