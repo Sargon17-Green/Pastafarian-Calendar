@@ -61,10 +61,14 @@ fn next_value(
   pour: Int,
   field: Int,
   drop: Int,
-  index_position: Int,
+  index: Int,
+  position: Int,
 ) -> Int {
   let seed = value + 2 * previous + 3 * following + pour + drop + field
-  save(seed * seed + 5 * previous * following + index_position)
+  let squared_seed = seed * seed
+  let old_neighbour_product = previous * following
+  let stirred = squared_seed + 5 * old_neighbour_product
+  save(stirred + index * position)
 }
 
 fn pour_with_order(
@@ -84,17 +88,17 @@ fn pour_with_order(
   let d = value_at(old_values, i4)
   let e = value_at(old_values, i5)
   let f = value_at(old_values, i6)
-  let square = drop * drop
-  let first = save(square + stone.wheat * a + 3 * index)
-  let second = save(square + stone.barley * b + 5 * index)
-  let third = save(square + stone.salt * c + 7 * index)
+  // La tri verŝoj konservas tri apartajn kvadratigojn laŭ la Dekdua Tabulo.
+  let first = save(drop * drop + stone.wheat * a + 3 * index)
+  let second = save(drop * drop + stone.barley * b + 5 * index)
+  let third = save(drop * drop + stone.salt * c + 7 * index)
   let values = #(
-    next_value(a, f, b, first, stone.wheat, drop, index),
-    next_value(b, a, c, second, stone.barley, drop, 2 * index),
-    next_value(c, b, d, third, stone.salt, drop, 3 * index),
-    next_value(d, c, e, 0, stone.bitter, drop, 4 * index),
-    next_value(e, d, f, 0, stone.red, drop, 5 * index),
-    next_value(f, e, a, 0, stone.wheat, drop, 6 * index),
+    next_value(a, f, b, first, stone.wheat, drop, index, 1),
+    next_value(b, a, c, second, stone.barley, drop, index, 2),
+    next_value(c, b, d, third, stone.salt, drop, index, 3),
+    next_value(d, c, e, 0, stone.bitter, drop, index, 4),
+    next_value(e, d, f, 0, stone.red, drop, index, 5),
+    next_value(f, e, a, 0, stone.wheat, drop, index, 6),
   )
   [
     by_identifier(ids, values, 1),

@@ -1,0 +1,107 @@
+name: Gleam Stadio52 kontrolo de la Rulaĵo kaj plena API
+on:
+  push:
+    branches:
+      - 'qa/stage52-scroll-grind-20261212'
+permissions:
+  contents: read
+jobs:
+  native-api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
+        with:
+          otp-version: '28'
+          gleam-version: '1.18.1'
+      - name: Preciza SHA, 621 testoj kaj kvar duflankaj API-kazoj
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/scroll
+          run_limited() {
+            local logfile="$1" limit="$2"
+            shift 2
+            setsid /usr/bin/time -f 'WALL_S=%e MAX_RSS_KIB=%M EXIT=%x' timeout --foreground -k 10s "$limit" "$@" > "$logfile" 2>&1 &
+            local pid=$! peak=0 rss=0 rc=0
+            while kill -0 "$pid" 2>/dev/null; do
+              rss=$(ps -eo sid=,rss= | awk -v id="$pid" '$1==id {s+=$2} END {print s+0}')
+              if (( rss > peak )); then peak=$rss; fi
+              if (( rss >= 4194304 )); then
+                echo "RSS_LIMO_KIB=$rss"
+                kill -KILL -- "-$pid" || true
+                wait "$pid" || true
+                cat "$logfile"
+                return 137
+              fi
+              sleep 0.5
+            done
+            wait "$pid" || rc=$?
+            cat "$logfile"
+            echo "SESIA_PINTA_RSS_KIB=$peak EXIT=$rc"
+            test "$peak" -gt 0 || return 1
+            return "$rc"
+          }
+          {
+            BASE=bf25eb6a253fd93ca947b8915f8bb3876a4c4186
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            git merge-base --is-ancestor "$BASE" HEAD
+            EXPECTED="$(printf '%s\n' '.github/workflows/stage52-scroll-api.yml' 'src/pastafari/discovery_11_pouring.gleam' 'test/stage52_api_measurement.gleam' | sort)"
+            test "$(git diff --name-only "$BASE" HEAD | sort)" = "$EXPECTED"
+            test "$(git rev-parse HEAD:src/pastafari/discovery_09_visible.gleam)" = "515768b833b05f75650140b5fb95e1e300bcb359"
+            test "$(git diff --name-only "$BASE" HEAD -- test | sort)" = "test/stage52_api_measurement.gleam"
+            if git grep -En '^[[:space:]]*import[[:space:]]+(test|reference)/|@external' -- 'src/*.gleam'; then
+              echo "Nepermesita produkta dependeco"
+              exit 1
+            else
+              test "$?" -eq 1
+            fi
+            echo "HEAD=$GITHUB_SHA"
+            echo "BOVLOJ=$(git rev-parse HEAD:src/pastafari/discovery_11_pouring.gleam)"
+            echo "TEST_ARBO=$(git rev-parse HEAD:test)"
+            gleam --version
+            erl -noshell -eval 'io:format("OTP ~s / ERTS ~s~n", [erlang:system_info(otp_release), erlang:system_info(version)]), halt().'
+            if ! gleam format --check src test; then
+              while IFS= read -r -d '' file; do
+                diff -u "$file" <(gleam format --stdin < "$file") || true
+              done < <(find src test -type f -name '*.gleam' -print0)
+              exit 1
+            fi
+            run_limited artifacts/scroll/test.log 900s gleam test
+            grep -Fq '621 passed, no failures' artifacts/scroll/test.log
+            echo "NATIVE_621=PASS"
+            test "$(find build/dev/erlang -name 'stage52_api_measurement.beam' | wc -l)" -eq 1
+            rc=0
+            for kazo in 1 2 3 4; do
+              run_limited "artifacts/scroll/api_${kazo}.log" 180s env KAZO="$kazo" erl -pa build/dev/erlang/*/ebin -noshell -eval '
+                K = list_to_integer(os:getenv("KAZO")),
+                {C,T} = stage52_api_measurement:dates(K),
+                {F,{ok,P}} = timer:tc(pastafari@calendar,to_pastafarian,[C,T]),
+                {I,{ok,G}} = timer:tc(pastafari@calendar,to_gregorian,[C,P]),
+                io:format("KAZO=~p ANTAUXEN_US=~p INVERSEN_US=~p~n",[K,F,I]),
+                io:format("C=~p T=~p P=~p G=~p~n",[C,T,P,G]),
+                stage52_api_measurement:verify(C,T,P,G),
+                io:format("ORAKOLO_KAJ_INVERSO=PASS~n"),
+                case F =< 50000000 andalso I =< 50000000 of
+                  true -> halt(0);
+                  false -> halt(1)
+                end.' || rc=1
+            done
+            git diff --exit-code --
+            git diff --cached --exit-code --
+            test -z "$(git ls-files --others --exclude-standard -- src test)"
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            test "$rc" -eq 0
+            echo "API_8_KONVERTOJ=PASS"
+          } 2>&1 | tee artifacts/scroll/verification.log
+      - name: Konservu ĉiujn pruvojn
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gleam-stage52-scroll-api
+          path: artifacts/scroll/
+          if-no-files-found: error
