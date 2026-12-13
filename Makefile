@@ -6,3 +6,9 @@ all:
 	@bash tools/scroll/assemble.sh "$(OUT)"
 test: all
 	@bash qa/scroll/run.sh "$(OUT)" "$(FALSE)"
+.PHONY: impact
+impact: all
+	@bash qa/scroll/impact.sh "$(OUT)" "$(FALSE)"
+.PHONY: pair
+pair: all
+	@bash qa/scroll/pair.sh "$(OUT)" "$(FALSE)"
