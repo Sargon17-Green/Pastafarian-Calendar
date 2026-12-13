@@ -335,3 +335,21 @@ Der Aufruf von RunStage17Tests am Punkt 18104 kehrte im Lauf 49116811423 mit LIM
 ### Ergebnis der nativen Prüfung
 
 Alle 720 Schüsselreihenfolgen liefern die richtigen Mengen. Die unabhängige Kontrolle bestätigt auch alle 46 Tropfen mit ihren Steinzeilen. Der historische Fehlweg bleibt nachweisbar. [Prüfbericht der Stufe 19](audit_evidence/STAGE19_PATCH09_20261213.md).
+
+## Stufe 20 — DISCOVERY 10
+
+### Was zunächst angenommen wurde
+
+Vor dem Rühren eines Tropfens stehen alle Einschenkungen fest. Der alte Rührer nimmt an, dass er jede Schüssel direkt nach ihrer Berechnung überschreiben kann. In `LegacyStirInPlace` lesen und schreiben die sechs Rechenschritte daher denselben lokalen Schüsselvektor.
+
+### Was untersucht wird
+
+Der erste Schritt liest noch die ursprünglichen Werte. Ab der zweiten Position enthält die linke Nachbarschüssel bereits das neue Ergebnis. Bei der sechsten Position wurde auch die rechte Nachbarschüssel schon verändert, weil sie die erste Position der Runde einnimmt. Beim ersten Tropfen des Gründungstags ist die Reihenfolge 6, 3, 2, 1, 4, 5. Damit liest Schüssel 3 links bereits den neuen Inhalt von Schüssel 6.
+
+Die Probe verwendet den Gründungstag als Ausgangs- und Zieltag. Im Einzelversuch erhält der alte Rührer vor jedem Tropfen den korrekten Vorzustand aus der Referenz. In der fortgesetzten Folge verwendet er jeweils sein eigenes Ergebnis und berechnet daraus auch die nächsten Einschenkungen. Eine getrennte Rechnung wählt für jeden Nachbarn ausdrücklich den alten oder bereits erneuerten Wert und prüft so den vermuteten Fehler für jede Schüssel.
+
+Für diese 46 Tropfen werden bei richtigem Vorzustand 46 Übereinstimmungen und 230 Abweichungen erwartet. In der fortgesetzten Folge wird nur für die zuerst gerührte Schüssel des ersten Tropfens eine Übereinstimmung erwartet. Am Ende stehen die Ergebnisse des vollständigen Produktionsaufrufs und des unveränderten `ApplyVisible` zum Vergleich mit den beiden schrittweise berechneten Folgen bereit.
+
+### Flicken für die Eingabeprüfung
+
+Bei Anordnung 123 hielt der Test am Prüfpunkt 18090 mit LIMIT ERROR. Die zusätzliche Verschachtelung für den Aufruf von AssertEqual entfällt an dieser Stelle und an den vier gleichartigen Stellen der beiden folgenden Tests. Der strikte Vergleich ≡ findet jetzt im Schleifenkörper statt. Die beiden indizierten Felder, die Meldung und der Fehler bei Abweichung bleiben erhalten. Jede Prüfung beginnt weiterhin mit der Form des Pakets. Die tatsächliche Ursache der Interpretergrenze ist offen. An der Produktionsrechnung ändert dieser Flicken nichts.

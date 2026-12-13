@@ -133,7 +133,10 @@
       AssertEqual (⊂⍴kopie) (⊂⍴daten) (⊂'Die Form entspricht der Sicherung')
       :For j :In ⍳4
           Testspur19Ort←18090
-          AssertEqual (⊂kopie[j]) (⊂daten[j]) (⊂'Jedes Feld stimmt vollständig mit der Sicherung überein')
+          ⍝ Grenzfehler 18090. Genau dasselbe Feld unmittelbar prüfen, ohne erneute Verpackung.
+          :If ~(kopie[j]≡daten[j])
+              ⎕ERROR 'Jedes Feld stimmt vollständig mit der Sicherung überein'
+          :EndIf
       :EndFor
       Testspur19Ort←18092
       z[d;]←ordnung,ist,soll

@@ -50,7 +50,10 @@
       AssertEqual (⊂⍴kopie) (⊂⍴daten) (⊂'Die Form entspricht der Sicherung')
       :For j :In ⍳4
           Testspur19Ort←19029
-          AssertEqual (⊂kopie[j]) (⊂daten[j]) (⊂'Jedes Eingabefeld bleibt unverändert')
+          ⍝ Grenzfehler 18090. Genau dasselbe Feld unmittelbar prüfen, ohne erneute Verpackung.
+          :If ~(kopie[j]≡daten[j])
+              ⎕ERROR 'Jedes Eingabefeld bleibt unverändert'
+          :EndIf
       :EndFor
       Testspur19Ort←19031
       z[d;]←ordnung,ist,soll
@@ -116,7 +119,10 @@
       AssertEqual (⊂⍴kopie) (⊂⍴daten) (⊂'Die Form entspricht der Sicherung')
       :For j :In ⍳4
           Testspur19Ort←19066
-          AssertEqual (⊂kopie[j]) (⊂daten[j]) (⊂'Der Aufruf erhält jedes Eingabefeld')
+          ⍝ Grenzfehler 18090. Genau dasselbe Feld unmittelbar prüfen, ohne erneute Verpackung.
+          :If ~(kopie[j]≡daten[j])
+              ⎕ERROR 'Der Aufruf erhält jedes Eingabefeld'
+          :EndIf
       :EndFor
       Testspur19Ort←19068
       z[i;]←wert,ordnung,ist,soll
