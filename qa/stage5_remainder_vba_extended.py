@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""בדיקת רגרסיה מורחבת ל-BigInt; QA מבודד בלבד, לא קבלת Stage5."""
+"""ਵਿਸਤ੍ਰਿਤ BigInt ਰਿਗ੍ਰੈਸ਼ਨ ਜਾਂਚ; ਸਿਰਫ਼ ਅਲੱਗ QA, Stage5 ਦੀ ਸਵੀਕ੍ਰਿਤੀ ਨਹੀਂ।"""
 import argparse
 import hashlib
 import json
@@ -27,6 +27,7 @@ import stage5_remainder_vba_pair as pair
 import stage5_remainder_ab as q
 
 BASE = "d6be32ec7de35b974831f619edcb39403e8af499"
+PARENT = "de920dd619a31d8044cf278a4c9f8a361af57db2"
 TREE = "91423c7aa2fda4be8eb683c990817708f102ba3e"
 SCOPE = "DECISION_11_REMAINDER_VBA_EXTENDED_REGRESSION_ONCE"
 INPUT_SHA = "d185e1f654611063b405f8c29b2ac6a64b1b1d273e5a39202d8d4dc18167b7f5"
@@ -59,7 +60,7 @@ def vectors():
     rows = []
     for value in cases:
         x = int(value)
-        rows.append("\t".join((str(x), str(x % q.M), str(1 + ((x - 1) % q.M))))
+        rows.append("\t".join((str(x), str(x % q.M), str(1 + ((x - 1) % q.M)))))
     expected = "\n".join(rows) + "\n"
     assert q.sha(raw.encode("ascii")) == INPUT_SHA
     assert q.sha(expected.encode("ascii")) == EXPECTED_SHA
@@ -101,7 +102,7 @@ def static():
 
 def source(head):
     assert q.git("rev-parse", "HEAD") == head
-    assert q.git("rev-list", "--parents", "-n", "1", head).split() == [head, BASE]
+    assert q.git("rev-list", "--parents", "-n", "1", head).split() == [head, PARENT]
     assert q.git("rev-parse", "HEAD:basic") == q.git("rev-parse", BASE + ":basic") == TREE
     assert not q.git("status", "--porcelain", "--untracked-files=no")
     assert set(q.git("diff", "--name-only", BASE, head).splitlines()) == {
@@ -126,7 +127,7 @@ def consume(args):
         "decision": 11,
         "run_id": env["GITHUB_RUN_ID"],
         "attempt": 1,
-        "parent": BASE,
+        "parent": PARENT,
         "input_sha256": INPUT_SHA,
         "expected_sha256": EXPECTED_SHA,
         "cases": 206,
@@ -175,7 +176,7 @@ def invoke(provider, proc, out, payload, expected, deadline):
         (out / "regression.tsv").write_bytes(raw)
         if expired.is_set() or elapsed > allowed or time.monotonic() > deadline:
             raise TimeoutError("QAExtendedBatch")
-        assert value == expected, "Native output differs from the independent Python oracle"
+        assert value == expected, "ਮੂਲ ਕਾਰਜਕਾਰੀ ਨਤੀਜਾ ਸੁਤੰਤਰ Python ਉਮੀਦ ਨਾਲ ਵੱਖਰਾ ਹੈ"
         assert len(value.splitlines()) == 206
         info.update(status="RETURNED", watchdog=False, elapsed_s=elapsed, output_sha256=q.sha(raw))
         return value, elapsed
@@ -289,6 +290,7 @@ def run(args):
             {
                 "head": args.expected_head,
                 "base": BASE,
+                "parent": PARENT,
                 "basic_tree": TREE,
                 "pins": pins,
                 "cpu": resource.getrlimit(resource.RLIMIT_CPU),
@@ -342,7 +344,7 @@ def run(args):
                 "production_changed": False,
                 "stage5_accepted": False,
                 "stage4_reopened": False,
-                "timing_scope": "one sequential pair; not a controlled benchmark",
+                "timing_scope": "ਇੱਕ ਕ੍ਰਮਵਾਰ ਜੋੜਾ; ਨਿਯੰਤਰਿਤ ਬੈਂਚਮਾਰਕ ਨਹੀਂ",
             },
         )
         (out / "status.txt").write_text(
@@ -358,7 +360,7 @@ def run(args):
 
 def main():
     if not __debug__:
-        raise RuntimeError("Full assertions are required")
+        raise RuntimeError("ਸਾਰੀਆਂ ਪੂਰੀਆਂ ਜਾਂਚ-ਸ਼ਰਤਾਂ ਲਾਜ਼ਮੀ ਹਨ")
     if sys.argv[1:] == ["--self-test"]:
         static()
         print("REMAINDER_VBA_EXTENDED_SELFTEST_PASS cases=206 metamorphic=48")
@@ -368,7 +370,7 @@ def main():
     parser.add_argument("--authorization", type=lambda p: Path(p).resolve(), required=True)
     parser.add_argument("--expected-head", required=True)
     def timeout(signum, frame):
-        raise TimeoutError("External time limit")
+        raise TimeoutError("ਬਾਹਰੀ ਸਮਾਂ ਸੀਮਾ ਪੂਰੀ ਹੋਈ")
     signal.signal(signal.SIGTERM, timeout)
     run(parser.parse_args())
 

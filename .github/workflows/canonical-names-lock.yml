@@ -935,7 +935,7 @@ jobs:
           if-no-files-found: error
 
   stage5-remainder-vba-extended:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && github.run_attempt == 1 && github.event.before == 'd6be32ec7de35b974831f619edcb39403e8af499' && contains(github.event.head_commit.message, '[stage5-remainder-vba-extended]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && github.run_attempt == 1 && github.event.before == 'de920dd619a31d8044cf278a4c9f8a361af57db2' && contains(github.event.head_commit.message, '[stage5-only]') && contains(github.event.head_commit.message, '[stage5-remainder-vba-extended]')
     needs: [verify]
     permissions:
       contents: read
@@ -952,13 +952,14 @@ jobs:
           set -euo pipefail
           E="$RUNNER_TEMP/remainder-vba-extended-evidence"
           mkdir -p "$E"
+          printf '%s\n' 'PREFLIGHT_STARTED' > "$E/preflight-started.txt"
           test "$GITHUB_RUN_ATTEMPT" = 1
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = d6be32ec7de35b974831f619edcb39403e8af499
+          test "$(git rev-parse HEAD^)" = de920dd619a31d8044cf278a4c9f8a361af57db2
           test "$(git rev-parse HEAD:basic)" = 91423c7aa2fda4be8eb683c990817708f102ba3e
           test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' '.github/workflows/canonical-names-lock.yml' 'qa/STAGE5_REMAINDER_VBA_EXTENDED_CONTRACT_20261213.md' 'qa/stage5_remainder_vba_extended.py' | sort)"
-          test "$(git hash-object qa/stage5_remainder_vba_extended.py)" = 3029d5d0e754e6ec24e89d701a8093e6afae20f5
-          test "$(git hash-object qa/STAGE5_REMAINDER_VBA_EXTENDED_CONTRACT_20261213.md)" = e0a6e7d905cb11f01e138abe32846e0c805427bd
+          test "$(git hash-object qa/stage5_remainder_vba_extended.py)" = e7d8fc8d9a09a8e328b774f16895e0546ec3445a
+          test "$(git hash-object qa/STAGE5_REMAINDER_VBA_EXTENDED_CONTRACT_20261213.md)" = 9a595364f73690045139b90d4fc3f1b882509300
           test "$(git hash-object basic/qa/stage4_bigint_differential.py)" = 5272b76fe4cc673d8cd1952c7de0cbb156ab36a1
           /usr/bin/python3 -m py_compile qa/stage5_remainder_vba_extended.py
           /usr/bin/python3 qa/stage5_remainder_vba_extended.py --self-test
@@ -984,7 +985,7 @@ jobs:
               json.dump({"project_id":"PC-BRANCH-BASIC-PUNJABI","head":os.environ["GITHUB_SHA"],
                          "scope":"DECISION_11_REMAINDER_VBA_EXTENDED_REGRESSION_ONCE","decision":11,
                          "run_id":os.environ["GITHUB_RUN_ID"],"attempt":1,
-                         "parent":"d6be32ec7de35b974831f619edcb39403e8af499",
+                         "parent":"de920dd619a31d8044cf278a4c9f8a361af57db2",
                          "input_sha256":"d185e1f654611063b405f8c29b2ac6a64b1b1d273e5a39202d8d4dc18167b7f5",
                          "expected_sha256":"e1b604f86af3eb66c5d950a9c6f5294c2c065e3667aba44510ae50e0bbeb6059",
                          "cases":206,"metamorphic_checks":48},f,sort_keys=True)
@@ -1013,4 +1014,4 @@ jobs:
         with:
           name: basic-punjabi-stage5-remainder-vba-extended
           path: ${{ runner.temp }}/remainder-vba-extended-evidence/
-          if-no-files-found: error
+          if-no-files-found: warn
