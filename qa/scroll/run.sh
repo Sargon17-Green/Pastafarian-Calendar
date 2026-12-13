@@ -39,3 +39,17 @@ for observer in qa/scroll/traces/*.sed; do
   cmp "$stem.expected" "$tmp/out"
   printf 'ثبت ترتيب العمليات في %s\n' "$stem"
 done
+# فحص الترتيب في وحدة المرجع المنفصلة، بما فيه الاستدعاءات التي تمر بجدول الحساب المشترك.
+for observer in qa/scroll/reference/*.sed; do
+  stem=$(basename "$observer" .sed)
+  stem="qa/scroll/reference/$stem"
+  sed -f "$observer" "$dir/reference.false" >"$tmp/reference.false"
+  cat "$stem.false" >>"$tmp/reference.false"
+  timeout 60s "$exe" -e "$tmp/reference.false" >"$tmp/out" 2>"$tmp/err" || {
+    cat "$tmp/out" "$tmp/err" >&2
+    exit 1
+  }
+  [[ ! -s "$tmp/err" ]] || { cat "$tmp/err" >&2; exit 1; }
+  cmp "$stem.expected" "$tmp/out"
+  printf 'ثبت ترتيب العمليات في %s\n' "$stem"
+done
