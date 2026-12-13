@@ -1,0 +1,122 @@
+name: Logo Stadio 2 — kombinita trairo v2
+on:
+  push:
+    branches: [qa/logo-ido-stage2-final-date-audit-20261205]
+    paths: [.github/workflows/logo-stage02-weave-integrated-v2-qa.yml]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Serurar la fonti e la importita pruvaji
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/fi" proof arkivo wf mikra piloto
+          test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-final-date-audit-20261205
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > "$RUNNER_TEMP/fi/source-sha.txt"
+          git merge-base --is-ancestor 4fdf825d9875a68bf7d2ed7daff556e18fa95bde HEAD
+          git diff --exit-code 4fdf825d9875a68bf7d2ed7daff556e18fa95bde HEAD -- src/ test/ qa/logo_weave_ask_candidate.logo qa/logo_weave_ask_driver.logo qa/logo_weave_ask_gate.js .github/workflows/logo-stage02-weave-ask-qa.yml
+          test "$(git hash-object qa/logo_weave_integrated_v2.logo)" = 276b2b2c24677a89de7a4caa08f3c81a23aaa25b
+          test "$(git hash-object qa/logo_weave_integrated_gate_v2.js)" = 37da858e1bae21c9e3725a9b877141bd42b887c1
+          test "$(git hash-object qa/logo_weave_factor_walk_v1.logo)" = 3ff32e5b68bbe93bdb762925d15fb161ec4f61dc
+          test "$(git hash-object qa/logo_weave_factor_pack_v3.logo)" = 4e80f3154a7e60d1edc75834a03cfca28bc96aa2
+          test "$(git hash-object qa/logo_weave_residual_rolling_count_v1.js)" = b573d3fe57a5041b515d5ab041bda00032350153
+          test "$(git hash-object qa/logo_weave_tail_oracle_v1.js)" = 855f7409e733e33606d1fd6499ed8bd1ff0c6aa5
+          test "$(git hash-object qa/logo_weave_ask_driver.logo)" = b71adacd9c3a79045d1e1941619ec1d6ed1d2c44
+          test "$(git hash-object qa/logo_weave_ask_gate.js)" = 0cde59bc807585c02be97f7f5e993ee2becd8337
+          p=qa/evidence/weave-prefix-20261212
+          j=qa/evidence/weave-join-20261212
+          echo "4c0116696dcd71ee40d36adf2670917af9f0ca2f7d04ea71cece47f7579c56c4  $p/wf.zip" | sha256sum -c -
+          echo "53ab65a6d2288f45694fac258dd570eef9e72e94be920dee70bc215b2982c699  $j/lokala.zip" | sha256sum -c -
+          unzip -tq "$p/wf.zip"
+          unzip -tq "$j/lokala.zip"
+          unzip -q "$p/wf.zip" -d wf
+          unzip -q "$j/lokala.zip" -d arkivo
+          (cd wf && test "$(wc -l < manifest.sha256)" -eq 26 && sha256sum -c manifest.sha256)
+          (cd arkivo && test "$(wc -l < manifest.sha256)" -eq 23 && sha256sum -c manifest.sha256)
+          cp -r arkivo/join .
+          cp "$p/bi-optimized.logo" proof/
+          echo "3b495f61ba46544f5adde632b596df6d7972f24a17c5bfae9b30d1fc0a3067e7  proof/bi-optimized.logo" | sha256sum -c -
+          git ls-tree -r HEAD -- qa/ src/ test/ .github/workflows/logo-stage02-weave-integrated-v2-qa.yml > "$RUNNER_TEMP/fi/source-blobs.txt"
+          timeout -k 5s 180s node --max-old-space-size=960 qa/logo_weave_integrated_gate_v2.js host | tee "$RUNNER_TEMP/fi/host.log"
+          grep -Fxq FI_HOST_PASIS "$RUNNER_TEMP/fi/host.log"
+          node --check qa/logo_weave_integrated_gate_v2.js
+          node qa/logo_weave_integrated_gate_v2.js preti mikra mikra
+          node qa/logo_weave_integrated_gate_v2.js preti piloto piloto
+      - name: Konstruktar UCBLogo 6.2.5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends git gcc g++ make autoconf automake autoconf-archive libncurses-dev
+          git clone --quiet --depth 1 --branch version_6.2.5 https://github.com/jrincayc/ucblogo-code.git "$RUNNER_TEMP/ucblogo-source"
+          cd "$RUNNER_TEMP/ucblogo-source"
+          test "$(git rev-parse HEAD)" = a0215433f07384e4c42fe247525867f11e6f32f7
+          git rev-parse HEAD > "$RUNNER_TEMP/fi/ucblogo-sha.txt"
+          autoreconf -fi
+          CFLAGS="-O2 -std=gnu17" ./configure --prefix="$RUNNER_TEMP/ucblogo-headless" --disable-wx --disable-x11 --disable-docs
+          make -j2
+          make install
+          echo "LOGO_BIN=$RUNNER_TEMP/ucblogo-headless/bin/ucblogo" >> "$GITHUB_ENV"
+      - name: Kontrolar la 2145 reduktita aserti
+        run: |
+          set -euo pipefail
+          (ulimit -v 2097152; timeout -k 5s 180s python3 qa/logo_weave_factor_walk_meter_v1.py "$LOGO_BIN" mikra)
+          timeout -k 5s 120s node qa/logo_weave_integrated_gate_v2.js kontrolo mikra mikra | tee mikra/verify.log
+          grep -Fxq FI_MIKRA_PASIS mikra/verify.log
+      - name: Mezurar amba direcioni en reala piloto
+        run: |
+          set -euo pipefail
+          (ulimit -v 2097152; python3 - "$LOGO_BIN" <<'PY'
+          import json, resource, subprocess, sys, time
+          from pathlib import Path
+          d=Path('piloto')
+          va=2147483648
+          resource.setrlimit(resource.RLIMIT_AS,(va,va))
+          start=time.monotonic()
+          marks={}
+          with (d/'walk.log').open('wb') as f:
+              p=subprocess.Popen(['timeout','-k','5s','2398s','stdbuf','-oL','-eL',sys.argv[1],str(d/'walk.logo')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+              for line in p.stdout:
+                  f.write(line)
+                  f.flush()
+                  tag=line.strip().decode('ascii','replace')
+                  if tag in ('FI_KOMENCO','FI_DIREKTA_FIN','FI_INVERSA_FIN','FI_FIN'):
+                      if tag in marks: raise RuntimeError('Duopla marko')
+                      marks[tag]=time.monotonic()-start
+                      print(tag,marks[tag],flush=True)
+              code=p.wait()
+          stat=resource.getrusage(resource.RUSAGE_CHILDREN)
+          data=dict(code=code,wall=time.monotonic()-start,cpu=stat.ru_utime+stat.ru_stime,rss=stat.ru_maxrss,va=va,marks=marks)
+          (d/'walk.json').write_text(json.dumps(data))
+          print(json.dumps(data),flush=True)
+          assert code==0 and data['wall']<=2400 and len(marks)==4
+          assert marks['FI_KOMENCO']<marks['FI_DIREKTA_FIN']<marks['FI_INVERSA_FIN']<marks['FI_FIN']
+          PY
+          )
+          timeout -k 5s 240s node --max-old-space-size=960 qa/logo_weave_integrated_gate_v2.js kontrolo piloto piloto | tee piloto/verify.log
+          grep -Fxq FI_PILOTO_PASIS piloto/verify.log
+          echo STADIO_2_NE_ACEPTITA
+      - name: Konservar la pruvi
+        if: always()
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/fi"
+          mkdir -p "$d"
+          for p in mikra piloto; do if test -d "$p"; then cp -r "$p" "$d/"; fi; done
+          cd "$d"
+          find . -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > manifest.sha256
+          sha256sum -c manifest.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logo-weave-integrated-v2-${{ github.sha }}
+          path: ${{ runner.temp }}/fi/
+          if-no-files-found: error
+          retention-days: 30
