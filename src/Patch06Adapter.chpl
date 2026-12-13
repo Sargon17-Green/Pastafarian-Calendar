@@ -6,7 +6,7 @@ module Patch06Adapter {
   record PatchedPriorResult {
     var hasValue: bool = false;
     var slot: int = 0;
-    // 1 = raw visible history; 2 = hidden history mapping.
+    // 1 — пряме читання історії видимих крапель, 2 — перерахунок індексу для прихованих крапель.
     var sourceKind: int = 0;
     var hiddenIndex: int = 0;
     var value: bigint;

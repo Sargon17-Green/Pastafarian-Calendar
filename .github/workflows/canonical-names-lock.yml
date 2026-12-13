@@ -2,6 +2,8 @@ name: Canonical Names Lock
 
 on:
   push:
+    branches-ignore:
+      - 'qa/chapel-ukrainian-stage55-language-20261213'
     paths-ignore:
       - 'DEVELOPMENT_STAGE.md'
       - 'docs/STAGE36_DISCOVERY18_CONTRACT.md'

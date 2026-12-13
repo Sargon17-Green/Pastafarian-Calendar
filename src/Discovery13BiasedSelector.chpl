@@ -9,7 +9,7 @@ module Discovery13BiasedSelector {
   }
 
   proc discovery13Ask(const ref patched: Patch12Context, bowlId: int, const ref seal: bigint): Discovery13Stream {
-    if bowlId < 1 || bowlId > 6 then halt("Invalid bowl ID");
+    if bowlId < 1 || bowlId > 6 then halt("Неприпустимий ідентифікатор чаші.");
     const ref bowls = patched.scar.prior.patch11FinalBowls;
     const nextId = patched.actualSuccessors[bowlId];
     const a = bowls[bowlId] + seal + 181;
@@ -21,14 +21,14 @@ module Discovery13BiasedSelector {
     return result;
   }
 
-  // Historical defect: the surplus tail is mapped directly, without rejection.
+  // Історична помилка полягає в тому, що значення з надлишкового хвоста одразу перетворюються на ранги без відхилення.
   proc biasedLegacyPick(const ref x: bigint, const ref n: bigint): bigint {
-    if x < 1 || x > M || n < 1 || n > M then halt("Invalid small selector input");
+    if x < 1 || x > M || n < 1 || n > M then halt("Некоректні вхідні дані короткого вибору.");
     return regularMod(x - 1, n) + 1;
   }
 
   proc discovery13Pick(const ref stream: Discovery13Stream, const ref n: bigint): bigint {
-    if stream.step != -1 && stream.step != 1 then halt("Invalid stream direction");
+    if stream.step != -1 && stream.step != 1 then halt("Неприпустимий напрямок потоку відповідей.");
     return biasedLegacyPick(stream.first, n);
   }
 }

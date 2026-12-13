@@ -15,7 +15,7 @@ module Patch05Adapter {
     if k < 1 || k > 7 then
       halt("Індекс коефіцієнта прихованої краплі поза межами 1..7.");
 
-    // k=1 є найближчою краплею; рядок legacy[1] відповідає k=7.
+    // Значення k=1 позначає найближчу краплю. Перший рядок старої таблиці відповідає k=7.
     const legacyIndex = 8-k;
     var coefficients: HiddenCoefficients;
     coefficients.a = LEGACY_HIDDEN_COEFF_REVERSED_A[legacyIndex];
@@ -38,7 +38,7 @@ module Patch05Adapter {
           + coefficients.c * counts.connection
           + coefficients.d * counts.direction;
 
-    // Нормативний checksum п'яти каменів із рядка k.
+    // Нормативна контрольна сума п’яти каменів із рядка k.
     for kind in 1..5 do
       x += stoneValue(stones[k], kind);
 

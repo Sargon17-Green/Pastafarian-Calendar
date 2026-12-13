@@ -1,8 +1,8 @@
 module LegacyPrior {
   use BigInteger;
 
-  // Raw visible-history helper. Nonpositive slots have no value.
-  // This module deliberately contains no hidden-history translation.
+  // Стара процедура читає видимі краплі. Для недодатних індексів значення відсутнє.
+  // Модуль навмисно не перетворює такі індекси на індекси прихованих крапель.
   record LegacyPriorResult {
     var hasValue: bool = false;
     var slot: int = 0;

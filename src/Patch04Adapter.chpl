@@ -3,9 +3,9 @@ module Patch04Adapter {
   use ExactMath only save, square;
   use LegacyStoneMutation only StoneState, mutateStonesWrong;
 
-  // Латка 04: знімок фіксується до виклику старого послідовного mutator.
-  // Legacy mutator виконується на окремій копії; усі п'ять полів потім
-  // перезаписуються виключно значеннями з початкового snapshot.
+  // Латка 04 зберігає знімок стану перед послідовним оновленням каменів.
+  // Стара процедура працює з окремою копією. Потім усі п’ять полів
+  // перезаписуються значеннями, обчисленими виключно з початкового знімка.
   proc stonePatch(i: int, const ref state: StoneState): StoneState {
     const oldSnapshot = state;
     var garbage = oldSnapshot;
@@ -27,7 +27,7 @@ module Patch04Adapter {
     return garbage;
   }
 
-  // Новий builder створює окрему виправлену таблицю; Stage 8 builder не змінено.
+  // Нова процедура будує окрему виправлену таблицю. Процедуру етапу 8 збережено без змін.
   proc getStoneTableThroughPatch04Builder(): [1..46] StoneState {
     var table: [1..46] StoneState;
     var state = new StoneState(new bigint(17), new bigint(29), new bigint(43),

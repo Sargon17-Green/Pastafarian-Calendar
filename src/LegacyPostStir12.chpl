@@ -11,8 +11,8 @@ module LegacyPostStir12 {
     var orders: [1..12, 1..6] int;
   }
 
-  // Each post-stir replaces the returned mutable order; finalOrder is stir 12.
-  // Patch11 keeps its separate caller-owned drop-46 latch outside this result.
+  // Кожне пізнє перемішування замінює поточний порядок. Поле finalOrder містить порядок після кроку 12.
+  // У латці 11 викликач окремо зберігає зафіксований порядок краплі 46 поза цим результатом.
   proc legacyPostStir12(const ref initialBowls: [1..6] bigint): PostStir12Result {
     var result: PostStir12Result;
     result.bowls = initialBowls;
@@ -23,7 +23,7 @@ module LegacyPostStir12 {
                                 old[4] + old[5] + old[6] + 149*stir);
       const orderResult = patchedOrderFromDrop(savedBowlSum);
       if !orderResult.hasOrder || orderResult.outOfRange then
-        halt("PostStir12 could not unrank its bounded bowl order.");
+        halt("Під час пізніх перемішувань не вдалося відновити порядок чаш за рангом у допустимих межах.");
 
       const orderNumber = orderResult.oneBasedOrderNumber;
       const order = orderResult.order;

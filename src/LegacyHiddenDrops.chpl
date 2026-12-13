@@ -11,8 +11,8 @@ module LegacyHiddenDrops {
     var direction: int;
   }
 
-  // Stage 10 навмисно зберігає таблицю коефіцієнтів у зворотному порядку.
-  // Історичний дефект: індекс k читає її без near/far-перекладача.
+  // На етапі 10 таблицю коефіцієнтів навмисно збережено у зворотному порядку.
+  // Історична помилка полягає в тому, що індекс k не перераховується за віддаленістю.
   const LEGACY_HIDDEN_COEFF_REVERSED_A: [1..7] int = [15, 13, 11, 9, 7, 5, 3];
   const LEGACY_HIDDEN_COEFF_REVERSED_B: [1..7] int = [22, 19, 16, 13, 10, 7, 4];
   const LEGACY_HIDDEN_COEFF_REVERSED_C: [1..7] int = [30, 26, 22, 18, 14, 10, 6];
@@ -70,7 +70,7 @@ module LegacyHiddenDrops {
     return x;
   }
 
-  // Фізичне зберігання також іде з кінця до початку; accessor зберігає
+  // Значення також зберігаються від кінця до початку. Функція доступу зберігає
   // семантику k=1 як найближчої краплі. Це не виправляє дефект коефіцієнтів.
   proc buildHiddenDropsWithLegacyReversedCoefficients(
       const ref counts: HiddenWorkCounts,

@@ -3,17 +3,17 @@ module Patch12LatchedSuccessor {
   use MonsterBootstrap;
   use Discovery12FixedSuccessor;
 
-  // The fixed-ID legacy function is intentionally retained in the scar.
-  // The authoritative result instead follows the immutable drop46 order.
+  // Стару функцію вибору за фіксованим номером навмисно збережено в історичному маршруті.
+  // Остаточного наступника визначає незмінний порядок чаш, зафіксований на краплі 46.
   proc latchedCircularSuccessor(const ref latch: [1..6] int, queriedId: int): int {
-    if queriedId < 1 || queriedId > 6 then halt("Invalid bowl ID");
+    if queriedId < 1 || queriedId > 6 then halt("Неприпустимий ідентифікатор чаші.");
     for position in 1..6 {
       if latch[position] == queriedId {
         if position == 6 then return latch[1];
         return latch[position + 1];
       }
     }
-    halt("Queried bowl missing from drop46 latch");
+    halt("Запитаної чаші немає в порядку, зафіксованому на краплі 46.");
     return 0;
   }
 

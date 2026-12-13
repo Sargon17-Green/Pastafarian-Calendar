@@ -977,8 +977,8 @@ module NormativeOracle {
   }
 
 
-  // Exact sparse transfer/adjoint implementation. The legacy WeavingCounter
-  // above remains the exhaustive small-input differential oracle.
+  // Точне обчислення розріджених переходів і спряжених операторів.
+  // Для малих входів попередній WeavingCounter лишається еталоном повного перебору для порівняння результатів.
   record SparseWeavingGapSpec {
     var q: int = 0;
     var fixedSum: int = 0;
@@ -1138,7 +1138,7 @@ module NormativeOracle {
     return result;
   }
 
-  // Exact packed-support transpose; suffix is constant below the support.
+  // Точне транспонування зі стисненим носієм. Ліворуч від його межі суфіксна сума стала.
   proc sparseWeavingTransposeWindowed(const ref after: SparseWeavingVec,
                                        n: int, k: int,
                                        spec: SparseWeavingGapSpec): SparseWeavingVec {
@@ -1297,7 +1297,7 @@ module NormativeOracle {
       result[1] = sparseWeavingDot(adjoint,states[1]);
     var partition = new bigint(0);
     for j in 1..m do partition += result[j];
-    if partition != total then halt("Sparse weaving reverse-adjoint candidate partition mismatch");
+    if partition != total then halt("У зворотному проході зі спряженим оператором сума розмірів блоків кандидатів не збігається із загальною кількістю плетінь.");
     return result;
   }
 
@@ -1309,7 +1309,7 @@ module NormativeOracle {
                          ref opened: int, ref closed: int,
                          ref total: bigint, const ref ways: bigint) {
     if !sparseWeavingEligible(c,lens,used,opened,closed) || ways <= 0 then
-      halt("Sparse weaving attempted an illegal or empty candidate");
+      halt("Розріджений алгоритм плетіння намагався вибрати недопустимий або порожній блок.");
     for j in max(2,c)..D.high {
       specs[j] = sparseWeavingExtendSpec(specs[j],j,c);
       states[j] = sparseWeavingForward(states[j-1],sizes[j-1],lens[j],specs[j]);
@@ -1319,7 +1319,7 @@ module NormativeOracle {
     if used[c] == lens[c] then closed += 1;
     total = ways;
     if states[D.high].mass() != total then
-      halt("Sparse weaving forward state and selected block differ");
+      halt("У прямому проході кількість плетінь у стані не збігається з розміром вибраного блоку.");
   }
 
   proc sparseWeavingUnrankFromState(const ref lens: [?D] int,
@@ -1328,7 +1328,7 @@ module NormativeOracle {
                                     ref specs: [?Q] SparseWeavingGapSpec,
                                     ref total: bigint, rank0: bigint): list(int) {
     const m = D.high;
-    if rank0 < 0 || rank0 >= total then halt("Sparse weaving rank0 out of range");
+    if rank0 < 0 || rank0 >= total then halt("Ранг плетіння з відліком від нуля поза допустимими межами.");
     var used: [D] int;
     var opened = 0, closed = 0;
     var residual = rank0;
@@ -1346,9 +1346,9 @@ module NormativeOracle {
           break;
         }
       }
-      if chosen == 0 then halt("Sparse weaving unrank selection failed");
+      if chosen == 0 then halt("Не вдалося вибрати наступний місяць під час відновлення плетіння за рангом.");
     }
-    if residual != 0 || total != 1 then halt("Sparse weaving unrank terminal invariant failed");
+    if residual != 0 || total != 1 then halt("Порушено кінцеву умову відновлення плетіння за рангом.");
     return word;
   }
 
@@ -1359,18 +1359,18 @@ module NormativeOracle {
                                   ref total: bigint,
                                   const ref word: list(int)): bigint {
     const m = D.high;
-    if word.size != sizes[m] then halt("Sparse weaving rank word length mismatch");
+    if word.size != sizes[m] then halt("Довжина слова не збігається з очікуваною довжиною плетіння для обчислення рангу.");
     var used: [D] int;
     var opened = 0, closed = 0;
     var rank0 = new bigint(0);
     for c in word {
-      if c < 1 || c > m then halt("Sparse weaving rank symbol outside family");
+      if c < 1 || c > m then halt("Під час обчислення рангу плетіння виявлено номер місяця поза допустимими межами.");
       const blocks = sparseWeavingCandidateBlocks(lens,states,sizes,specs,
                                                    used,opened,closed,total);
       for earlier in 1..<c do rank0 += blocks[earlier];
       sparseWeavingTake(c,lens,states,sizes,specs,used,opened,closed,total,blocks[c]);
     }
-    if total != 1 then halt("Sparse weaving rank terminal invariant failed");
+    if total != 1 then halt("Порушено кінцеву умову обчислення рангу плетіння.");
     return rank0;
   }
 
@@ -1379,10 +1379,10 @@ module NormativeOracle {
 
     proc ref countAll(): bigint {
       const m = lengths.size;
-      if m < 1 then halt("Sparse weaving requires at least one month");
+      if m < 1 then halt("Для розрідженого алгоритму плетіння потрібен хоча б один місяць.");
       var lens: [1..m] int;
       for i in 1..m {
-        if lengths[i-1] < 1 then halt("Sparse weaving month lengths must be positive");
+        if lengths[i-1] < 1 then halt("Для розрідженого алгоритму плетіння довжина кожного місяця має бути додатною.");
         lens[i] = lengths[i-1];
       }
       var specs: [1..m] SparseWeavingGapSpec;
@@ -1393,26 +1393,26 @@ module NormativeOracle {
 
     proc ref unrank1(const ref rank1: bigint): list(int) {
       const m = lengths.size;
-      if m < 1 then halt("Sparse weaving requires at least one month");
+      if m < 1 then halt("Для розрідженого алгоритму плетіння потрібен хоча б один місяць.");
       var lens: [1..m] int;
       for i in 1..m {
-        if lengths[i-1] < 1 then halt("Sparse weaving month lengths must be positive");
+        if lengths[i-1] < 1 then halt("Для розрідженого алгоритму плетіння довжина кожного місяця має бути додатною.");
         lens[i] = lengths[i-1];
       }
       var specs: [1..m] SparseWeavingGapSpec;
       var states: [1..m] SparseWeavingVec;
       var sizes: [1..m] int;
       var total = sparseWeavingSetup(lens,states,sizes,specs);
-      if rank1 < 1 || rank1 > total then halt("Sparse weaving 1-based rank out of range");
+      if rank1 < 1 || rank1 > total then halt("Ранг плетіння з відліком від одиниці поза допустимими межами.");
       return sparseWeavingUnrankFromState(lens,states,sizes,specs,total,rank1-new bigint(1));
     }
 
     proc ref rank1(const ref word: list(int)): bigint {
       const m = lengths.size;
-      if m < 1 then halt("Sparse weaving requires at least one month");
+      if m < 1 then halt("Для розрідженого алгоритму плетіння потрібен хоча б один місяць.");
       var lens: [1..m] int;
       for i in 1..m {
-        if lengths[i-1] < 1 then halt("Sparse weaving month lengths must be positive");
+        if lengths[i-1] < 1 then halt("Для розрідженого алгоритму плетіння довжина кожного місяця має бути додатною.");
         lens[i] = lengths[i-1];
       }
       var specs: [1..m] SparseWeavingGapSpec;
@@ -1423,7 +1423,7 @@ module NormativeOracle {
     }
   }
 
-  // Value-only single-pass selection result; no production debug output.
+  // Результат однопрохідного вибору містить лише значення. Виробничий код не виводить налагоджувальних даних.
   record SparseWeavingSelectionEvidence {
     var root: bigint;
     var rank1: bigint;
@@ -1433,12 +1433,12 @@ module NormativeOracle {
   proc chooseMonthWeavingEvidence(const ref structureSauce: SauceResult,
                                   const ref monthLengths: list(int)): SparseWeavingSelectionEvidence {
     const m = monthLengths.size;
-    if m < 1 then halt("Sparse weaving requires at least one month");
+    if m < 1 then halt("Для розрідженого алгоритму плетіння потрібен хоча б один місяць.");
     const D = {1..m};
     var lens: [D] int;
     for j in D {
       lens[j] = monthLengths[j-1];
-      if lens[j] < 1 then halt("Sparse weaving month lengths must be positive");
+      if lens[j] < 1 then halt("Для розрідженого алгоритму плетіння довжина кожного місяця має бути додатною.");
     }
     var specs: [D] SparseWeavingGapSpec;
     var states: [D] SparseWeavingVec;
@@ -1447,10 +1447,10 @@ module NormativeOracle {
     const root = total;
     const stream = askBowl(structureSauce, 4, SEAL_MONTH_WEAVING);
     const rank1 = chooseRank(stream,root);
-    if rank1 < 1 || rank1 > root then halt("Sparse weaving 1-based rank out of range");
+    if rank1 < 1 || rank1 > root then halt("Ранг плетіння з відліком від одиниці поза допустимими межами.");
     const word = sparseWeavingUnrankFromState(lens,states,sizes,specs,total,
                                                rank1-new bigint(1));
-    if total != 1 then halt("Sparse weaving terminal total invariant failed");
+    if total != 1 then halt("Після вибору має залишитися рівно одне плетіння.");
     var result: SparseWeavingSelectionEvidence;
     result.root = root;
     result.rank1 = rank1;
@@ -1491,7 +1491,7 @@ module NormativeOracle {
                                  const ref structure: YearStructure,
                                  const ref targetDay: bigint): CalendarDateResult {
     if targetDay < year.openGateDay + 1 || targetDay > year.closeGateDay then
-      halt("Target day is outside the supplied year structure.");
+      halt("Цільовий день поза межами заданої структури року.");
     var chosenCutletIndex = -1;
     for i in structure.cutlets.indices {
       const c = structure.cutlets[i];

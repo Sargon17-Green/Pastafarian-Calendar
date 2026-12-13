@@ -16,9 +16,9 @@ module LegacyPermutationOrder {
     return value;
   }
 
-  // Historical zero-based unranker. Its accepted domain is exactly 0..719.
-  // The caller below deliberately preserves the raw drop-1 rank and does
-  // not apply the Patch08 modulo normalization.
+  // Стара процедура відновлює перестановку за рангом від 0 до 719 включно.
+  // Функція виклику нижче навмисно зберігає початковий ранг dropValue - 1
+  // без нормалізації за модулем, яку запроваджує латка 08.
   proc oldPermutationUnrank0(const ref rank0: bigint): LegacyPermutationResult {
     var result: LegacyPermutationResult;
     result.rank0 = rank0;

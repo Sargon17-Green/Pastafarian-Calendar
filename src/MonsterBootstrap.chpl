@@ -351,7 +351,7 @@ module MonsterBootstrap {
     return ctx;
   }
 
-  // Етап 5, латка 02: історичний Discovery 02 залишається недоторканим.
+  // Етап 5, латка 02. Історичний маршрут відкриття 02 збережено без змін.
   // Обхідна латка не створює п’яти нормативних складників дати.
   record Patch02Dispatcher {
     proc ref dispatch(ref ctx: MonsterContext) {
@@ -378,8 +378,8 @@ module MonsterBootstrap {
   }
 
   // Етап 6, відкриття 03: помилкова відстань у координатах тегів.
-  // Теги надходять із двох окремих реальних контекстів Patch 02.
-  // Виправлення до хронологічної відстані належить лише Patch 03.
+  // Теги надходять із двох окремих контекстів латки 02.
+  // Хронологічну відстань відновлює лише латка 03.
   record Discovery03Dispatcher {
     proc ref dispatch(ref ctx: MonsterContext,
                       const ref calculationTag: bigint,
@@ -402,7 +402,7 @@ module MonsterBootstrap {
        calculationContext.phase != MonsterPhase.stoppedAtPatch02Boundary {
       calculationContext.status = MonsterStatus.failed;
       calculationContext.lastError =
-        "Stage 6 did not receive a valid calculation-day Patch 02 context.";
+        "Етап 6 не отримав коректного контексту латки 02 для дня розрахунку.";
       return calculationContext;
     }
 
@@ -411,7 +411,7 @@ module MonsterBootstrap {
        targetContext.phase != MonsterPhase.stoppedAtPatch02Boundary {
       calculationContext.status = MonsterStatus.failed;
       calculationContext.lastError =
-        "Stage 6 did not receive a valid target-day Patch 02 context.";
+        "Етап 6 не отримав коректного контексту латки 02 для цільового дня.";
       return calculationContext;
     }
 
@@ -451,8 +451,8 @@ module MonsterBootstrap {
     return ctx;
   }
 
-  // Етап 8, відкриття 04: реальний builder проходить через legacy in-place mutator.
-  // Snapshot correction belongs only to Stage 9 / Patch 04.
+  // На етапі 8 під час побудови таблиці старий алгоритм змінює камені на місці.
+  // Виправлення за знімком попереднього стану належить лише латці 04 на етапі 9.
   record Discovery04Dispatcher {
     proc ref dispatch(ref ctx: MonsterContext) {
       ctx.phase = MonsterPhase.discovery04LegacyStoneMutation;
@@ -470,7 +470,7 @@ module MonsterBootstrap {
        ctx.phase != MonsterPhase.stoppedAtPatch03Boundary {
       ctx.status = MonsterStatus.failed;
       ctx.lastError =
-        "Stage 8 did not receive a valid Patch 03 context.";
+        "Етап 8 не отримав коректного контексту латки 03.";
       return ctx;
     }
 
@@ -481,8 +481,8 @@ module MonsterBootstrap {
     return ctx;
   }
 
-  // Етап 9, латка 04: snapshot виправляє результат, не змінюючи Stage 8.
-  // Історичний builder і його послідовна мутація залишаються доступними окремо.
+  // На етапі 9 латка 04 виправляє результат за знімком, зберігаючи код етапу 8.
+  // Історичний спосіб побудови з послідовними змінами залишається доступним окремо.
   record Patch04Dispatcher {
     proc ref dispatch(ref ctx: MonsterContext) {
       ctx.phase = MonsterPhase.patch04SnapshotStoneMutation;
@@ -500,7 +500,7 @@ module MonsterBootstrap {
        ctx.phase != MonsterPhase.stoppedAtDiscovery04Boundary {
       ctx.status = MonsterStatus.failed;
       ctx.lastError =
-        "Stage 9 did not receive a valid Discovery 04 context.";
+        "Етап 9 не отримав коректного контексту відкриття 04.";
       return ctx;
     }
 
@@ -512,8 +512,8 @@ module MonsterBootstrap {
   }
 
 
-  // Етап 10, Discovery 05: таблиця коефіцієнтів прихованих крапель
-  // читається без перекладача near/far; виправлення належить лише Patch 05.
+  // На етапі 10 відкриття 05 показує, як алгоритм читає таблицю коефіцієнтів
+  // прихованих крапель без перерахунку індексів за віддаленістю. Це виправляє лише латка 05.
   record Discovery05Dispatcher {
     proc ref dispatch(ref ctx: MonsterContext) {
       ctx.phase = MonsterPhase.discovery05LegacyHiddenCoefficients;
@@ -547,7 +547,7 @@ module MonsterBootstrap {
        ctx.phase != MonsterPhase.stoppedAtPatch04Boundary {
       ctx.status = MonsterStatus.failed;
       ctx.lastError =
-        "Stage 10 did not receive a valid Patch 04 context.";
+        "Етап 10 не отримав коректного контексту латки 04.";
       return ctx;
     }
 
@@ -559,8 +559,8 @@ module MonsterBootstrap {
   }
 
 
-  // Етап 11, Patch 05: виправний near/far-перекладач читає рядок 8-k.
-  // Discovery 05 лишається незмінним і доступним як історичний scar.
+  // На етапі 11 латка 05 перераховує індекс за віддаленістю й читає рядок 8-k.
+  // Історичний маршрут відкриття 05 збережено без змін.
   record Patch05Dispatcher {
     proc ref dispatch(ref ctx: MonsterContext) {
       ctx.phase = MonsterPhase.patch05CorrectHiddenCoefficients;
@@ -580,7 +580,7 @@ module MonsterBootstrap {
        ctx.phase != MonsterPhase.stoppedAtDiscovery05Boundary {
       ctx.status = MonsterStatus.failed;
       ctx.lastError =
-        "Stage 11 did not receive a valid Discovery 05 context.";
+        "Етап 11 не отримав коректного контексту відкриття 05.";
       return ctx;
     }
 
@@ -592,8 +592,8 @@ module MonsterBootstrap {
   }
 
 
-  // Stage 12, Discovery 06: raw history helper sees only the visible dropStore.
-  // No hiddenK mapping or fallback is performed in this discovery stage.
+  // На етапі 12 у відкритті 06 старий алгоритм читає лише видимі краплі з dropStore.
+  // Цей етап не обчислює hiddenK і не передбачає резервного шляху.
   record Discovery06Dispatcher {
     proc ref dispatch(ref ctx: MonsterContext) {
       ctx.phase = MonsterPhase.discovery06VisibleOnlyHistory;
@@ -601,8 +601,8 @@ module MonsterBootstrap {
       var dropStore: [1..46] bigint;
       for i in 1..46 do dropStore[i] = 0;
 
-      // The only production probe is valid: i=2, back=1, slot=1.
-      // Slot 1 carries the corrected Patch05 hidden1 value as probe data.
+      // Єдина перевірка у виробничому коді має допустимі параметри i=2, back=1, slot=1.
+      // Для перевірки в комірці 1 збережено виправлене латкою 05 значення першої прихованої краплі.
       dropStore[1] = hiddenByNearness(ctx.patch05HiddenStorage, 1);
       ctx.discovery06DropStore = dropStore;
       const probe = legacyPrior(dropStore, 2, 1);
@@ -656,7 +656,7 @@ module MonsterBootstrap {
        ctx.phase != MonsterPhase.stoppedAtPatch05Boundary {
       ctx.status = MonsterStatus.failed;
       ctx.lastError =
-        "Stage 12 did not receive a valid Patch 05 context.";
+        "Етап 12 не отримав коректного контексту латки 05.";
       return ctx;
     }
 
@@ -714,7 +714,7 @@ module MonsterBootstrap {
        ctx.phase != MonsterPhase.stoppedAtDiscovery06Boundary {
       ctx.status = MonsterStatus.failed;
       ctx.lastError =
-        "Stage 13 did not receive a valid Discovery 06 context.";
+        "Етап 13 не отримав коректного контексту відкриття 06.";
       return ctx;
     }
 
@@ -726,7 +726,7 @@ module MonsterBootstrap {
   }
 
 
-  // Stage 14, Discovery 07: preserve the legacy direct grind index.
+  // На етапі 14 у відкритті 07 збережено історичну пряму індексацію кроків помелу.
   record Discovery07Dispatcher {
     proc ref dispatch(ref ctx: MonsterContext) {
       ctx.phase = MonsterPhase.discovery07LegacyGrindIndexing;
@@ -759,7 +759,7 @@ module MonsterBootstrap {
        ctx.phase != MonsterPhase.stoppedAtPatch06Boundary {
       ctx.status = MonsterStatus.failed;
       ctx.lastError =
-        "Stage 14 did not receive a valid Patch 06 context.";
+        "Етап 14 не отримав коректного контексту латки 06.";
       return ctx;
     }
 
@@ -771,8 +771,8 @@ module MonsterBootstrap {
   }
 
 
-  // Stage 15, Patch 07: insert a sentinel at index zero and preserve
-  // the historical direct grind indexes 1..11.
+  // На етапі 15 латка 07 додає сторожовий елемент з індексом нуль
+  // і зберігає історичні прямі індекси кроків помелу 1..11.
   record Patch07Dispatcher {
     proc ref dispatch(ref ctx: MonsterContext) {
       ctx.phase = MonsterPhase.patch07SentinelVisibleGrind;
@@ -804,7 +804,7 @@ module MonsterBootstrap {
        ctx.phase != MonsterPhase.stoppedAtDiscovery07Boundary {
       ctx.status = MonsterStatus.failed;
       ctx.lastError =
-        "Stage 15 did not receive a valid Discovery07 context.";
+        "Етап 15 не отримав коректного контексту відкриття 07.";
       return ctx;
     }
 
@@ -816,7 +816,7 @@ module MonsterBootstrap {
   }
 
 
-  // Stage 16, Discovery 08: preserve the raw zero-based legacy rank input.
+  // На етапі 16 у відкритті 08 збережено початковий ранг із відліком від нуля.
   record Discovery08Dispatcher {
     proc ref dispatch(ref ctx: MonsterContext) {
       ctx.phase = MonsterPhase.discovery08LegacyPermutationUnrank0;
@@ -842,7 +842,7 @@ module MonsterBootstrap {
        ctx.phase != MonsterPhase.stoppedAtPatch07Boundary {
       ctx.status = MonsterStatus.failed;
       ctx.lastError =
-        "Stage 16 did not receive a valid Patch07 context.";
+        "Етап 16 не отримав коректного контексту латки 07.";
       return ctx;
     }
 
@@ -878,7 +878,7 @@ module MonsterBootstrap {
     if ctx.status != MonsterStatus.discovery08Only ||
        !ctx.discovery08OutOfRange || ctx.discovery08HasOrder {
       ctx.status = MonsterStatus.failed;
-      ctx.lastError = "Patch08 did not receive the expected raw-rank Discovery08 result.";
+      ctx.lastError = "Латка 08 не отримала очікуваного результату відкриття 08 для початкового рангу.";
       return ctx;
     }
     var metrics: BaseMetricsManager;
@@ -914,7 +914,7 @@ module MonsterBootstrap {
        !ctx.patch08HasOrder || ctx.patch08OutOfRange ||
        ctx.patch08LegacyRank0 < 0 || ctx.patch08LegacyRank0 > 719 {
       ctx.status = MonsterStatus.failed;
-      ctx.lastError = "Stage 18 did not receive a valid Patch08 context.";
+      ctx.lastError = "Етап 18 не отримав коректного контексту латки 08.";
       return ctx;
     }
 
@@ -927,7 +927,7 @@ module MonsterBootstrap {
 
 
 
-  // Етап 19, Patch09: legacy positions are redirected through the canonical bowl order.
+  // На етапі 19 латка 09 зіставляє старі позиції з номерами чаш у канонічному порядку.
   record Patch09Dispatcher {
     proc ref dispatch(ref ctx: MonsterContext) {
       ctx.phase = MonsterPhase.patch09PositionToBowlAlias;
@@ -952,7 +952,7 @@ module MonsterBootstrap {
        ctx.patch08LegacyRank0 < 0 || ctx.patch08LegacyRank0 > 719 ||
        ctx.patch07InputIndex != 1 {
       ctx.status = MonsterStatus.failed;
-      ctx.lastError = "Stage 19 did not receive the accepted Stage18 first-drop context.";
+      ctx.lastError = "Етап 19 не отримав прийнятого на етапі 18 контексту першої краплі.";
       return ctx;
     }
 
@@ -963,7 +963,7 @@ module MonsterBootstrap {
     return ctx;
   }
 
-  // Stage20 deliberately consumes the already-updated working bowls.
+  // На етапі 20 обчислення навмисно використовує вже оновлені значення робочих чаш.
   record Discovery10Dispatcher {
     proc ref dispatch(ref ctx: MonsterContext) {
       ctx.phase = MonsterPhase.discovery10InPlaceBowlStir;
@@ -1036,7 +1036,7 @@ module MonsterBootstrap {
 
       if !ctx.patch07VisibleDropHasValue || ctx.patch07GrindsCompleted != 11 {
         ctx.status = MonsterStatus.failed;
-        ctx.lastError = "Discovery11 did not receive the accepted first visible drop.";
+        ctx.lastError = "Відкриття 11 не отримало прийнятого значення першої видимої краплі.";
         return;
       }
 
@@ -1054,7 +1054,7 @@ module MonsterBootstrap {
                                               ctx.discovery05Counts, ctx.patch04StoneTable, i);
         if !dropResult.hasValue || dropResult.grindsCompleted != 11 {
           ctx.status = MonsterStatus.failed;
-          ctx.lastError = "Discovery11 visible-drop sequence did not complete all 11 grinds.";
+          ctx.lastError = "Під час відкриття 11 обчислення видимих крапель не завершило всі 11 кроків помелу.";
           return;
         }
         visibleStore[i] = dropResult.value;
@@ -1063,7 +1063,7 @@ module MonsterBootstrap {
         const orderResult = patchedOrderFromDrop(dropResult.value);
         if !orderResult.hasOrder || orderResult.outOfRange {
           ctx.status = MonsterStatus.failed;
-          ctx.lastError = "Discovery11 could not normalize a visible-drop permutation.";
+          ctx.lastError = "Під час відкриття 11 не вдалося нормалізувати перестановку видимої краплі.";
           return;
         }
         const alias = installOrderAliases(orderResult.order);
@@ -1095,7 +1095,7 @@ module MonsterBootstrap {
     if ctx.status != MonsterStatus.patch10Only ||
        ctx.phase != MonsterPhase.stoppedAtPatch10Boundary {
       ctx.status = MonsterStatus.failed;
-      ctx.lastError = "Discovery11 preparation did not receive a valid Patch10 context.";
+      ctx.lastError = "Підготовка до відкриття 11 не отримала коректного контексту латки 10.";
       return ctx;
     }
 
@@ -1152,7 +1152,7 @@ module MonsterBootstrap {
     proc ref dispatch(ref ctx: MonsterContext) {
       ctx.phase = MonsterPhase.patch11LatchOrder46;
 
-      // The one and only latch write occurs before any post-stir can replace order.
+      // Порядок чаш фіксуємо лише раз, до першого пізнього перемішування, яке може його змінити.
       ctx.patch11OrderAt46Latch = ctx.discovery11OrderAtDrop46;
       ctx.patch11LatchWriteCount = 1;
 
@@ -1164,7 +1164,7 @@ module MonsterBootstrap {
       ctx.patch11PostStirOrders = post.orders;
       ctx.patch11PostStirCount = 12;
 
-      // The mutable post-stir order is deliberately not used for later queries.
+      // У подальших запитах навмисно не використовуємо змінний порядок після перемішувань.
       ctx.patch11QueryOrder = ctx.patch11OrderAt46Latch;
 
       var metrics: BaseMetricsManager;

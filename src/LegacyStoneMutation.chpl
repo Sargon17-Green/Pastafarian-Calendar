@@ -2,7 +2,7 @@ module LegacyStoneMutation {
   use BigInteger;
   use ExactMath only save, square;
 
-  // Five mutable stone values in canonical order: wheat, barley, salt, bitter, red.
+  // П’ять змінних значень каменів у канонічному порядку — пшениця, ячмінь, сіль, гіркота, червоне.
   record StoneState {
     var wheat: bigint;
     var barley: bigint;
@@ -11,8 +11,8 @@ module LegacyStoneMutation {
     var red: bigint;
   }
 
-  // Stage 8 deliberately preserves the historical in-place dependency bug.
-  // Every assignment consumes the state left by the preceding assignment.
+  // На етапі 8 навмисно збережено історичну помилку оновлення значень на місці.
+  // Кожне присвоєння використовує стан після попереднього присвоєння.
   proc mutateStonesWrong(i: int, ref state: StoneState): StoneState {
     state.wheat = save(square(state.wheat) + 3 * state.barley + i);
     state.barley = save(square(state.barley) + 5 * state.salt + state.wheat);
@@ -22,7 +22,7 @@ module LegacyStoneMutation {
     return state;
   }
 
-  // The real Stage 8 builder uses the legacy mutator for rows 2..46.
+  // На етапі 8 під час побудови рядків 2..46 таблиці викликається старий алгоритм зміни каменів.
   proc getStoneTableThroughLegacyBuilder(): [1..46] StoneState {
     var table: [1..46] StoneState;
     var state = new StoneState(new bigint(17), new bigint(29), new bigint(43),

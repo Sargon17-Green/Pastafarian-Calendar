@@ -13,8 +13,8 @@ module LegacyVisibleDrop {
     var kind: int;
   }
 
-  // Historical pre-sentinel table: eleven rows occupy indexes 0..10.
-  // The legacy loop still asks for grind indexes 1..11 directly.
+  // В історичній таблиці до додавання сторожового елемента одинадцять рядків мають індекси 0..10.
+  // Старий цикл усе ще безпосередньо звертається до кроків помелу за індексами 1..11.
   const LEGACY_VISIBLE_GRINDS: [0..10] VisibleGrindRow = [
     new VisibleGrindRow(3, 5, 7, 11, 1),
     new VisibleGrindRow(5, 7, 11, 13, 2),
@@ -45,13 +45,13 @@ module LegacyVisibleDrop {
                          const ref stones: [1..46] StoneState,
                          i: int): LegacyVisibleDropResult {
     if i < 1 || i > 46 then
-      halt("אינדקס טיפה גלויה מחוץ לטווח 1..46.");
+      halt("Індекс видимої краплі поза межами 1..46.");
 
     const p1 = priorPatch(dropStore, hiddenStore, i, 1);
     const p3 = priorPatch(dropStore, hiddenStore, i, 3);
     const p7 = priorPatch(dropStore, hiddenStore, i, 7);
     if !p1.hasValue || !p3.hasValue || !p7.hasValue then
-      halt("Discovery07 לא קיבל את שלושת ערכי ה-history הנדרשים.");
+      halt("Відкриття 07 не отримало трьох необхідних значень попередніх крапель.");
 
     var result: LegacyVisibleDropResult;
     result.inputIndex = i;
@@ -66,8 +66,8 @@ module LegacyVisibleDrop {
     result.baseValue = x;
 
     for grind in 1..11 {
-      // Keep the historical direct index, but record the missing index
-      // instead of terminating before the expected-red evidence is retained.
+      // Зберігаємо пряму індексацію й записуємо відсутній індекс,
+      // щоб зберегти докази очікуваної помилки до завершення обчислення.
       if grind > 10 {
         result.hasValue = false;
         result.grindsCompleted = grind - 1;

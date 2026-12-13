@@ -6,8 +6,8 @@ module Patch07Adapter {
   use Patch06Adapter only priorPatch;
   use LegacyVisibleDrop only VisibleGrindRow;
 
-  // Patch07 inserts a sentinel at index zero. The real grind rows remain
-  // at their historical direct indexes 1..11.
+  // Patch07 додає службовий рядок з індексом 0. Робочі рядки таблиці
+  // подрібнення зберігають початкові індекси 1..11.
   const PATCH07_GRIND_TABLE_WITH_SENTINEL: [0..11] VisibleGrindRow = [
     new VisibleGrindRow(0, 0, 0, 0, 0),
     new VisibleGrindRow(3, 5, 7, 11, 1),
@@ -44,7 +44,7 @@ module Patch07Adapter {
     const p3 = priorPatch(dropStore, hiddenStore, i, 3);
     const p7 = priorPatch(dropStore, hiddenStore, i, 7);
     if !p1.hasValue || !p3.hasValue || !p7.hasValue then
-      halt("Patch07 не отримав три значення history.");
+      halt("Patch07 не отримав усіх трьох попередніх значень крапель.");
 
     var result: PatchedVisibleDropResult;
     result.inputIndex = i;

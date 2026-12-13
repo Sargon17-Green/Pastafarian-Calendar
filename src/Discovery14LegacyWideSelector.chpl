@@ -22,8 +22,8 @@ module Discovery14LegacyWideSelector {
     return discovery13Ask(ctx.prior, bowlId, seal);
   }
 
-  // Discovery14 scar: the wide-labelled detour still delegates to the short selector.
-  // Patch13's N<=M guard is intentionally preserved; Patch14 adds the real wide detour.
+  // У Discovery14 маршрут широкого вибору досі викликає процедуру короткого вибору.
+  // Перевірку N<=M у Patch13 навмисно збережено. Повноцінний широкий вибір додає Patch14.
   proc legacyWideSelection(ref ctx: Discovery14Context,
                            const ref stream: Discovery13Stream,
                            const ref n: bigint): Patch13Selection {
@@ -35,7 +35,7 @@ module Discovery14LegacyWideSelector {
   proc discovery14Pick(ref ctx: Discovery14Context,
                        const ref stream: Discovery13Stream,
                        const ref n: bigint): Patch13Selection {
-    if n < 1 then halt("Invalid selection size");
+    if n < 1 then halt("Некоректний розмір родини для вибору.");
     if n <= M {
       ctx.shortDispatches += 1;
       return patch13Pick(stream, n);

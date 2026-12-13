@@ -3,7 +3,7 @@ module Patch09BowlAlias {
   use ExactMath only save, square;
   use LegacyStoneMutation only StoneState;
 
-  // PATCH09 maps each legacy position to the canonical bowl ID at that position.
+  // PATCH09 зіставляє кожній старій позиції канонічний ідентифікатор чаші на цій позиції.
   proc installOrderAliases(const ref order: [1..6] int): [1..6] int {
     var bowlAlias: [1..6] int;
     for position in 1..6 do
@@ -11,7 +11,7 @@ module Patch09BowlAlias {
     return bowlAlias;
   }
 
-  // All legacy-position reads in the patched pour path pass through this alias.
+  // Під час виправленого наливання всі звернення за старими позиціями проходять через цю таблицю відповідності.
   proc bowlByLegacyPosition(const ref oldBowls: [1..6] bigint,
                             const ref bowlAlias: [1..6] int,
                             position: int): bigint {
