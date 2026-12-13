@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# يشغّل برنامجاً واحداً. لا ينفذ اختبارات متسلسلة ولا يقرر القبول.
+set -euo pipefail
+export LC_ALL=C.UTF-8
+exe=$(realpath -- "${1:?يلزم مسار المفسر المثبت}")
+dir=${2:?يلزم مجلد التجميع}
+name=${3:?يلزم اسم البرنامج}
+out=${4:-$name}
+input=/dev/null
+if [[ $# -eq 5 ]]; then input=$(realpath -- "$5"); fi
+[[ $out =~ ^[a-z][a-z0-9_]*$ ]]
+case "$name" in
+  year|crossing|full|segment|connected) limit=600 ;;
+  isolation|depth|fixed_isolation|catalog|old_shell|fixed_shell|small|io|roundtrip|proof) limit=60 ;;
+  *) exit 96 ;;
+esac
+printf '%s  %s\n' a514687e12a8b400a678319b019edd59d98aa82ec3f41303ed67c3f2e78e2c0f "$exe" | sha256sum -c -
+cd -- "$dir"
+sha256sum -c programs.sha256
+set -C
+ulimit -v 2097152
+ulimit -c 0
+ulimit -f 4096
+TIMEFORMAT='%3R %3U %3S'
+date -u +%FT%T.%NZ > "$out.utc"
+set +e
+{ time env -i LC_ALL=C.UTF-8 /usr/bin/timeout --kill-after=5s "${limit}s" "$exe" -e "$name.false" < "$input" > "$out.stdout" 2> "$out.stderr"; } 2> "$out.time"
+code=$?
+set -e
+date -u +%FT%T.%NZ >> "$out.utc"
+printf '%s\n' "$code" > "$out.exit"
+exit "$code"
