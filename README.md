@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-Kandidat für Stufe 12 von 55 (DISCOVERY 06) auf Basis der [abgenommenen Stufe 11](audit_evidence/STAGE11_PATCH05_20261213.md). Der historische Rückgriff kennt nur den Speicher der sichtbaren Tropfen. Die native Prüfung und die Abnahme stehen aus.
+[Stufe 12 von 55](audit_evidence/STAGE12_DISCOVERY06_20261213.md) ist abgenommen. Alle 127 positiven Rückgriffe lieferten die Referenzwerte. Die elf Zugriffe auf Positionen 0 bis −6 scheiterten wie die unmittelbare Indizierung. Die Einzelprobe bestätigte alle sieben Grenzen und die gültige Position 1. Die bisherigen Tests bestanden.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 

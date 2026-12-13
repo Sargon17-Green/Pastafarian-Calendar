@@ -205,3 +205,7 @@ Für die drei Tagespaare stimmten sämtliche 21 aktiven Zugriffe. Der historisch
 Die unabhängige Testachse beginnt mit den verborgenen Tropfen 7 bis 1 und setzt sich mit den 46 sichtbaren Werten fort. Für das Tagespaar aus zweimal dem Gründungstag erzeugt die Referenz beide Folgen. Die Produktion erhält allein die sichtbaren Werte als Testeingabe. Bei einem, drei und sieben Schritten zurück liegen 45, 43 und 39 Zugriffe im sichtbaren Bereich. Die übrigen elf Zugriffe betreffen die Positionen 0 bis −6.
 
 Die Probe vergleicht bei diesen elf Fällen den Ergebniscode und den Fehlertyp mit einer unmittelbaren Indizierung desselben Speichers. Liefert der Interpreter einen Wert, wird dieser direkt mit der Referenz verglichen. Die Klassifikation verwendet 0 für den bestätigten Zugriffsfehler, 1 für Gleichheit und 2 für einen abweichenden Wert. Die tatsächliche Verteilung wird nativ ermittelt.
+
+### Ergebnis der nativen Prüfung
+
+Alle 127 positiven Rückgriffe lieferten die Referenzwerte. Die elf Zugriffe auf Positionen 0 bis −6 scheiterten wie die unmittelbare Indizierung. Die Einzelprobe bestätigte alle sieben Grenzen und die gültige Position 1. Die bisherigen Tests bestanden. [Prüfbericht der Stufe 12](audit_evidence/STAGE12_DISCOVERY06_20261213.md).
