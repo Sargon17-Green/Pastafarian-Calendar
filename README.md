@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 18 von 55](audit_evidence/STAGE18_DISCOVERY09_20261213.md) ist abgenommen. Der alte Weg trifft bei 360 von 2160 Einschenkungen die richtige Schüssel. Die übrigen 1800 weichen ab. Nur sechs der 720 vollständigen Folgen stimmen. Alle 2160 hinteren Positionen bleiben leer.
+[Stufe 18 von 55](audit_evidence/STAGE18_DISCOVERY09_20261213.md) ist abgenommen. In Stufe 19 ordnet PATCH09 jeder alten Positionsnummer die aktuelle Schüsselkennung zu. Die native Prüfung und die Abnahme der Stufe 19 stehen aus.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
@@ -47,8 +47,9 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 - `src/order_legacy.apl` — nullbasierter Entpacker, früherer Aufruf und Flicken für die Rangumrechnung.
 - `test/stage16_tests.apl` — historischer Rangvergleich und ursprüngliche Gleichheitsprüfung.
 - `test/stage17_tests.apl` — vollständige aktive Ordnung und 18 zusätzliche Grenzfälle.
-- `src/pour_legacy.apl` — erste Füllung der sechs Schüsseln und historisches Einschenken über feste Kennungen.
-- `test/stage18_tests.apl` — Mengen für jede der 720 Anordnungen und alle sechs Positionen.
+- `src/pour_legacy.apl` — erste Füllung, alte Einschenkungen und Zuordnung der Schüsseln nach Position.
+- `test/stage18_tests.apl` — historische Fehlerprobe und ursprüngliche Gleichheitsprüfung.
+- `test/stage19_tests.apl` — aktive Einschenkungen für alle 720 Anordnungen und 46 echte Tropfen.
 - `test/stage01_fixtures.apl` — feste APL-Prüfdatensätze und Erwartungswerte.
 - `test/stage01_tests.apl` — APL-Testgerüst und Bootstrap-Regressionen.
 - `DEVELOPMENT_STAGE.md` — formaler Entwicklungsstatus.
@@ -59,6 +60,6 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 
 ## Testaufruf
 
-In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Danach `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden. Es folgen `src/hidden_legacy.apl`, `test/stage10_tests.apl` und `test/stage11_tests.apl`. Danach `src/prior_legacy.apl`, `test/stage12_tests.apl` und `test/stage13_tests.apl` laden. Es folgen `src/grind_legacy.apl`, `test/stage14_tests.apl` und `test/stage15_tests.apl`. Danach `src/order_legacy.apl`, `test/stage16_tests.apl` und `test/stage17_tests.apl` laden. Zuletzt `src/pour_legacy.apl` und `test/stage18_tests.apl` laden.
+In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Danach `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden. Es folgen `src/hidden_legacy.apl`, `test/stage10_tests.apl` und `test/stage11_tests.apl`. Danach `src/prior_legacy.apl`, `test/stage12_tests.apl` und `test/stage13_tests.apl` laden. Es folgen `src/grind_legacy.apl`, `test/stage14_tests.apl` und `test/stage15_tests.apl`. Danach `src/order_legacy.apl`, `test/stage16_tests.apl` und `test/stage17_tests.apl` laden. Zuletzt `src/pour_legacy.apl`, `test/stage18_tests.apl` und `test/stage19_tests.apl` laden.
 
-Einmal `RunStage18Tests` aufrufen. Über `RunStage17Tests` laufen alle früheren Tests. Die Probe beginnt für jeden Tropfenwert von 1 bis 720 mit denselben sechs Anfangsschüsseln und der ersten Steinzeile. Sie vergleicht die drei eingeschenkten Mengen mit der unabhängigen Positionsrechnung und prüft, dass die Positionen vier bis sechs leer bleiben.
+Einmal `RunStage19Tests` aufrufen. Über `RunStage18Tests` laufen alle früheren Tests einschließlich der 714 historischen Fehlvergleiche. Die aktive Probe prüft alle sechs Schüsselzugriffe und Mengen für jede der 720 Anordnungen. Eine zweite Probe verwendet die 46 sichtbaren Tropfen des Gründungstags mit ihrer jeweiligen Steinzeile. Jede Prüfung beginnt mit denselben sechs Anfangsinhalten.
