@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-Kandidat für Stufe 14 von 55 (DISCOVERY 07) auf Basis der [abgenommenen Stufe 13](audit_evidence/STAGE13_PATCH06_20261213.md). Der historische Leser zählt Mahlzeilen ab null. Der erste sichtbare Tropfen verlangt die Mahlgänge 1 bis 11. Die native Prüfung und die Abnahme stehen aus.
+[Stufe 14 von 55](audit_evidence/STAGE14_DISCOVERY07_20261213.md) ist abgenommen. Die erste Datenzeile steht am alten Index 0. Die Mahlgänge 1 bis 10 lasen jeweils die folgende Zeile. Der elfte Zugriff und der vollständige Aufruf scheiterten mit demselben Fehlertyp wie die direkte Indizierung außerhalb der Tabelle. Die früheren Prüfungen bestanden.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 

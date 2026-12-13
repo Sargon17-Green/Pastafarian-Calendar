@@ -237,3 +237,7 @@ Der alte Leser `LegacyGrindRow` interpretiert den übergebenen Index als Abstand
 Index 0 soll die erste Datenzeile ergeben. Für die Mahlgänge 1 bis 10 ist jeweils die Folgezeile zu erwarten. Beim elften Zugriff würde der Leser die fehlende zwölfte Zeile anfordern.
 
 Für das Tagespaar aus zweimal dem Gründungstag prüft die zweite Probe die tatsächlichen Rückgriffe, den Anfangswert und die ersten zehn produktiven Rechenschritte gegen eine unabhängige Rechnung aus den verschobenen Referenzzeilen. Danach vergleicht sie Ergebniscode und Fehlertyp der unmittelbaren Indizierung von Zeile 12 mit dem elften Einzelschritt und dem vollständigen Aufruf von `OneVisibleDrop`.
+
+### Ergebnis der nativen Prüfung
+
+Die erste Datenzeile steht am alten Index 0. Die Mahlgänge 1 bis 10 lasen jeweils die folgende Zeile. Der elfte Zugriff und der vollständige Aufruf scheiterten mit demselben Fehlertyp wie die direkte Indizierung außerhalb der Tabelle. Die früheren Prüfungen bestanden. [Prüfbericht der Stufe 14](audit_evidence/STAGE14_DISCOVERY07_20261213.md).
