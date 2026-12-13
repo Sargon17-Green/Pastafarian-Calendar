@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-Kandidat für Stufe 9 von 55 (PATCH 04) auf Basis der [abgenommenen Stufe 8](audit_evidence/STAGE08_DISCOVERY04_20261213.md). Der Flicken ruft den historischen Weg auf einer Kopie auf und ersetzt dessen fünf Ergebnisse aus der gesicherten Ausgangszeile. Die native Prüfung und die Abnahme stehen aus.
+[Stufe 9 von 55](audit_evidence/STAGE09_PATCH04_20261213.md) ist abgenommen. Alle 230 Steine der 46 Zeilen stimmten mit der Referenz überein. Jeder der 45 Einzelübergänge bewahrte die Eingabe. Die separate Altkette zeigte erneut 224 Abweichungen. Alle bisherigen Regressionen bestanden.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 

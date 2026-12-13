@@ -157,3 +157,7 @@ Die erste Zeile und der erste Stein der zweiten Zeile stimmten überein. Die üb
 Alle fünf Berechnungen lesen ausschließlich die gesicherte Eingabe und gegebenenfalls den Zeilenindex. Deshalb kann ein bereits ersetzter Stein keinen späteren Wert verändern. Bei gleicher Ausgangszeile ergibt jeder Übergang alle fünf Werte der Referenz. Da die erste Zeile feststeht, gilt dies schrittweise für die gesamte Tabelle.
 
 Der Test prüft die 46 aktiven Zeilen ohne Fehlerfang. Für jeden der 45 Übergänge prüft er zusätzlich die Ausgabe und den unveränderten Zustand der Eingabe. Die getrennte historische Kette muss die 224 in Stufe 8 beobachteten Abweichungen reproduzieren.
+
+### Ergebnis der nativen Prüfung
+
+Alle 230 Steine der 46 Zeilen stimmten mit der Referenz überein. Jeder der 45 Einzelübergänge bewahrte die Eingabe. Die separate Altkette zeigte erneut 224 Abweichungen. Alle bisherigen Regressionen bestanden. [Prüfbericht der Stufe 9](audit_evidence/STAGE09_PATCH04_20261213.md).
