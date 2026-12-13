@@ -60,7 +60,13 @@ jobs:
             else
               test "$?" -eq 1
             fi
+            test "$(git rev-parse HEAD^)" = "d12eecc2839e11567a7f39289cc1bc10cead2b47"
+            test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/stage52-scroll-api.yml"
+            test "$(git rev-parse HEAD:test)" = "9dcc88fa8eebbd70d1f7e0bfcbaa68403ab26bd3"
             echo "HEAD=$GITHUB_SHA"
+            echo "SRC_ARBO=$(git rev-parse HEAD:src)"
+            echo "REFERENCO=$(git rev-parse HEAD:test/reference)"
+            lscpu | grep -E 'Model name|^CPU\(s\):'
             echo "BOVLOJ=$(git rev-parse HEAD:src/pastafari/discovery_11_pouring.gleam)"
             echo "TEST_ARBO=$(git rev-parse HEAD:test)"
             gleam --version
@@ -71,9 +77,21 @@ jobs:
               done < <(find src test -type f -name '*.gleam' -print0)
               exit 1
             fi
-            run_limited artifacts/scroll/test.log 900s gleam test
-            grep -Fq '621 passed, no failures' artifacts/scroll/test.log
-            echo "NATIVE_621=PASS"
+            # Nur la testaro ricevas la eksperimentan komencan memoragordon.
+            # La kvar API-kazoj uzas la ordinaran virtualan maŝinon.
+            native_rc=0
+            echo "TEST_ERL_FLAGS=+hms 16384"
+            run_limited artifacts/scroll/test.log 900s env ERL_FLAGS='+hms 16384' gleam test || native_rc=$?
+            if (( native_rc == 0 )); then
+              grep -Fq '621 passed, no failures' artifacts/scroll/test.log
+              echo "NATIVE_621=PASS"
+            else
+              echo "NATIVE_621=FAIL EXIT=$native_rc"
+              # Daŭrigu nur post la konata interna tempolimo, neniam post la gardilo.
+              test "$native_rc" -eq 1
+              grep -F 'Reason(Timeout(' artifacts/scroll/test.log | grep -Fq 'CalendarModernSelfDateTest'
+              grep -Fq '596 passed, 3 failures' artifacts/scroll/test.log
+            fi
             test "$(find build/dev/erlang -name 'stage52_api_measurement.beam' | wc -l)" -eq 1
             rc=0
             for kazo in 1 2 3 4; do
@@ -84,19 +102,26 @@ jobs:
                 {I,{ok,G}} = timer:tc(pastafari@calendar,to_gregorian,[C,P]),
                 io:format("KAZO=~p ANTAUXEN_US=~p INVERSEN_US=~p~n",[K,F,I]),
                 io:format("C=~p T=~p P=~p G=~p~n",[C,T,P,G]),
-                stage52_api_measurement:verify(C,T,P,G),
+                {V,_} = timer:tc(stage52_api_measurement,verify,[C,T,P,G]),
+                io:format("ORAKOLO_KAJ_KONTROLO_US=~p~n",[V]),
                 io:format("ORAKOLO_KAJ_INVERSO=PASS~n"),
                 case F =< 50000000 andalso I =< 50000000 of
                   true -> halt(0);
                   false -> halt(1)
-                end.' || rc=1
+                end.' || {
+                case_rc=$?
+                test "$case_rc" -eq 1 || exit "$case_rc"
+                rc=1
+              }
             done
             git diff --exit-code --
             git diff --cached --exit-code --
             test -z "$(git ls-files --others --exclude-standard -- src test)"
             test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            echo "INTEGRECO=PASS"
             test "$rc" -eq 0
             echo "API_8_KONVERTOJ=PASS"
+            test "$native_rc" -eq 0
           } 2>&1 | tee artifacts/scroll/verification.log
       - name: Konservu ĉiujn pruvojn
         if: always()
