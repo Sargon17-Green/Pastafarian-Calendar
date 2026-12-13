@@ -1,7 +1,6 @@
 // Stadio 52. Ordigitaj monataj longoj en fermita intervalo.
 // Post subtraho de la minimumo ĉiu cifero apartenas al 0..w-1.
 // La koeficiento de z^t en (1-z^w)^k / (1-z)^k estas la preciza maso.
-// Por la akumula maso la eksponento de la denominatoro estas k+1.
 import gleam/list
 
 fn choose(n: Int, k: Int) -> Int {
@@ -61,29 +60,15 @@ pub fn count(total: Int, slots: Int, low: Int, high: Int) -> Int {
   }
 }
 
-fn prefix(t: Int, k: Int, w: Int) -> Int {
-  series(t, k, w, k, 0, 1, 0)
-}
-
-// Serĉu la plej malgrandan x por kiu la akumula maso atingas la rangon.
-// La dua eligo estas la rango interne de la elektita bloko.
-fn locate(
-  t: Int,
-  k: Int,
-  w: Int,
-  left: Int,
-  right: Int,
-  target: Int,
-) -> #(Int, Int) {
-  case left == right {
-    True -> #(left, prefix(t - left, k, w) - target)
-    False -> {
-      let mid = { left + right } / 2
-      case prefix(t - mid - 1, k, w) <= target {
-        True -> locate(t, k, w, left, mid, target)
-        False -> locate(t, k, w, mid + 1, right, target)
-      }
-    }
+// Tabulo XXI, linioj 707–710. Provu la longojn laŭ kreskanta ordo.
+// La komplemento en mass nur kalkulas kiom da vicoj havas unu prefikson.
+// La elektita rango neniam inversiĝas.
+fn locate(t: Int, k: Int, w: Int, digit: Int, rank: Int) -> #(Int, Int) {
+  let assert True = digit < w
+  let block = mass(t - digit, k, w)
+  case rank > block {
+    True -> locate(t, k, w, digit + 1, rank - block)
+    False -> #(digit, rank)
   }
 }
 
@@ -98,8 +83,7 @@ fn decode(
   case k == 0 {
     True -> list.reverse(acc)
     False -> {
-      let target = prefix(t, k - 1, w) - rank
-      let #(digit, inner) = locate(t, k - 1, w, 0, w - 1, target)
+      let #(digit, inner) = locate(t, k - 1, w, 0, rank)
       decode(t - digit, k - 1, w, low, inner, [low + digit, ..acc])
     }
   }
@@ -116,13 +100,5 @@ pub fn unrank(
   let assert True = rank >= 1 && rank <= n
   let w = high - low + 1
   let t = total - slots * low
-  let other = slots * high - total
-  // La komplemento de ĉiu cifero inversigas la leksikografian ordon.
-  case t > other {
-    False -> decode(t, slots, w, low, rank, [])
-    True -> {
-      let reversed = decode(other, slots, w, low, n + 1 - rank, [])
-      list.map(reversed, fn(x) { low + high - x })
-    }
-  }
+  decode(t, slots, w, low, rank, [])
 }

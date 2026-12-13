@@ -5,6 +5,7 @@ import pastafari/discovery_06_stones
 import pastafari/discovery_07_bowls
 import pastafari/discovery_09_visible
 import pastafari/discovery_10_initial_bowls
+import pastafari/patch_scroll_six
 
 const modulus = 170_141_183_460_469_231_731_687_303_715_884_105_727
 
@@ -17,11 +18,7 @@ pub type Discovery11Output {
 }
 
 fn save(value: Int) -> Int {
-  let rem = { value - 1 } % modulus
-  case rem < 0 {
-    True -> rem + modulus + 1
-    False -> rem + 1
-  }
+  patch_scroll_six.save(value, modulus)
 }
 
 // Ses valoroj estas legataj unufoje; la ringo estas en pozicia ordo.

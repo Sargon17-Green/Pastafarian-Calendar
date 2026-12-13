@@ -4,6 +4,7 @@ import gleam/list
 import pastafari/bootstrap
 import pastafari/discovery_07_bowls
 import pastafari/discovery_11_pouring
+import pastafari/patch_scroll_six
 
 const modulus = 170_141_183_460_469_231_731_687_303_715_884_105_727
 
@@ -16,11 +17,7 @@ pub type Discovery12Output {
 }
 
 fn save(value: Int) -> Int {
-  let remainder = { value - 1 } % modulus
-  case remainder < 0 {
-    True -> remainder + modulus + 1
-    False -> remainder + 1
-  }
+  patch_scroll_six.save(value, modulus)
 }
 
 fn value_at(values: List(Int), index: Int) -> Int {
@@ -77,7 +74,9 @@ fn stir_by_identifier(
         + stir
         + position
         * position
-      let updated = save(s * s + 7 * previous * following)
+      let squared = s * s
+      let neighbours = previous * following
+      let updated = save(squared + 7 * neighbours)
       stir_by_identifier(remaining, old, order, q, stir, [updated, ..reversed])
     }
   }

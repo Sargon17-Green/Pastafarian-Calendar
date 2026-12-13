@@ -6,6 +6,7 @@ import pastafari/discovery_02_day_tag
 import pastafari/discovery_03_distance
 import pastafari/discovery_04_direction
 import pastafari/discovery_06_stones
+import pastafari/patch_scroll_six
 
 const modulus = 170_141_183_460_469_231_731_687_303_715_884_105_727
 
@@ -14,11 +15,7 @@ pub type Discovery08Output {
 }
 
 fn save(value: Int) -> Int {
-  let remainder = { value - 1 } % modulus
-  case remainder < 0 {
-    True -> remainder + modulus + 1
-    False -> remainder + 1
-  }
+  patch_scroll_six.save(value, modulus)
 }
 
 fn stone_field(stone: discovery_06_stones.Stone, kind: Int) -> Int {

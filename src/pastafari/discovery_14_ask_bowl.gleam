@@ -3,6 +3,7 @@
 import gleam/list
 import pastafari/bootstrap
 import pastafari/discovery_13_next_bowl
+import pastafari/patch_scroll_six
 
 const modulus = 170_141_183_460_469_231_731_687_303_715_884_105_727
 
@@ -28,11 +29,7 @@ pub type Discovery14Output {
 }
 
 fn save(value: Int) -> Int {
-  let remainder = { value - 1 } % modulus
-  case remainder < 0 {
-    True -> remainder + modulus + 1
-    False -> remainder + 1
-  }
+  patch_scroll_six.save(value, modulus)
 }
 
 // La ses valoroj restas en ordo de bovlaj IDoj, ne en guta ordo.
@@ -55,7 +52,7 @@ fn compute_answer(
 ) -> Discovery14Answer {
   let seed = bowl_at(bowls, id) + seal + 181
   let first = save(seed * seed + 179 * bowl_at(bowls, next_id) + seal)
-  let direction_seed = first + seal + 194
+  let direction_seed = first + seal + 1 + 193
   let direction_number =
     save(
       direction_seed * direction_seed + 193 * first + 197 * bowl_at(bowls, 6),

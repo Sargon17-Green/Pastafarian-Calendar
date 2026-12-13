@@ -2,6 +2,7 @@
 // La testa referenco neniam estas importita de produktkodo.
 import gleam/list
 import pastafari/bootstrap
+import pastafari/patch_scroll_six
 
 const stone_modulus = 170_141_183_460_469_231_731_687_303_715_884_105_727
 
@@ -14,11 +15,7 @@ pub type Discovery06Output {
 }
 
 fn normalized_save(value: Int) -> Int {
-  let remainder = { value - 1 } % stone_modulus
-  case remainder < 0 {
-    True -> remainder + stone_modulus + 1
-    False -> remainder + 1
-  }
+  patch_scroll_six.save(value, stone_modulus)
 }
 
 fn next_stone(previous: Stone, index: Int) -> Stone {

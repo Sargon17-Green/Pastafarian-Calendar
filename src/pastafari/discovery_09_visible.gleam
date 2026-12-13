@@ -7,6 +7,7 @@ import pastafari/discovery_03_distance
 import pastafari/discovery_04_direction
 import pastafari/discovery_06_stones
 import pastafari/discovery_08_hidden
+import pastafari/patch_scroll_six
 
 const modulus = 170_141_183_460_469_231_731_687_303_715_884_105_727
 
@@ -19,11 +20,7 @@ pub type Work {
 }
 
 fn save(value: Int) -> Int {
-  let rem = { value - 1 } % modulus
-  case rem < 0 {
-    True -> rem + modulus + 1
-    False -> rem + 1
-  }
+  patch_scroll_six.save(value, modulus)
 }
 
 fn select_at(items: List(Int), position: Int) -> Int {
