@@ -37,6 +37,10 @@ jobs:
           test "$(git -C source rev-parse HEAD)" = 341927541dccc940bfc5e2b4073c21c647261278
           echo SOURCE_HEAD_OK
           test "$(git -C source rev-parse HEAD:src/+pastafari/unrankGeneralWeaveSuffixChunkAdjoint.m)" = 1302f173b77c31cd7cc886989c0155943747525f
+          test "$(git -C source rev-parse HEAD:src/+pastafari/allOpenedWholeWeaveChildCountsCommonDenominator.m)" = ec815257fd5302b591b94c6c70842d26773dc87f
+          test "$(git -C source rev-parse HEAD:src/+pastafari/countWholeWeavingSuffixByEndpoints.m)" = a8ba85b28067cdf1b76ee6ab5dbe7f20a6e9cb94
+          test "$(git -C source rev-parse HEAD:src/+pastafari/BigInt.m)" = 86581532df7492a236283c5ee9410ca281e2e6f5
+          test "$(git -C source rev-parse HEAD:src/+pastafari/ValidationManager.m)" = 8be154aa7b8a36f1a282515c81f29742719af3a6
           echo SOURCE_FUNCTION_BLOB_OK
           mkdir -p prior evidence/extension
           git -C source rev-parse HEAD > evidence/source.sha
@@ -115,7 +119,7 @@ jobs:
                 'remaining':last['remaining'],
                 'openedUpTo':last['opened'],'closedUpTo':last['closed'],
                 'rank':last['rank'],'expectedCount':last['count'],
-                'priorPrefix':prior_prefix,'maxSteps':6,  # Sześć kroków: 6 × 83,821962 s + 4,137017 s narzutu nadzoru ≈ 507,068789 s; margines ≈ 92,9 s.
+                'priorPrefix':prior_prefix,'maxSteps':6,
                 'previousRunId':49096564435,'previousArtifactId':16668459650,
                 'previousArtifactSha256':'3c4d3e5ca5061352cb00b942f3943ae616428254e12546cdf27c3ec33dc2635e',
                 'previousHeadSha':'bced1d2de9394754b08a11527956010e95002af8',
@@ -131,20 +135,33 @@ jobs:
           set -euo pipefail
           cat > evidence/extension/cursor_extension_probe.m <<'MATLAB'
           function cursor_extension_probe(base)
-          % Tylko QA. q=N-p, d=oldN-f.
-          % Wiersz uporządkowany: V(d)=sum_{q=m-1}^{d+m-1} W(q)*C(q-1,m-2).
-          % Niezmienione uporządkowane sufiksy zachowują te same wartości współrzędnych końcowych.
+          % Tylko QA. Przy co najwyżej jednym nieotwartym miesiącu pozostaje wyłącznie
+          % porządek ostatnich wystąpień. Każdy wiersz j wnosi C(sum(R(1:j))-1,R(j)-1).
+          % Wspólny mianownik daje wszystkie podziały rodzica. Aktualizacja o nadal
+          % następuje dokładnie przy pierwszym wyborze ostatniego miesiąca.
           out=fullfile(base,'evidence','extension');
           f=fopen(fullfile(out,'matlab.pid'),'w'); assert(f>0); fprintf(f,'%d',feature('getpid')); fclose(f);
           input=jsondecode(fileread(fullfile(out,'cursor-input.json')));
           L=double(input.originalLengths(:).'); R=double(input.remaining(:).');
           o=input.openedUpTo; c=input.closedUpTo; rank=pastafari.BigInt(input.rank); prefix=[];
           expected=pastafari.BigInt(input.expectedCount);
-          cache=struct('rows',{cell(1,numel(L))},'R',R,'o',o);
-          rows=struct('prefix',{},'remaining',{},'opened',{},'closed',{},'rank',{},'count',{},'parent',{},'blocks',{},'reused',{},'built',{},'seconds',{}); timer=tic;
+          K=numel(L);
+          assert(K==45 && input.maxSteps==6 && numel(R)==K);
+          assert(sum(L)==4244 && sum(R)+numel(input.priorPrefix)==sum(L));
+          assert(all(R==L-accumarray(double(input.priorPrefix(:)),1,[K 1]).'));
+          rows=struct('prefix',{},'remaining',{},'opened',{},'closed',{},'rank',{},'count',{},'parent',{},'blocks',{},'reused',{},'built',{},'adjoint',{},'seconds',{}); timer=tic;
           for step=1:input.maxSteps
               t=tic;
-              [B,total,cache,reused,built]=blocks(R,o,c,cache);
+              assert(o>=K-1 && o<=K && c>=0 && c<=o && c<K);
+              assert(all(R(1:c)==0) && all(R(c+1:o)>0 & R(c+1:o)<L(c+1:o)) && all(R(o+1:end)==L(o+1:end)));
+              [B,total,reused,built]=blocks(R,c);
+              adjoint=(o==K);
+              if adjoint
+                  [letter,state]=pastafari.unrankGeneralWeaveSuffixChunkAdjoint(L,R,o,c,rank,1);
+                  assert(state.initialCount==total && state.stepsComputed==1);
+              else
+                  assert(total==pastafari.countWholeWeavingSuffixByEndpoints(R,o,c));
+              end
               assert(total==expected && rank>=pastafari.BigInt(1) && rank<=total);
               choices=find(R>0 & ((R~=L) | ((1:numel(L))==o+1)) & ((R~=1) | ((1:numel(L))==c+1)));
               assert(isequal(find(~cellfun(@isempty,B)),choices));
@@ -154,56 +171,33 @@ jobs:
               end
               assert(j>0); expected=selected;
               n=R(j); R(j)=n-1; o=o+double(n==L(j)); c=c+double(n==1);
+              if adjoint
+                  assert(letter==j && isequal(state.remaining,R) && state.openedUpTo==o && state.closedUpTo==c);
+                  assert(state.rank==rank && state.count==selected && state.done==all(R==0));
+              end
               prefix(end+1)=j;
               values=cell(1,numel(B));
               for k=1:numel(B), if isempty(B{k}), values{k}='0'; else, values{k}=char(B{k}); end, end
-              rows(step)=struct('prefix',prefix,'remaining',R,'opened',o,'closed',c,'rank',char(rank),'count',char(selected),'parent',char(total),'blocks',{values},'reused',reused,'built',built,'seconds',toc(t));
+              rows(step)=struct('prefix',prefix,'remaining',R,'opened',o,'closed',c,'rank',char(rank),'count',char(selected),'parent',char(total),'blocks',{values},'reused',reused,'built',built,'adjoint',adjoint,'seconds',toc(t));
               f=fopen(fullfile(out,'result.json'),'w'); assert(f>0); fprintf(f,'%s',jsonencode(rows)); fclose(f);
               fprintf('INCREMENTAL_STEP %d reused=%d built=%d elapsed=%.6f\n',step,reused,built,rows(step).seconds);
           end
           f=fopen(fullfile(out,'elapsed.txt'),'w'); assert(f>0); fprintf(f,'%.9f\n',toc(timer)); fclose(f);
           end
-          function [B,total,newcache,reused,built]=blocks(R,o,c,cache)
-          K=numel(R); first=c+1; N=sum(R);
-          one=pastafari.BigInt(1); zero=pastafari.BigInt(0);
-          B=cell(1,K); W=repmat({one},1,N); T=cell(1,K); T{first}=one;
-          n=R(first);
-          for j=first+1:min(K,o+1)
-              m=R(j); n=n+m; T{j}=T{j-1}*binomial(n-1,m-1);
+          function [B,total,reused,built]=blocks(R,c)
+          % Każdy czynnik obliczamy ponownie. Nie przenosimy pamięci podręcznej.
+          reused=0; built=0; n=R(c+1); total=pastafari.BigInt(1);
+          for j=c+2:numel(R)
+              m=R(j); n=n+m;
+              total=total*binomial(n-1,m-1);
+              built=built+1;
           end
-          newcache=struct('rows',{cell(1,K)},'R',R,'o',o);
-          reused=0; built=0;
-          for j=K:-1:first+1
-              m=R(j); old=N-m; ordered=j>o+1;
-              saved=cache.rows{j};
-              if ordered && j>cache.o+1 && isequal(R(j:end),cache.R(j:end)) && numel(saved)>=old
-                  V=saved(1:old); reused=reused+1;
-              elseif m==1
-                  V=repmat(W(1),1,old); built=built+1;
-              else
-                  coef=one; accum=zero;
-                  if ordered, V=cell(1,old); end
-                  for d=0:old-1
-                      q=d+m-1;
-                      accum=accum+W{q+1}*coef;
-                      if ordered, V{d+1}=accum; end
-                      numerator=coef*pastafari.BigInt(q);
-                      [coef,rem]=numerator.floorDivMod(pastafari.BigInt(d+1));
-                      assert(rem.iszero());
-                  end
-                  if ~ordered
-                      B{j}=T{j-1}*coef*W{N};
-                      V=repmat({accum},1,old);
-                  end
-                  built=built+1;
-              end
-              if ordered, newcache.rows{j}=V; end
-              W=V; N=old;
+          B=pastafari.allOpenedWholeWeaveChildCountsCommonDenominator(R,c,total);
+          check=pastafari.BigInt(0);
+          for j=1:numel(B)
+              if ~isempty(B{j}), assert(B{j}>=pastafari.BigInt(1)); check=check+B{j}; end
           end
-          B{first}=W{end}; total=zero;
-          for j=first:K
-              if ~isempty(B{j}), assert(B{j}>=one); total=total+B{j}; end
-          end
+          assert(check==total);
           end
           function v=binomial(n,k)
           v=pastafari.BigInt(1); k=min(k,n-k);
@@ -349,9 +343,13 @@ jobs:
           suffix.cache_clear();coeff.cache_clear()
           assert count(R,o,c)==count_end(R,o,c)==int(inp['expectedCount'])
           assert len(rows)==inp['maxSteps']==6
-          prefix=[];reuse=0;blocks_checked=0
+          assert len(L)==45 and sum(L)==4244 and o in (44,45)
+          assert R==[x-inp['priorPrefix'].count(j) for j,x in enumerate(L,1)]
+          prefix=[];reuse=0;blocks_checked=0;kontrole_api=0
           for row in rows:
               before_c=c
+              assert row['adjoint'] is (o==len(L))
+              kontrole_api+=int(row['adjoint'])
               choices=[j for j in range(c,len(L)) if R[j] and (R[j]!=L[j] or j==o) and (R[j]!=1 or j==c)]
               blocks_checked+=len(choices)
               parent=count(R,o,c);assert parent==count_end(R,o,c)==int(row['parent'])
@@ -378,6 +376,9 @@ jobs:
           assert len(prefix)==6
           assert prefix==[21,10,7,45,34,26]  # Niezależna prognoza z iloczynu współczynników dwumianowych
           assert blocks_checked==270
+          assert reuse==0 and kontrole_api==2
+          assert o==45 and c==0 and sum(R)==3987
+          print('SPRAWDZONE_BLOKI',blocks_checked,'KONTROLE_ADJOINT',kontrole_api)
           assert R==rows[-1]['remaining'] and o==rows[-1]['opened'] and c==rows[-1]['closed']
           assert 0<rank<=int(rows[-1]['count'])
           assert reuse==sum(r['reused'] for r in rows)
@@ -386,6 +387,7 @@ jobs:
           assert 0<w['seconds']<=600 and 0<float((p/'elapsed.txt').read_text())<=600
           assert ws['limit_bytes']==3*1024**3 and ws['limit_seconds']==10000
           assert 0<time.monotonic()-started<=300
+          print('CZAS_WERYFIKACJI_S',time.monotonic()-started)
           print('INCREMENTAL_CURSOR_EXTENSION_NATIVE_PASS',prefix,'reused',reuse,
                 'seconds',w['seconds'],'peakRSS',w['peak_sampled_matlab_tree_rss_bytes'],
                 'opened',o,'closed',c,'rankDigits',len(str(rank)))
