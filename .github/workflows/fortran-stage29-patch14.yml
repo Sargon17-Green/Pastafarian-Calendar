@@ -16,7 +16,8 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
-      - name: Verify Stage28 acceptance, Stage29 source and paths
+      - name: Verify Stage29 accepted source, record and paths
+        id: gate
         shell: bash
         run: |
           set -euo pipefail
@@ -29,8 +30,10 @@ jobs:
           test "$(git rev-parse HEAD:test/stage29_patch14.f90)" = 'cb5bcc4173d3f085ad73bb321743f2ae6943c9c8'
           test "$(git rev-parse HEAD:test/stage29_patch14_oracle.py)" = '5a1b01d9851d1305453ea08a5305727ed9f2b9ec'
           test "$(git rev-parse HEAD:test/STAGE29_PATCH14_CONTRACT.md)" = '6901e211ce5a02f659f8b1e2a79a1f0ffc46c3e8'
-          test "$(git rev-parse HEAD:test/stage29_lifecycle.sh)" = 'd9e4abb28c2280b235b902c2076d7b53b1534868'
-          test "$(git rev-parse HEAD:DEVELOPMENT_STAGE.md)" = 'f1b2d973276dd88f2667cdea8d6bdc9ab410a728'
+          test "$(git rev-parse c4686a7cc24bfcf52c4fd42326d0123e0d06eec4:test/stage29_lifecycle.sh)" = 'd9e4abb28c2280b235b902c2076d7b53b1534868'
+          test "$(git rev-parse HEAD:test/stage29_lifecycle.sh)" = '1a987ec4e77a41c04f5626624743fafc9fea4c1f'
+          test "$(git rev-parse c4686a7cc24bfcf52c4fd42326d0123e0d06eec4:DEVELOPMENT_STAGE.md)" = 'f1b2d973276dd88f2667cdea8d6bdc9ab410a728'
+          test "$(git rev-parse HEAD:DEVELOPMENT_STAGE.md)" = '5d7de6547b3bf4406c7bb95de076f10bd8639945'
           test "$(git rev-parse HEAD:src/big_integer.f90)" = '5046e05220c58f0c14c73253cecec7d7c93e8d35'
           test "$(git rev-parse HEAD:src/discovery13_biased_selector.f90)" = '6cc25a69bc4298920ed893c0e66df18d1e97cd5e'
           test "$(git rev-parse HEAD:src/patch13_directional_selector.f90)" = 'f83ad9eafe6785744f2f95781eab4a7766544430'
@@ -42,16 +45,24 @@ jobs:
           test "$(git rev-parse HEAD:test/STAGE28_DISCOVERY14_ACCEPTANCE.md)" = '053b87504e0bf262c5e277023c86084a13d9819e'
           test "$(git rev-parse HEAD:test/STAGE27_PATCH13_ACCEPTANCE.md)" = '59e75506d81e484093216e441f1a17130f3b299a'
           test "$(git rev-parse HEAD:.github/workflows/canonical-names-lock.yml)" = '2f0d86e223878d4799d50464139468fb9a8904e7'
+          test "$(git rev-parse HEAD:test/STAGE29_PATCH14_ACCEPTANCE.md)" = '4ee2c4f705465a9dfc1435c2f152267185160f3b'
           bash test/stage29_lifecycle.sh
-          git diff --check 5a2bdb1da3a8bd4ed5bbc21e555e1b6973d4fb17 HEAD
+          git diff --check 5a2bdb1da3a8bd4ed5bbc21e555e1b6973d4fb17 c4686a7cc24bfcf52c4fd42326d0123e0d06eec4
           printf '%s\n' .github/workflows/fortran-stage16-discovery08.yml .github/workflows/fortran-stage17-patch08.yml .github/workflows/fortran-stage21-patch10.yml .github/workflows/fortran-stage22-discovery11.yml .github/workflows/fortran-stage23-patch11.yml .github/workflows/fortran-stage24-discovery12.yml .github/workflows/fortran-stage25-patch12.yml .github/workflows/fortran-stage26-discovery13.yml .github/workflows/fortran-stage27-patch13.yml .github/workflows/fortran-stage28-discovery14.yml .github/workflows/fortran-stage29-patch14.yml .github/workflows/stage01-canonical-scroll-stir.yml DEVELOPMENT_STAGE.md src/patch14_wide_selector.f90 test/STAGE29_PATCH14_CONTRACT.md test/stage29_lifecycle.sh test/stage29_patch14.f90 test/stage29_patch14_oracle.py > evidence/expected-paths.txt
-          git diff --name-only 5a2bdb1da3a8bd4ed5bbc21e555e1b6973d4fb17 HEAD | LC_ALL=C sort > evidence/actual-paths.txt
+          git diff --name-only 5a2bdb1da3a8bd4ed5bbc21e555e1b6973d4fb17 c4686a7cc24bfcf52c4fd42326d0123e0d06eec4 | LC_ALL=C sort > evidence/actual-paths.txt
           diff -u evidence/expected-paths.txt evidence/actual-paths.txt
           sha256sum .github/workflows/canonical-names-lock.yml .github/workflows/fortran-stage16-discovery08.yml .github/workflows/fortran-stage17-patch08.yml .github/workflows/fortran-stage21-patch10.yml .github/workflows/fortran-stage22-discovery11.yml .github/workflows/fortran-stage23-patch11.yml .github/workflows/fortran-stage24-discovery12.yml .github/workflows/fortran-stage25-patch12.yml .github/workflows/fortran-stage26-discovery13.yml .github/workflows/fortran-stage27-patch13.yml .github/workflows/fortran-stage28-discovery14.yml .github/workflows/fortran-stage29-patch14.yml .github/workflows/stage01-canonical-scroll-stir.yml DEVELOPMENT_STAGE.md src/big_integer.f90 src/discovery13_biased_selector.f90 src/discovery14_short_domain.f90 src/patch13_directional_selector.f90 src/patch14_wide_selector.f90 test/STAGE27_PATCH13_ACCEPTANCE.md test/STAGE28_DISCOVERY14_ACCEPTANCE.md test/STAGE28_DISCOVERY14_CONTRACT.md test/STAGE29_PATCH14_CONTRACT.md test/stage28_discovery14.f90 test/stage28_discovery14_oracle.py test/stage28_lifecycle.sh test/stage29_lifecycle.sh test/stage29_patch14.f90 test/stage29_patch14_oracle.py > evidence/source-sha256.txt
           grep -Fxq '      call patched_small_pick(first, step, small_n, pick, status, limit, accepted, offset)' src/patch14_wide_selector.f90
           grep -Fxq '    result%pick = biased_legacy_pick_big(result%accepted, n)' src/patch14_wide_selector.f90
-          echo STAGE29_EXACT_SOURCE_AND_LIFECYCLE_PASS > evidence/preflight.txt
+          git diff --check c4686a7cc24bfcf52c4fd42326d0123e0d06eec4 HEAD
+          printf '%s\n' .github/workflows/fortran-stage16-discovery08.yml .github/workflows/fortran-stage17-patch08.yml .github/workflows/fortran-stage21-patch10.yml .github/workflows/fortran-stage22-discovery11.yml .github/workflows/fortran-stage23-patch11.yml .github/workflows/fortran-stage24-discovery12.yml .github/workflows/fortran-stage25-patch12.yml .github/workflows/fortran-stage26-discovery13.yml .github/workflows/fortran-stage27-patch13.yml .github/workflows/fortran-stage28-discovery14.yml .github/workflows/fortran-stage29-patch14.yml DEVELOPMENT_STAGE.md test/STAGE29_PATCH14_ACCEPTANCE.md test/stage29_lifecycle.sh > evidence/expected-acceptance-paths.txt
+          git diff --name-only c4686a7cc24bfcf52c4fd42326d0123e0d06eec4 HEAD | LC_ALL=C sort > evidence/actual-acceptance-paths.txt
+          diff -u evidence/expected-acceptance-paths.txt evidence/actual-acceptance-paths.txt
+          sha256sum test/STAGE29_PATCH14_ACCEPTANCE.md >> evidence/source-sha256.txt
+          echo STAGE29_NATIVE_RERUN_SKIPPED_EXACT_ACCEPTED_SOURCE > evidence/preflight.txt
+          echo 'skip_native=true' >> "$GITHUB_OUTPUT"
       - name: Install compiler
+        if: steps.gate.outputs.skip_native == 'false'
         shell: bash
         run: |
           set -euo pipefail
@@ -60,6 +71,7 @@ jobs:
           gfortran --version > evidence/compiler.txt
           python3 --version > evidence/python-version.txt
       - name: Bounded fixtures, checked compile, Native and independent oracle
+        if: steps.gate.outputs.skip_native == 'false'
         shell: bash
         run: |
           set -euo pipefail

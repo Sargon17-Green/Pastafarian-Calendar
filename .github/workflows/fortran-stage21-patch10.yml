@@ -136,7 +136,7 @@ jobs:
             elif grep -Fxq 'CURRENT_STAGE=26' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=29' DEVELOPMENT_STAGE.md; then
               if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=29' DEVELOPMENT_STAGE.md; then
                 if grep -Fxq 'CURRENT_STAGE=29' DEVELOPMENT_STAGE.md; then
-                  test "$(git rev-parse HEAD:test/stage29_lifecycle.sh)" = 'd9e4abb28c2280b235b902c2076d7b53b1534868'
+                  test "$(git rev-parse HEAD:test/stage29_lifecycle.sh)" = '1a987ec4e77a41c04f5626624743fafc9fea4c1f'
                   bash test/stage29_lifecycle.sh
                 elif grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
                   test "$(git rev-parse HEAD:test/stage28_lifecycle.sh)" = 'a577169f5eef77e1acefd12c43649736766aa0be'
@@ -155,7 +155,11 @@ jobs:
               if grep -Fxq 'CANONICAL_STAGE26_STATUS=ACCEPTED_NATIVE_OBSERVATION' DEVELOPMENT_STAGE.md; then
                 if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=29' DEVELOPMENT_STAGE.md; then
                   if grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=29' DEVELOPMENT_STAGE.md; then
-                    grep -Fxq 'LAST_COMPLETED_STAGE=28' DEVELOPMENT_STAGE.md
+                    if grep -Fxq 'CURRENT_STAGE=29' DEVELOPMENT_STAGE.md; then
+                      grep -Fxq 'LAST_COMPLETED_STAGE=29' DEVELOPMENT_STAGE.md
+                    else
+                      grep -Fxq 'LAST_COMPLETED_STAGE=28' DEVELOPMENT_STAGE.md
+                    fi
                   else
                     grep -Fxq 'LAST_COMPLETED_STAGE=27' DEVELOPMENT_STAGE.md
                   fi
@@ -164,7 +168,7 @@ jobs:
                 fi
                 if grep -Fxq 'CURRENT_STAGE=27' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md || grep -Fxq 'CURRENT_STAGE=29' DEVELOPMENT_STAGE.md; then
                   if grep -Fxq 'CURRENT_STAGE=29' DEVELOPMENT_STAGE.md; then
-                    grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH14_NATIVE_PENDING' DEVELOPMENT_STAGE.md
+                    grep -Fxq 'EXPECTED_REPOSITORY_STATE=PATCH14_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
                   elif grep -Fxq 'CURRENT_STAGE=28' DEVELOPMENT_STAGE.md; then
                     grep -Fxq 'EXPECTED_REPOSITORY_STATE=DISCOVERY14_ACCEPTED_NEXT_STAGE_NOT_STARTED' DEVELOPMENT_STAGE.md
                   else

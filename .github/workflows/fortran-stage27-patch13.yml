@@ -41,7 +41,7 @@ jobs:
           test "$(git rev-parse HEAD:test/stage26_discovery13_oracle.py)" = '96fcc71535ce8bb2cebd58cde538ac5a3cc0f9b0'
           test "$(git rev-parse HEAD:test/STAGE26_DISCOVERY13_CONTRACT.md)" = '79a197c86690dcbc80841965a7f3d57e869dd162'
           test "$(git rev-parse HEAD:test/stage28_lifecycle.sh)" = 'a577169f5eef77e1acefd12c43649736766aa0be'
-          test "$(git rev-parse HEAD:test/stage29_lifecycle.sh)" = 'd9e4abb28c2280b235b902c2076d7b53b1534868'
+          test "$(git rev-parse HEAD:test/stage29_lifecycle.sh)" = '1a987ec4e77a41c04f5626624743fafc9fea4c1f'
           bash test/stage29_lifecycle.sh
           git diff --check 9713125b040a0e99cd5d645b3130eb06a5d18001 b40e089909fd5c43997eac4a9c2d255cab517bed
           printf '%s\n' .github/workflows/fortran-stage16-discovery08.yml .github/workflows/fortran-stage17-patch08.yml .github/workflows/fortran-stage21-patch10.yml .github/workflows/fortran-stage22-discovery11.yml .github/workflows/fortran-stage23-patch11.yml .github/workflows/fortran-stage24-discovery12.yml .github/workflows/fortran-stage25-patch12.yml .github/workflows/fortran-stage26-discovery13.yml .github/workflows/fortran-stage27-patch13.yml .github/workflows/stage01-canonical-scroll-stir.yml DEVELOPMENT_STAGE.md src/patch13_directional_selector.f90 test/STAGE27_PATCH13_CONTRACT.md test/stage27_lifecycle.sh test/stage27_patch13.f90 test/stage27_patch13_oracle.py > evidence/expected-paths.txt
