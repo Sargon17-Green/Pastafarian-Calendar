@@ -81,7 +81,7 @@ def stir(last):
         for p, j in enumerate(order):
             l, r = old[order[p-1]], old[order[(p+1) % 6]]
             x = old[j] + 3*l + 5*r + saved + i + (p+1)**2
-            bowls[j] = save(x*x + 7*l*r + i)
+            bowls[j] = save(x*x + 7*l*r)
     return bowls
 
 

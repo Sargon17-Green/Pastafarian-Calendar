@@ -82,7 +82,7 @@ jobs:
           if-no-files-found: warn
 
   stage5-semantic-native:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-only]') && !contains(github.event.head_commit.message, '[stage5-diagnostic]') && !contains(github.event.head_commit.message, '[stage5-remainder-gap-one]') && !contains(github.event.head_commit.message, '[stage5-remainder-vba-extended]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-only]') && !contains(github.event.head_commit.message, '[stage5-diagnostic]') && !contains(github.event.head_commit.message, '[stage5-remainder-gap-one]') && !contains(github.event.head_commit.message, '[stage5-remainder-stir]') && !contains(github.event.head_commit.message, '[stage5-remainder-vba-extended]')
     needs: [verify]
     runs-on: ubuntu-latest
     timeout-minutes: 55
@@ -185,7 +185,7 @@ jobs:
           if-no-files-found: warn
 
   stage5-gate-cost-diagnostic:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-diagnostic]') && !contains(github.event.head_commit.message, '[stage5-gate-trace]') && !contains(github.event.head_commit.message, '[stage5-sauce-trace]') && !contains(github.event.head_commit.message, '[stage5-drops-shadow-ab]') && !contains(github.event.head_commit.message, '[stage5-visible-shadow-ab]') && !contains(github.event.head_commit.message, '[stage5-cost-profile]') && !contains(github.event.head_commit.message, '[stage5-remainder-ab]') && !contains(github.event.head_commit.message, '[stage5-vba-error-ab]') && !contains(github.event.head_commit.message, '[stage5-vba-error-control]') && !contains(github.event.head_commit.message, '[stage5-vbasupport-regression]') && !contains(github.event.head_commit.message, '[stage5-remainder-vba-pair]') && !contains(github.event.head_commit.message, '[stage5-remainder-gap-one]') && !contains(github.event.head_commit.message, '[stage5-remainder-vba-extended]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-diagnostic]') && !contains(github.event.head_commit.message, '[stage5-gate-trace]') && !contains(github.event.head_commit.message, '[stage5-sauce-trace]') && !contains(github.event.head_commit.message, '[stage5-drops-shadow-ab]') && !contains(github.event.head_commit.message, '[stage5-visible-shadow-ab]') && !contains(github.event.head_commit.message, '[stage5-cost-profile]') && !contains(github.event.head_commit.message, '[stage5-remainder-ab]') && !contains(github.event.head_commit.message, '[stage5-vba-error-ab]') && !contains(github.event.head_commit.message, '[stage5-vba-error-control]') && !contains(github.event.head_commit.message, '[stage5-vbasupport-regression]') && !contains(github.event.head_commit.message, '[stage5-remainder-vba-pair]') && !contains(github.event.head_commit.message, '[stage5-remainder-gap-one]') && !contains(github.event.head_commit.message, '[stage5-remainder-stir]') && !contains(github.event.head_commit.message, '[stage5-remainder-vba-extended]')
     needs: [verify]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -1078,4 +1078,68 @@ jobs:
         with:
           name: basic-punjabi-stage5-remainder-gap-one
           path: ${{ runner.temp }}/gap-one-evidence/
+          if-no-files-found: error
+
+  stage5-remainder-stir:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && github.run_attempt == 1 && github.event.before == '08ffc016271fdc6e2728d4283d2008ab606b1ae1' && contains(github.event.head_commit.message, '[stage5-only]') && contains(github.event.head_commit.message, '[stage5-diagnostic]') && contains(github.event.head_commit.message, '[stage5-remainder-stir]')
+    needs: [verify]
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: ਸਟੀਕ ਸਰੋਤ ਅਤੇ ਪਹਿਲਾਂ ਤੈਅ ਹਵਾਲਾ
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/stir-evidence"
+          mkdir "$E"
+          git rev-parse HEAD > "$E/checked-head.txt"
+          test "$(cat "$E/checked-head.txt")" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 08ffc016271fdc6e2728d4283d2008ab606b1ae1
+          test "$(git rev-parse HEAD:basic)" = 91423c7aa2fda4be8eb683c990817708f102ba3e
+          test "$(git hash-object qa/stage5_remainder_stir.py)" = 7a8e1f22ae11018bd9c0f073df13407dd8539e35
+          test "$(git hash-object qa/stage5_remainder_gate_reference.py)" = 37cd1122956368bbb3b308b5a6587bf97bbc6645
+          test "$(git hash-object qa/stage5_remainder_gap_one.py)" = c8614753e648743f59ea9e714cb67dbddfd14fb2
+          test "$(git hash-object qa/STAGE5_REMAINDER_STIR_CONTRACT_20261213.md)" = 4863e74254c43d68f14f3a41cfc1bbc92e9e0c6d
+          /usr/bin/python3 -m py_compile qa/stage5_remainder_gate_reference.py qa/stage5_remainder_stir.py
+          /usr/bin/python3 qa/stage5_remainder_gate_reference.py > "$E/reference.json"
+          /usr/bin/python3 qa/stage5_remainder_stir.py --self-test | tee "$E/preflight.txt"
+      - name: ਵੱਖਰਾ LibreOffice ਵਾਤਾਵਰਣ
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libreoffice-core libreoffice-common python3-uno
+          libreoffice --version
+          /usr/bin/python3 -c 'import uno'
+      - name: ਜਮੀ ਕਤਾਰ ਤੋਂ ਦੋਵਾਂ ਨਕਲਾਂ ਦੇ ਬਾਰਾਂ ਗੇੜ
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/stir-evidence"
+          ulimit -t 420
+          ulimit -v 4194304
+          set +e
+          timeout --kill-after=10s 540s /usr/bin/python3 qa/stage5_remainder_stir.py --once > "$E/stdout.txt" 2> "$E/stderr.txt"
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$E/exit.txt"
+          if [ "$rc" != 0 ]; then cat "$E/stderr.txt"; exit "$rc"; fi
+          test ! -s "$E/stderr.txt"
+          cd "$E/result"
+          sha256sum -c SHA256SUMS
+          test "$(sha256sum authorization.json | cut -d ' ' -f1)" = "$(cat authorization-consumed.txt)"
+          grep -Fx STIR12_QA_PASS_NOT_STAGE5_ACCEPTANCE status.txt
+          cat baseline/stir.call.json candidate/stir.call.json report.json
+      - name: ਕੱਚੇ ਸਬੂਤ ਸੰਭਾਲੋ
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: basic-punjabi-stage5-remainder-stir
+          path: ${{ runner.temp }}/stir-evidence/
           if-no-files-found: error

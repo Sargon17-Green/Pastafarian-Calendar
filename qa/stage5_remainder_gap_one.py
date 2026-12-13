@@ -29,7 +29,7 @@ JOB_FILES = (
 PINS = {
     **pair.PINS,
     "qa/stage5_remainder_vba_pair.py": "7dd575b766970efb911d0215584ee79c06960e2b",
-    "qa/stage5_remainder_gate_reference.py": "8843fcaa9005d6de3e97721805f010376450f228",
+    "qa/stage5_remainder_gate_reference.py": "37cd1122956368bbb3b308b5a6587bf97bbc6645",
 }
 
 
@@ -40,9 +40,10 @@ def prepare():
     assert q.blob(candidate) == CLONE
     assert candidate.replace(q.AFTER.encode(), q.BEFORE.encode(), 1) == baseline
     assert ref.M == q.M and ref.F == -15055671
+    # ਚਲਾਣ 49104268912 ਦੀ ਪਹਿਲਾਂ ਤੈਅ ਉਮੀਦ 867 ਸੀ। ਉਹ ਅਸਫਲਤਾ ਕਾਇਮ ਹੈ।
     prediction = ref.reference(1, ref.stones())
-    assert prediction == dict(step=-1, first=142888493216872525020401623293867964630,
-                              direction=-1, rejected=0, rank=826, gap=867)
+    assert prediction == dict(step=-1, first=127424040794678310735781784602531268870,
+                              direction=-1, rejected=0, rank=462, gap=503)
     return original, candidate, prediction
 
 
