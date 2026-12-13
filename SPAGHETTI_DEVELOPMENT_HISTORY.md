@@ -108,3 +108,15 @@ Der Test prüft beide Werte in jedem Fall unabhängig gegen die Tabelle. Die Kon
 ### Ergebnis der nativen Prüfung
 
 Bei acht Tagespaaren gab es fünf erwartete Abweichungen und drei Übereinstimmungen. Bei gleichen Tagen lieferte der Altweg 0 und die Referenz 1. Alle vorherigen Regressionen bestanden. [Prüfbericht der Stufe 6](audit_evidence/STAGE06_DISCOVERY03_20261213.md).
+
+## Stufe 7 — PATCH 03
+
+### Was der Flicken umgeht
+
+`PatchedCounts` ermittelt zuerst beide Tageszahlen über `DayTagWithFoundationScar` und ruft anschließend den unveränderten `OldDistance` auf. Weicht dessen Ergebnis vom Betrag der zeitlichen Differenz ab, ersetzt er es durch diesen Betrag. Erst danach addiert er eins. Die Summe der Tageszahlen liefert die Verbindung. Die Richtung ist zunächst 2 und wird für ein früheres Ziel auf 1, für ein späteres auf 3 gesetzt. `MonsterDistance` entnimmt dem Ergebnis das dritte Feld. Sämtliche Zwischenwerte sind lokal.
+
+### Warum der Flicken gleichwertig ist
+
+Ob der alte Abstand erhalten bleibt oder überschrieben wird, nach der Prüfung entspricht er dem Betrag der Differenz von Zieltag und Ausgangstag. Das anschließende Plus eins zählt beide Randtage mit und ergibt bei gleichen Tagen genau 1. Am Gründungstag selbst liefert das Paar aus zweimal demselben Tag die fünf Felder 1, 1, 1, 2, 2.
+
+Die acht bisherigen Vergleiche laufen ohne Fehlerfang. Die zusätzliche Prüfung vergleicht alle fünf Felder für 49 geordnete Paare mit der unabhängigen Referenz. Die sieben ausgewählten Tage ergeben sich aus den Abständen −10³⁰, −2, −1, 0, 1, 2 und 10³⁰ zum Gründungstag. Das umfasst beide Richtungen und sieben Paare mit gleichen Tagen.
