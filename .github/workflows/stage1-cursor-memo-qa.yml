@@ -1,0 +1,27 @@
+name: Stage1-imi gate-it eqqaamaneqarnerannik misiliineq
+on:
+  push:
+    branches: ['SystemVerilog\+Kalaallisut']
+    paths:
+      - 'qa/cursor-stage1/**'
+      - '.github/workflows/stage1-cursor-memo-qa.yml'
+permissions:
+  contents: read
+jobs:
+  cursor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Icarus ikkullugu
+        run: timeout -k 5s 180s sudo apt-get update && timeout -k 5s 180s sudo apt-get install -y iverilog
+      - name: Gate-it aamma ukiut sanilliullugit
+        run: timeout -k 5s 680s bash qa/cursor-stage1/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage1-cursor-memo-qa
+          path: evidence-cursor/
+          if-no-files-found: error
