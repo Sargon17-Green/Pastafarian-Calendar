@@ -143,9 +143,7 @@ pub fn main() {
   let assert True = six.save(0, core.m) == core.m
   boundaries(0, 1)
   let n =
-    list.fold([1, 2, 3, 4, 5], 0, fn(acc, k) {
-      totals(k, k * 4 - 1, acc)
-    })
+    list.fold([1, 2, 3, 4, 5], 0, fn(acc, k) { totals(k, k * 4 - 1, acc) })
   let assert True = n == 1364
   check_sauce(1)
   year_at_foundation()
