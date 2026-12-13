@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-Kandidat für Stufe 7 von 55 (PATCH 03) auf Basis der [abgenommenen Stufe 6](audit_evidence/STAGE06_DISCOVERY03_20261213.md). Der Flicken prüft den alten Abstand gegen den zeitlichen Abstand und zählt anschließend beide Randtage mit. Die native Prüfung und die Abnahme stehen aus.
+[Stufe 7 von 55](audit_evidence/STAGE07_PATCH03_20261213.md) ist abgenommen. Die acht Abstände stimmten mit der Referenz überein. Alle 49 Tagespaare bestanden den Vergleich der fünf Felder. Für gleiche Tage ergaben sich Abstand 1 und Richtung 2. Auch die bisherigen Tests bestanden.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 

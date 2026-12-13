@@ -120,3 +120,7 @@ Bei acht Tagespaaren gab es fünf erwartete Abweichungen und drei Übereinstimmu
 Ob der alte Abstand erhalten bleibt oder überschrieben wird, nach der Prüfung entspricht er dem Betrag der Differenz von Zieltag und Ausgangstag. Das anschließende Plus eins zählt beide Randtage mit und ergibt bei gleichen Tagen genau 1. Am Gründungstag selbst liefert das Paar aus zweimal demselben Tag die fünf Felder 1, 1, 1, 2, 2.
 
 Die acht bisherigen Vergleiche laufen ohne Fehlerfang. Die zusätzliche Prüfung vergleicht alle fünf Felder für 49 geordnete Paare mit der unabhängigen Referenz. Die sieben ausgewählten Tage ergeben sich aus den Abständen −10³⁰, −2, −1, 0, 1, 2 und 10³⁰ zum Gründungstag. Das umfasst beide Richtungen und sieben Paare mit gleichen Tagen.
+
+### Ergebnis der nativen Prüfung
+
+Die acht Abstände stimmten mit der Referenz überein. Alle 49 Tagespaare bestanden den Vergleich der fünf Felder. Für gleiche Tage ergaben sich Abstand 1 und Richtung 2. Auch die bisherigen Tests bestanden. [Prüfbericht der Stufe 7](audit_evidence/STAGE07_PATCH03_20261213.md).
