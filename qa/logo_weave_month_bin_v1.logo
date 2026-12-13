@@ -1,0 +1,31 @@
+; PC-BRANCH-LOGO-IDO. Izolita QA por la kosto di la monat-longi.
+; Nula eniranta rezulto. C(n,k) = B(n-h,h+2), h=min(k,n-k).
+; La privata tabelo kontenas nur la koeficienti ja kalkulita da Logo.
+; La domeno dil voki di qa.ml.prefix.direct havas 0<=k<=46.
+make "fz.bin (array 47 0)
+make "fz.bin.hits 0
+make "fz.bin.new 0
+make "fz.bin.max 0
+
+to qa.ml.choose :n :k
+  if (or (:n < 0) (:k < 0) (:k > :n)) [output bi.zero]
+  if (or (:k > 46) (:n > 5778)) [output []]
+  localmake "h :k
+  if :h > (:n - :h) [make "h (:n - :h)]
+  localmake "row item :h :fz.bin
+  if not arrayp :row [
+    make "row (array 5779 0)
+    setitem :h :fz.bin :row
+  ]
+  localmake "x item :n :row
+  if not emptyp :x [
+    make "fz.bin.hits (:fz.bin.hits + 1)
+    output :x
+  ]
+  make "x qa.fw.bin (:n - :h) (:h + 2)
+  if emptyp :x [output []]
+  setitem :n :row :x
+  make "fz.bin.new (:fz.bin.new + 1)
+  if :n > :fz.bin.max [make "fz.bin.max :n]
+  output :x
+end

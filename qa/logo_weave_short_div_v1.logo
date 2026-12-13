@@ -1,0 +1,73 @@
+; PC-BRANCH-LOGO-IDO. Nur QA. Pozitiva denominatoro, kanonikala
+; magnitudi en bazo 10000, minim signifikanta cifero unesme.
+; Antauregulo por d>=2. Mezurez la supra du ciferi di la
+; denominatoro e la korespondanta du o tri di la dividendo.
+; d = longo di la denominatoro, D = 10000^(d-2).
+; Se la entjera quociento esas q, floor(num/D)>=q*floor(den/D).
+; La excessajo en la quociento esas <10000/floor(den/D)<=1.
+; Do suficas maksimume un retro-paso. La resto kontrolas la limiti.
+
+to qa.fn.mul :den :digit
+  localmake "carry 0
+  localmake "out []
+  localmake "x 0
+  localmake "lo 0
+  repeat (count :den) [
+    make "x ((first :den) * :digit + :carry)
+    make "lo remainder :x 10000
+    make "carry ((:x - :lo) / 10000)
+    make "out fput :lo :out
+    make "den butfirst :den
+  ]
+  if :carry > 0 [make "out fput :carry :out]
+  output reverse :out
+end
+
+to qa.fn.divmod :num :den
+  if equalp :den [0] [output []]
+  localmake "d count :den
+  if (count :num) < :d [output (list [0] :num)]
+  localmake "a reverse :num
+  localmake "q []
+  localmake "r 0
+  localmake "x 0
+  localmake "z 0
+  localmake "h last :den
+  if :d = 1 [
+    repeat (count :a) [
+      make "x (:r * 10000 + (first :a))
+      make "r remainder :x :h
+      make "q fput ((:x - :r) / :h) :q
+      make "a butfirst :a
+    ]
+    output (list (bi.strip.high :q) (list :r))
+  ]
+  make "h (:h * 10000 + (item (:d - 1) :den))
+  make "r []
+  repeat (:d - 1) [
+    make "r fput (first :a) :r
+    make "a butfirst :a
+  ]
+  localmake "p []
+  repeat (count :a) [
+    make "r bi.strip.high (fput (first :a) :r)
+    make "a butfirst :a
+    make "z 0
+    if (bi.mag.compare :r :den) >= 0 [
+      make "x ((item :d :r) * 10000 + (item (:d - 1) :r))
+      if (count :r) > :d [make "x (:x + (last :r) * 100000000)]
+      make "z ((:x - (remainder :x :h)) / :h)
+      if :z > 9999 [make "z 9999]
+      make "p qa.fn.mul :den :z
+      if (bi.mag.compare :p :r) > 0 [
+        make "z (:z - 1)
+        make "p bi.mag.sub :p :den
+      ]
+      if (bi.mag.compare :p :r) > 0 [output []]
+      make "r bi.mag.sub :r :p
+      if (bi.mag.compare :r :den) >= 0 [output []]
+    ]
+    make "q fput :z :q
+  ]
+  output (list (bi.strip.high :q) :r)
+end

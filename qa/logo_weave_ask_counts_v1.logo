@@ -1,0 +1,29 @@
+; PC-BRANCH-LOGO-IDO. QA izolita, nur pos la biblioteki di ASK e v3.
+; La tabelo di komencala koeficienti esas ligita a la kompleta
+; vektoro. Altra valida eniro uzas la generala Logo-kalkulo.
+to qa.fz.initial :v
+  if not (qa.fw.valid :v) [output []]
+  if not (equalp :v :FZ.V) [output qa.fw.start :v]
+  if not (equalp :v :WX.CRT.V) [output []]
+  if (count :FZ.G) <> ((count :v) + 1) [output []]
+  if not (equalp (first :FZ.G) :WX.CRT.N) [output []]
+  if not (equalp (last :FZ.G) [1 [1]]) [output []]
+  output :FZ.G
+end
+
+to qa.wx.unrank :v :q
+  if not (monster.stage02.bi.canonical :q) [output []]
+  if (bi.sign :q) <> 1 [output []]
+  localmake "initial qa.fz.initial :v
+  if emptyp :initial [output []]
+  output qa.fm.unrank :v :initial :q
+end
+
+to qa.wx.rank :v :w
+  if not listp :w [output []]
+  if not (qa.fw.valid :v) [output []]
+  if (count :w) <> (qa.wv.total :v) [output []]
+  localmake "initial qa.fz.initial :v
+  if emptyp :initial [output []]
+  output qa.fm.rank :v :initial :w
+end
