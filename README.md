@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 21 von 55](audit_evidence/STAGE21_PATCH10_20261213.md) ist abgenommen. Stufe 22 untersucht, welche Reihenfolge die alte Küche nach den zwölf Nachrührrunden ausgibt. Die native Prüfung und die Abnahme stehen aus.
+[Stufe 22 von 55](audit_evidence/STAGE22_DISCOVERY11_20261213.md) ist abgenommen. Alle 72 Schüsselinhalte stimmen. Die historische Ausgabe überschreibt die Reihenfolge von Tropfen 46 in allen zwölf Runden. 62 der 72 Kennungen stehen dadurch an der falschen Position.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 

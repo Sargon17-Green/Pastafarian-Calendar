@@ -391,3 +391,7 @@ In Runde r wird zur Summe der sechs alten Schüsselinhalte zuerst 149 × r addie
 Bei identischem Ausgangs- und Zieltag am Gründungstag gehört zu Tropfen 46 die Reihenfolge 4, 5, 2, 3, 6, 1. Schon die erste Nachrührrunde hat den Rang 491 und die Rührfolge 5, 1, 3, 6, 2, 4. Die zwölfte Runde hat den Rang 116 und die Rührfolge 1, 6, 5, 2, 4, 3.
 
 Für jede Runde prüft die Probe die Rührfolge und die sechs neuen Inhalte. Anschließend vergleicht sie die tatsächlich ausgegebene Reihenfolge mit der von Tropfen 46. Erwartet werden zwölf abweichende Folgen mit zehn passenden und 62 abweichenden Einzelkennungen. Alle 72 Schüsselinhalte sollen stimmen. Der vollständige Aufruf wird außerdem mit der unabhängigen Referenz `Sauce` verglichen.
+
+### Ergebnis der nativen Prüfung
+
+Alle 72 Schüsselinhalte stimmen. Die historische Ausgabe überschreibt die Reihenfolge von Tropfen 46 in allen zwölf Runden. 62 der 72 Kennungen stehen dadurch an der falschen Position. [Prüfbericht der Stufe 22](audit_evidence/STAGE22_DISCOVERY11_20261213.md).
