@@ -6,6 +6,8 @@ on:
     # Stage 1 bootstrap (which includes the accepted Foundation H45 path) out
     # of those pushes; any mixed QA + production/source change still runs it.
     paths-ignore:
+      - 'qa/cursor-stage1/**'
+      - '.github/workflows/stage1-cursor-memo-qa.yml'
       - '.github/workflows/stage1-systemverilog.yml'
       - '.github/workflows/stage1-generalized-native-qa.yml'
       - 'scripts/stage1_multivector_full_oracle.js'
