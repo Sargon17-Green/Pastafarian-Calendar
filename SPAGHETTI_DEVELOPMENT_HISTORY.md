@@ -225,3 +225,15 @@ Für das Paar aus zweimal dem Gründungstag werden die 138 Ergebnisse des aktive
 ### Ergebnis der nativen Prüfung
 
 Alle 138 Zugriffe stimmten mit der Referenz überein. Die acht Grenzwerte und 276 weiteren Zugriffe bestanden bei unveränderten Eingaben. Der alte Weg zeigte weiterhin die elf Indexfehler. [Prüfbericht der Stufe 13](audit_evidence/STAGE13_PATCH06_20261213.md).
+
+## Stufe 14 — DISCOVERY 07
+
+### Was zunächst angenommen wurde
+
+Der alte Leser `LegacyGrindRow` interpretiert den übergebenen Index als Abstand zur ersten Datenzeile. Die elf gespeicherten Zeilen sind vollständig. Der Aufrufer `OneVisibleDrop` übergibt die Mahlgangnummern 1 bis 11. Der APL-Indexursprung bleibt eins.
+
+### Was untersucht wird
+
+Index 0 soll die erste Datenzeile ergeben. Für die Mahlgänge 1 bis 10 ist jeweils die Folgezeile zu erwarten. Beim elften Zugriff würde der Leser die fehlende zwölfte Zeile anfordern.
+
+Für das Tagespaar aus zweimal dem Gründungstag prüft die zweite Probe die tatsächlichen Rückgriffe, den Anfangswert und die ersten zehn produktiven Rechenschritte gegen eine unabhängige Rechnung aus den verschobenen Referenzzeilen. Danach vergleicht sie Ergebniscode und Fehlertyp der unmittelbaren Indizierung von Zeile 12 mit dem elften Einzelschritt und dem vollständigen Aufruf von `OneVisibleDrop`.
