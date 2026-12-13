@@ -18,6 +18,15 @@
   :EndIf
 ∇
 
+⍝ Nur die getrennte historische Probe ruft die alte Küche direkt auf.
+∇ i Stage18LegacyRegression daten;ist;soll
+  ist←i LegacyPours daten
+  soll←i Stage18ReferencePours daten
+  :If ~ist≡soll
+      ⎕ERROR 'DISCOVERY09_EINSCHENKEN_DIVERGENZ'
+  :EndIf
+∇
+
 ⍝ Jede Zeile enthält sechs Kennungen, sechs tatsächlich ausgegebene und sechs geforderte Mengen.
 ⍝ Jeder Versuch beginnt mit denselben sechs Anfangsschüsseln und der ersten Steinzeile.
 ∇ z←Stage18PourProbe;grund;werte;fest;schalen;steine;treffer;fehler;leer;ganz;rot;d;wert;ordnung;daten;kopie;ist;soll;quadrat;alt;vorgabe;j;ec
@@ -43,7 +52,7 @@
       AssertEqual (⊂BowlOrderFromDrop wert) (⊂ordnung) (⊂'Die Anordnung stammt aus dem geprüften Produktionsweg')
       daten←(⊂wert),(⊂steine),(⊂schalen),(⊂ordnung)
       kopie←(⊂wert),(⊂steine[⍳46;]),(⊂schalen[⍳6]),(⊂ordnung[⍳6])
-      ist←1 MonsterPours daten
+      ist←1 LegacyPours daten
       soll←1 Stage18ReferencePours daten
       AssertEqual (⊂,6) (⊂⍴ist) (⊂'Der alte Weg gibt genau sechs Mengen aus')
       AssertEqual (⊂,6) (⊂⍴soll) (⊂'Die Referenz gibt genau sechs Mengen aus')
@@ -65,13 +74,15 @@
           leer[j]←leer[j]+1
       :EndFor
       :If ist≡soll
-          1 Stage18PourRegression daten
+          1 Stage18LegacyRegression daten
           ganz←ganz+1
       :Else
-          ec←⎕EC '1 Stage18PourRegression daten'
+          ec←⎕EC '1 Stage18LegacyRegression daten'
           AssertEqual (⊂0) (⊂ec[1]) (⊂'Die nachgewiesene Abweichung lässt die Gleichheitsprüfung scheitern')
           rot←rot+1
       :EndIf
+      ⍝ Die unveränderte Gleichheitsprüfung läuft jetzt für alle Anordnungen ohne Fehlerfang.
+      1 Stage18PourRegression daten
       ⍝ NARS meldete an der verschachtelten Gesamtprüfung LIMIT ERROR. Alle Felder einzeln mitsamt ihrer Form prüfen.
       AssertEqual (⊂,4) (⊂⍴daten) (⊂'Die Eingabe bleibt ein Vektor mit vier Feldern')
       AssertEqual (⊂⍴kopie) (⊂⍴daten) (⊂'Die Form entspricht der Sicherung')
@@ -93,5 +104,5 @@
   RunStage17Tests
   befund←Stage18PourProbe
   AssertEqual (⊂720 18) (⊂⍴befund) (⊂'Alle Anordnungen und beide Mengenfolgen liegen vollständig vor')
-  ⎕←'DISCOVERY09: 360 TREFFER, 1800 ABWEICHUNGEN UND 2160 LEERE POSITIONEN'
+  ⎕←'DISCOVERY09: ALTWEG BELEGT UND ALLE 720 AKTIVEN VERGLEICHE BESTANDEN'
 ∇
