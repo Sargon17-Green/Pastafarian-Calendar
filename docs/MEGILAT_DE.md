@@ -2,7 +2,7 @@
 
 Diese Dokumentation enthält die vollständige deutsche Übersetzung der hebräischen Schriftrolle. Sie ist in fünf aufeinanderfolgende Teile gegliedert. Die Teile sind gemeinsam zu lesen; keiner von ihnen ersetzt einen anderen.
 
-**Hebräische Ausgangsquelle:** [מגילת העיתים – Originalfassung](https://the-scroll-of-the-appointed-times.blogspot.com/2026/08/Megilat-HaItim.html)
+**Hebräische Ausgangsquelle:** [Hebräische Originalfassung](https://the-scroll-of-the-appointed-times.blogspot.com/2026/08/Megilat-HaItim.html)
 
 ## Aufbau
 
@@ -16,22 +16,22 @@ Diese Dokumentation enthält die vollständige deutsche Übersetzung der hebräi
 
 Die folgenden deutschen Bezeichnungen werden in allen fünf Teilen einheitlich verwendet:
 
-| Hebräischer Begriff | Deutsche Bezeichnung |
+| Deutscher Fachbegriff | Bedeutung im Text |
 |---|---|
-| יום המעשה | Handlungstag |
-| היום הנשאל | Abfragetag |
-| מניין המעשה | Handlungszählwert |
-| מניין הנשאל | Abfragezählwert |
-| מניין המרחק | Distanzzählwert |
-| מניין החיבור | Verbindungszählwert |
-| מניין הדרך | Wegzählwert |
-| המניין הגדול | Großer Zählwert |
-| השארית השמורה | gespeicherter Rest |
-| השארית הרגילה | gewöhnlicher Rest |
-| טיפה | Tropfen |
-| קערה | Schüssel |
-| קציצה | Kotelett |
-| שזירה | Verflechtung |
+| Handlungstag | Tag, an dem die Rechnung ausgeführt wird |
+| Abfragetag | Tag, dessen Kalenderbezeichnung ermittelt wird |
+| Handlungszählwert | Zählwert des Handlungstags |
+| Abfragezählwert | Zählwert des Abfragetags |
+| Distanzzählwert | Zählwert des Abstands zwischen beiden Tagen, einschließlich der festgelegten Eins |
+| Verbindungszählwert | Summe aus Handlungszählwert und Abfragezählwert |
+| Wegzählwert | Kennzahl für die zeitliche Richtung zwischen den beiden Tagen |
+| Großer Zählwert | feste obere Grenze der Zählung |
+| gespeicherter Rest | Rest nach der besonderen Regel der Soßenrechnung |
+| gewöhnlicher Rest | gewöhnlicher Divisionsrest |
+| Tropfen | eine der sechsundvierzig sichtbaren Recheneinheiten oder einer der verborgenen Tropfen |
+| Schüssel | eine der sechs Rechenschüsseln |
+| Kotelett | ein Abschnitt innerhalb eines Jahres |
+| Verflechtung | geordnete Verteilung der Monatstage über das Jahr |
 
 ## Prüf- und Erhaltungsstand
 
