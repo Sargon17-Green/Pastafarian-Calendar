@@ -1,6 +1,6 @@
--- Stage 2 Slice 11: production gate-gap primitive, no cache or reference.
+-- கட்டம் 2, பகுதி 11. நினைவகமோ ஒப்புநிலையோ இல்லாத முதன்மை வாயில் இடைவெளிக் கணக்கு.
 -- தமிழ்: வருட வாயில் இடைவெளிகள்.
--- Signed displacement is an integral nonzero index displacement.
+-- திசையுள்ள குறியீட்டு இடப்பெயர்ச்சி பூச்சியமற்ற முழு எண்.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.gate_gap_signed(p_offset numeric)
 RETURNS numeric LANGUAGE SQL STABLE STRICT AS $sql$
  SELECT 41::numeric + pastafari_sql_tamil.choose_rank(

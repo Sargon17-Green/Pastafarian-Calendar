@@ -1,6 +1,6 @@
--- SQL+தமிழ் Stage 2 Slice21: bounded month-length composition.
--- Production-only exact integer/numeric arithmetic; no reference schema or mutable cache.
--- The DP table is populated exactly once per invocation.
+-- SQL+தமிழ் கட்டம் 2, பகுதி 21. வரம்புள்ள மாத நீளப் பிரிப்பு.
+-- முதன்மை வழியில் துல்லிய முழு எண் கணக்கு. ஒப்புநிலைப் பெயர்வெளி அல்லது மாற்றத்தக்க நினைவகம் இல்லை.
+-- ஒவ்வொரு அழைப்பிலும் கணக்கு அட்டவணையை ஒரே முறை நிரப்புகிறோம்.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.month_lengths_ranked(
   p_total integer,
   p_slots integer,
@@ -31,7 +31,7 @@ BEGIN
   END IF;
   width := p_total + 1;
   counts := array_fill(0::numeric, ARRAY[(p_slots+1)*width]);
-  -- Flattened row-major C[n,t]: counts[n*width+t+1].
+  -- வரிசை முதலில் அமையும் தட்டையான C[n,t] அணியில் இடம் counts[n*width+t+1].
   counts[1] := 1;
   FOR n IN 1..p_slots LOOP
     window_count := 0;

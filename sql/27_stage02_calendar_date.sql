@@ -1,7 +1,7 @@
--- SQL+தமிழ் Stage2 Slice25: production calendar-date resolution.
--- Uses only accepted production primitives (Slices 1..24); no test-schema calls,
--- mutable caches, persistent writes, dynamic SQL, or normative function reuse.
--- The type is intentionally distinct from legacy calendar_result (numeric IDs).
+-- SQL+தமிழ் கட்டம் 2, பகுதி 25. முதன்மை நாள்காட்டி விடை.
+-- ஏற்ற 1..24 பகுதிகளின் முதன்மைச் செயற்கூறுகள் மட்டுமே. சோதனைப் பெயர்வெளி அழைப்பு,
+-- மாற்றத்தக்க நினைவகம், நிலையான எழுத்து, இயங்குநிலை SQL உரை, ஒப்புநிலைச் செயற்கூறு மறுபயன்பாடு இல்லை.
+-- பழைய calendar_result எண் அடையாளங்களைக் கொண்டது. இங்குள்ள வகை திட்டமிட்டுத் தனியாக உள்ளது.
 CREATE TYPE pastafari_sql_tamil.calendar_result_text AS (
     year_number numeric,
     cutlet_name text,
@@ -41,7 +41,7 @@ DECLARE
     v_cutlet_name text;
     v_month_name text;
 BEGIN
-    -- Keep the accepted selector's integer and 60,000-day input domain.
+    -- ஏற்றுக்கொண்ட தேர்வியின் முழு எண் மற்றும் 60000 நாள் உள்ளீட்டு வரம்பைக் காக்கிறோம்.
     IF p_calculation_day <> trunc(p_calculation_day)
        OR p_target_day <> trunc(p_target_day)
        OR abs(p_target_day-p_calculation_day)>60000 THEN
@@ -92,9 +92,9 @@ BEGIN
         RETURN NULL;
     END IF;
 
-    -- A single forward accumulation over gate gaps, starting from the
-    -- selected year's known open gate. This is not the reference SQL's
-    -- repeated gate_day(prefix) evaluation at every cutlet boundary.
+    -- தேர்ந்த ஆண்டின் திறப்பு வாயிலிலிருந்து இடைவெளிகளை முன்னோக்கி ஒரே முறை கூட்டுகிறோம்.
+    -- ஒவ்வொரு துண்டு எல்லையிலும் ஒப்புநிலை SQL கணக்கிடும்
+    -- gate_day(prefix) மதிப்பை இங்கு மீண்டும் கணக்கிடுவதில்லை.
     v_index := (v_year).open_gate_index;
     v_day := (v_year).open_gate_day;
     FOR v_cutlet_idx IN 1..v_cutlet_count LOOP
@@ -120,7 +120,7 @@ BEGIN
         RETURN NULL;
     END IF;
 
-    -- A second, independent left-to-right ordinal scan over the weaving.
+    -- நெசவின் இடமிருந்து வலமாக இரண்டாவது தனித்த வரிசை எண் தேடல்.
     v_month_position := (p_target_day-(v_year).open_gate_day)::integer;
     IF v_month_position<1 OR v_month_position>cardinality(v_month_weaving) THEN
         RETURN NULL;

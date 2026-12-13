@@ -1,6 +1,6 @@
--- SQL+தமிழ் Stage 2 Slice 18: exact lexicographic cutlet-partition selector.
+-- SQL+தமிழ் கட்டம் 2, பகுதி 18. அகரவரிசைத் தரத்தில் துல்லிய துண்டுப் பிரிப்புத் தேர்வு.
 -- தமிழ்: தனித்தனி துண்டுகளின் வரிசையை முழு எண் DP மூலம் தேர்வு செய்.
--- Production only; never load test-schema objects or persisted mutable state.
+-- முதன்மை வழி சோதனைப் பொருள்களையோ நிலையாகச் சேமித்த மாற்றத்தக்க நிலையையோ ஏற்றாது.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.choose_cutlet_partition(
  p_calculation_day numeric,
  p_sauce pastafari_sql_tamil.sauce_result,
@@ -36,7 +36,7 @@ DECLARE
  hit_now boolean;
  parts integer[] := ARRAY[]::integer[];
 BEGIN
- -- Validate every composite field before any arithmetic or large allocation.
+ -- எந்தக் கணக்குக்கும் பெரிய நினைவக ஒதுக்கீட்டுக்கும் முன் கூட்டுவகையின் ஒவ்வொரு புலத்தையும் சரிபார்க்கிறோம்.
  IF (p_year).year_number IS NULL OR
     (p_year).open_gate_index IS NULL OR
     (p_year).close_gate_index IS NULL OR
@@ -60,7 +60,7 @@ BEGIN
  selected_k := pastafari_sql_tamil.choose_cutlet_count(p_sauce,p_year);
  IF selected_k IS NULL OR p_k <> selected_k THEN RETURN NULL; END IF;
  g := g_numeric::integer;
- -- Explicit bounded-memory failure: NUMERIC DP cells, not a random g<=320 rule.
+ -- நினைவக மறுப்பு NUMERIC கணக்குக் கலங்களின் எண்ணிக்கையைச் சார்ந்தது. தன்னிச்சையான g<=320 வரம்பில்லை.
  cells := (p_k::numeric+1)*(g_numeric+1);
  IF cells > 1000000 THEN RETURN NULL; END IF;
  width := g+1;
@@ -72,8 +72,8 @@ BEGIN
  END IF;
  hit_count := array_fill(0::numeric,ARRAY[cells::integer]);
  pending_count := array_fill(0::numeric,ARRAY[cells::integer]);
- -- Row major DP, t parts / n remaining units; index=t*width+n+1.
- -- hit: boundary already met; pending: must still hit exact internal cut.
+ -- வரிசை முதலில். t பகுதிகள், n மீதமுள்ள அலகுகள். index=t*width+n+1.
+ -- hit நிலையில் எல்லை எட்டப்பட்டது. pending நிலையில் குறிப்பிட்ட உள் எல்லையை இன்னும் எட்ட வேண்டும்.
  hit_count[1] := 1;
  FOR t IN 1..p_k LOOP
    FOR n IN t..g LOOP

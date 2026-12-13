@@ -1,13 +1,13 @@
--- Stage 2 Slice 8: production composition of all bowl rounds and all twelve post-stir rounds.
+-- கட்டம் 2, பகுதி 8. எல்லாக் கிண்ணச் சுற்றுகளையும் பன்னிரண்டு இறுதிக் கலக்கங்களையும் இணைக்கிறோம்.
 -- தமிழ்: 46 கிண்ணச் சுற்றுகளும் பின்னர் 12 கலக்குச் சுற்றுகளும்.
--- Requires 03..09 in order. Does not load or call the normative/test schema.
+-- 03..09 வரிசைப்படி தேவை. ஒப்புநிலை அல்லது சோதனைப் பெயர்வெளியை ஏற்றவோ அழைக்கவோ செய்வதில்லை.
 CREATE TYPE pastafari_sql_tamil.sauce_result AS (
     bowls numeric[],
     order_at_drop_46 integer[]
 );
 
--- This intentionally validates the externally callable starting state.
--- Do not silently accept an improperly indexed or out-of-SAVE-range array.
+-- வெளியிலிருந்து அழைக்கக்கூடிய தொடக்க நிலையை இங்கு சரிபார்க்கிறோம்.
+-- தவறான குறியீடோ SAVE வீச்சுக்கு வெளியிலுள்ள மதிப்போ கொண்ட அணியை ஏற்கக் கூடாது.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.post_stir_chain(p_bowls numeric[])
 RETURNS numeric[] LANGUAGE SQL IMMUTABLE STRICT AS $$
     WITH RECURSIVE chain(stir, bowls) AS (
@@ -28,8 +28,8 @@ RETURNS numeric[] LANGUAGE SQL IMMUTABLE STRICT AS $$
     SELECT bowls FROM chain WHERE stir = 12
 $$;
 
--- The last 46-drop permutation is retained independently of the 12 subsequent
--- stirs.  The bowl vector, however, is the state AFTER all twelve stirs.
+-- 46வது சொட்டின் வரிசைமாற்றத்தைப் பின்வரும் பன்னிரண்டு கலக்கங்களிலிருந்து தனியே சேமிக்கிறோம்.
+-- கிண்ண அணியில் பன்னிரண்டு கலக்கங்களும் முடிந்தபிறகான நிலை இருக்கும்.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.sauce(
     p_calculation_day numeric, p_target_day numeric
 )

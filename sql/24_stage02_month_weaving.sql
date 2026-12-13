@@ -1,6 +1,6 @@
--- SQL+தமிழ் Stage 2 Slice22: exact, stateless month weaving.
--- The mathematical factorization is documented in SLICE_22_MONTH_WEAVING_FEASIBILITY_20261105.md.
--- No reference-schema call, recursive SQL function calls, or persistent/temporary tables.
+-- SQL+தமிழ் கட்டம் 2, பகுதி 22. முந்தைய நிலையைச் சாராத துல்லிய மாத நெசவு.
+-- கணிதக் காரணிப்பிரிப்பு விளக்கம் SLICE_22_MONTH_WEAVING_FEASIBILITY_20261105.md இல் உள்ளது.
+-- ஒப்புநிலைப் பெயர்வெளி அழைப்போ தன்னையே அழைக்கும் SQL செயற்கூறோ நிலையான அல்லது தற்காலிக அட்டவணையோ இல்லை.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.month_weaving_ranked(
     p_lengths integer[],
     p_stream pastafari_sql_tamil.answer_stream,
@@ -54,8 +54,8 @@ BEGIN
     remaining := p_lengths;
 
     -- F_k(T)=1; F_(a-1)(T)=SUM_(x=0)^T F_a(x+h-1) C(x+h-2,h-2).
-    -- Store each complete row by prepending it once to a flattened vector.
-    -- Array appends are per ROW (k times), never per DP cell.
+    -- முழு வரிசை ஒவ்வொன்றையும் தட்டையான அணியின் தொடக்கத்தில் ஒரே முறை சேர்க்கிறோம்.
+    -- வரிசை ஒன்றுக்கு ஒரு சேர்ப்பு என மொத்தம் k சேர்ப்புகள். ஒவ்வொரு கலத்திற்கும் தனிச் சேர்ப்பு இல்லை.
     FOR j IN 1..k LOOP
         tmax := tmax + remaining[j]-1;
         row_sizes := array_append(row_sizes,tmax+1);
@@ -96,7 +96,7 @@ BEGIN
         RETURN NULL;
     END IF;
 
-    -- F_a occupies [row_offsets[a+1], row_offsets[a+1]+row_sizes[a+1]-1].
+    -- F_a வின் இடங்கள் [row_offsets[a+1], row_offsets[a+1]+row_sizes[a+1]-1].
     FOR a IN 0..k LOOP
         row_offsets := array_append(row_offsets,offset_value);
         offset_value := offset_value+row_sizes[a+1];
@@ -106,9 +106,9 @@ BEGIN
     next_row := all_rows[row_offsets[2]:row_offsets[2]+row_sizes[2]-1];
 
     FOR a IN 1..d LOOP
-        -- Active symbols are exactly closed+1 ... opened.  S_j is
-        -- their inclusive prefix sum; candidate suffix ratios use the
-        -- product of S_(i-1)/(S_i-1) for i>j.
+        -- செயலிலுள்ள குறிகள் சரியாக closed+1 முதல் opened வரை. S_j என்பது
+        -- j உட்பட அவற்றின் தொடக்கக் கூட்டுத்தொகை. வேட்பாளர் பின்னொட்டு விகிதத்துக்கு
+        -- i>j இடங்களில் S_(i-1)/(S_i-1) மதிப்புகளின் பெருக்கலைப் பயன்படுத்துகிறோம்.
         prefix_sums := array_fill(0,ARRAY[k]);
         suffix_num := array_fill(1::numeric,ARRAY[k]);
         suffix_den := array_fill(1::numeric,ARRAY[k]);
@@ -125,7 +125,7 @@ BEGIN
 
         chosen := false;
         FOR j IN closed+1..opened LOOP
-            -- Only the earliest active symbol may be closed next.
+            -- செயலிலுள்ள குறிகளில் முதலில் வந்ததையே அடுத்து மூடலாம்.
             IF remaining[j]=1 AND j>closed+1 THEN CONTINUE; END IF;
             IF j=closed+1 THEN
                 numerator := active_factor*suffix_num[j];
@@ -154,8 +154,8 @@ BEGIN
         END LOOP;
 
         IF NOT chosen AND opened<k THEN
-            -- The sole admissible new symbol is opened+1. Its first
-            -- occurrence leaves h-1 indistinguishable active tokens.
+            -- புதிதாகச் சேர்க்கக்கூடிய ஒரே குறி opened+1. அதன் முதல் நிகழ்வுக்குப் பின்
+            -- ஒன்றிலிருந்து ஒன்றை வேறுபடுத்த முடியாத h-1 செயலிலுள்ள உறுப்புகள் எஞ்சும்.
             h := remaining[opened+1];
             binomial := 1;
             FOR z IN 1..h-2 LOOP

@@ -1,6 +1,6 @@
--- Stage 2 Slice 7: twelve post-stir rounds of six exact numeric bowls.
--- தமிழ்: கலக்கிய பிறகான பன்னிரண்டு சுற்றுகள்; production is reference-independent.
--- Preconditions: six one-based, integral SAVE values and stir index 1..12.
+-- கட்டம் 2, பகுதி 7. ஆறு துல்லிய எண் கிண்ணங்களுக்கான பன்னிரண்டு இறுதிக் கலக்கங்கள்.
+-- முதன்மைக் கணக்கு ஒப்புநிலையைச் சார்ந்ததல்ல.
+-- முன்நிபந்தனைகள் ஒன்றில் தொடங்கும் ஆறு முழு எண் SAVE மதிப்புகளும் 1..12 கலக்க எண்ணும்.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.post_stir_round(
     p_bowls numeric[], p_stir integer
 )

@@ -1,6 +1,6 @@
--- Stage 2, slice 5: six-bowl permutation and initial values.
--- Standalone production implementation; no reference or test schema dependency.
--- Ranks are one-based, 1..720; all arithmetic is exact integer/numeric.
+-- கட்டம் 2, பகுதி 5. ஆறு கிண்ணங்களின் வரிசைமாற்றமும் தொடக்க மதிப்புகளும்.
+-- ஒப்புநிலை அல்லது சோதனைப் பெயர்வெளியைச் சாராத முதன்மைச் செயலாக்கம்.
+-- தரவரிசை 1..720. எல்லாக் கணக்கும் துல்லிய முழு எண்களில் நடைபெறும்.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.bowl_factorial(p_n integer)
 RETURNS integer LANGUAGE SQL IMMUTABLE STRICT AS $$
     SELECT (ARRAY[1,1,2,6,24,120,720])[p_n+1]

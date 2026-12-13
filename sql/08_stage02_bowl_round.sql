@@ -1,16 +1,16 @@
--- Stage 2 slice 6: independent production bowl mixing for one of 46 stones.
+-- கட்டம் 2, பகுதி 6. 46 கற்களில் ஒன்றுக்கான தனித்த கிண்ணக் கலப்பு.
 -- தமிழ்: ஒவ்வொரு கிண்ணச் சுற்றும் துல்லியமான numeric முழு எண்களால் கணக்கிடப்படுகிறது.
--- Requires 03 (exact arithmetic), 04 (stone states), and 07 (permutations).
--- No reference schema, cache, floating point, or global mutable state.
+-- 03 துல்லியக் கணக்கு, 04 கல் நிலைகள், 07 வரிசைமாற்றங்கள் ஆகியவை தேவை.
+-- ஒப்புநிலைப் பெயர்வெளி, நினைவகம், மிதவை எண்கள், மாற்றத்தக்க பொது நிலை இல்லை.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.stir_stone_kind_by_position(p_position integer)
 RETURNS integer LANGUAGE SQL IMMUTABLE STRICT AS $$
     SELECT (ARRAY[1,2,3,4,5,1]::integer[])[p_position]
 $$;
 
--- A stone state depends only on the one-based round index. The previous body
--- called stone_value nine times per round; each call recursively rebuilt the
--- same stone_state(p_i). Materialize that state once and read its five fields.
--- This is a local exact-value reuse, not a persistent cache or shared state.
+-- கல் நிலை ஒன்றில் தொடங்கும் சுற்று எண்ணை மட்டுமே சார்ந்தது. பழைய வழியில்
+-- சுற்றுக்கு ஒன்பது முறை stone_value அழைத்தபோது ஒவ்வொரு முறையும்
+-- ஒரே stone_state(p_i) மீள்கட்டப்பட்டது. இங்கு ஒருமுறை கணக்கிட்டு ஐந்து புலங்களையும் வாசிக்கிறோம்.
+-- துல்லிய மதிப்பை இந்த அழைப்புக்குள் மட்டுமே மீண்டும் பயன்படுத்துகிறோம். பகிர்ந்த நிலை இல்லை.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.bowl_round(
     p_bowls numeric[], p_drop numeric, p_i integer
 )

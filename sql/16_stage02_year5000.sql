@@ -1,8 +1,8 @@
--- Stage 2 Slice 14: bounded year-5000 gate window and sauce-ranked selection.
+-- கட்டம் 2, பகுதி 14. ஆண்டு 5000க்கான வாயில் சாளரமும் சாற்றின் தரவரிசைத் தேர்வும்.
 -- தமிழ்: ஆண்டு 5000 வாயில் சாளரமும் சாஸ் தரவரிசைத் தேர்வும்.
--- Production only: no reference schema, mutable cache, or temporary table.
--- The finite day window is [p_calculation_day-5778, p_calculation_day+5778],
--- expanded by one sentinel gate on either side.
+-- முதன்மை வழியில் ஒப்புநிலைப் பெயர்வெளி, மாற்றத்தக்க நினைவகம், தற்காலிக அட்டவணை இல்லை.
+-- நாள் சாளரம் [p_calculation_day-5778, p_calculation_day+5778].
+-- இரு பக்கங்களிலும் தலா ஒரு காவல் வாயில் சேர்க்கப்படுகிறது.
 CREATE TYPE pastafari_sql_tamil.year_rec AS (
   year_number numeric,
   open_gate_index numeric,
@@ -11,10 +11,10 @@ CREATE TYPE pastafari_sql_tamil.year_rec AS (
   close_gate_day numeric
 );
 
--- Return consecutive gate days from the lower sentinel through the upper
--- sentinel. The min/max gap bounds prove the array length is 15..280.
--- Two bounded directional walks from the foundation avoid separate index scans
--- and repeated gate_day(index) recomputation for the lower sentinel.
+-- கீழ்க் காவல் வாயிலிலிருந்து மேல் காவல் வாயில் வரை அடுத்தடுத்த வாயில் நாள்களைத் தருகிறோம்.
+-- இடைவெளி வரம்புகளால் அணி நீளம் 15..280 என்று நிரூபிக்க முடியும்.
+-- அடித்தளத்திலிருந்து இரு திசைகளில் வரம்புடன் நடப்பதால் தனித்தனிக் குறியீட்டுத் தேடலும்
+-- கீழ்க் காவல் வாயிலுக்கான மீண்டும் மீண்டும் நிகழும் gate_day(index) கணக்கும் தவிர்க்கப்படுகின்றன.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.year5000_gate_window(p_calculation_day numeric)
 RETURNS TABLE(first_gate_index numeric, gate_days numeric[])
 LANGUAGE SQL STABLE STRICT AS $fast$
@@ -23,8 +23,8 @@ base AS MATERIALIZED (
   SELECT pastafari_sql_tamil.foundation_day() AS foundation,
          p_calculation_day-5778::numeric AS lower_day,
          p_calculation_day+5778::numeric AS upper_day
-  -- PostgreSQL NUMERIC special values compare equal to their truncation.
-  -- Reject them before either recursive gate walk; finite integer domain unchanged.
+  -- PostgreSQL NUMERIC வகையின் சிறப்பு மதிப்புகள் தமது trunc முடிவுக்குச் சமமானவை.
+  -- இரு வாயில் நடைகளுக்கும் முன்பே அவற்றை மறுக்கிறோம். முடிவுறு முழு எண் வரம்பு மாறாது.
   WHERE p_calculation_day NOT IN ('NaN'::numeric,'Infinity'::numeric,'-Infinity'::numeric)
     AND p_calculation_day=trunc(p_calculation_day)
 ),
@@ -62,8 +62,8 @@ WHERE g.gate_index BETWEEN e.lo AND e.hi
 HAVING count(*) BETWEEN 15 AND 280
 $fast$;
 
--- The selected pair is the candidate whose 1-based rank is drawn from the
--- same-day sauce, bowl 1, seal 10, over the exact candidate count.
+-- வேட்பாளர்களின் துல்லிய எண்ணிக்கைக்குள் ஒரே நாளுக்கான சாற்றிலிருந்து கிண்ணம் 1, முத்திரை 10 மூலம்
+-- ஒன்றில் தொடங்கும் தரவரிசையைப் பெறுகிறோம். அதற்குரிய இணையே தேர்வு.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.year5000(
   p_calculation_day numeric
 ) RETURNS pastafari_sql_tamil.year_rec

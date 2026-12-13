@@ -1,6 +1,6 @@
--- SQL+தமிழ் Stage 2 Slice 19: exact ordered selection without replacement.
+-- SQL+தமிழ் கட்டம் 2, பகுதி 19. தேர்ந்ததைத் திருப்பிச் சேர்க்காமல் வரிசைப்படித் துல்லியமாகத் தேர்கிறோம்.
 -- தமிழ்: 1..17 இலிருந்து வேறுபட்ட பெயர் அடையாளங்களைத் தேர்ந்தெடு.
--- Production-only, immutable, no reference schema, table or cache.
+-- மாறாத முதன்மை வழி. ஒப்புநிலைப் பெயர்வெளி, அட்டவணை, நினைவகம் இல்லை.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.cutlet_names_unrank(
  p_n integer, p_k integer, p_rank1 numeric
 ) RETURNS integer[] LANGUAGE plpgsql IMMUTABLE STRICT AS $fn$

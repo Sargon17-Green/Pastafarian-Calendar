@@ -1,7 +1,7 @@
--- Stage 2 Slice 10: bounded rank selection; SQL production only.
+-- கட்டம் 2, பகுதி 10. முதன்மை SQL வழியில் வரம்புள்ள தரவரிசைத் தேர்வு.
 -- தமிழ்: குறுகிய மற்றும் விரிந்த தரவரிசைத் தேர்வு.
--- Preconditions: positive integral n, valid answer stream.
--- Independent layout: validate, pack weighted base-M digits, and select a rank.
+-- n நேர்ம முழு எண்ணாகவும் விடைத் தொடர் செல்லுபடியாகவும் வேண்டும்.
+-- தனித்த வழியில் சரிபார்த்து, M அடிமான இலக்கங்களை இடமதிப்புடன் தொகுத்து, தரவரிசையைத் தேர்கிறோம்.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.choose_rank_short(
  p_stream pastafari_sql_tamil.answer_stream,p_n numeric
 ) RETURNS numeric LANGUAGE SQL IMMUTABLE STRICT AS $sql$

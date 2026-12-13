@@ -1,4 +1,4 @@
-"""Independent Python audit of the PATCH11 latch against the Stage22 normative trace."""
+"""கட்டம் 22 இன் நியமத் தடத்துடன் PATCH11 வரிசைப் பூட்டை ஒப்பிடும் தனித்த Python தணிக்கை."""
 import csv
 import json
 import sys

@@ -1,7 +1,7 @@
--- Slice 8: 18 independent golden elements + 3 bounds + 8 invalid inputs
--- + 2 full-sauce structural assertions + 3 production metadata = 34.
--- Golden final vectors from independent Python exact-integer/factoradic oracle.
--- Its single-round calculation was cross-checked against 24 existing golden elements.
+-- பகுதி 8. தனித்த 18 உறைந்த உறுப்புகள், 3 எல்லைகள், 8 தவறான உள்ளீடுகள்,
+-- 2 முழுச் சாற்று அமைப்புச் சோதனைகள், 3 முதன்மை விவரச் சோதனைகள் என மொத்தம் 34.
+-- இறுதி உறைந்த அணிகள் தனித்த Python முழு எண் மற்றும் காரணியடிமானக் கணக்கில் பெறப்பட்டவை.
+-- ஒற்றைச் சுற்று 24 முந்தைய உறைந்த உறுப்புகளுடன் ஒப்பிடப்பட்டது.
 BEGIN;
 CREATE TEMP TABLE stage02_sauce_native(
     test_name text PRIMARY KEY,

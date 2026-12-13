@@ -1,5 +1,5 @@
--- SQL+தமிழ் Stage2 Slice20: exact bounded month-count selection.
--- No reference/test schema, mutable tables or caches.
+-- SQL+தமிழ் கட்டம் 2, பகுதி 20. வரம்புக்குள் துல்லியமான மாத எண்ணிக்கைத் தேர்வு.
+-- ஒப்புநிலை அல்லது சோதனைப் பெயர்வெளி, மாற்றத்தக்க அட்டவணைகள், நினைவகங்கள் இல்லை.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.month_count_by_rank(
   p_days numeric, p_rank1 numeric
 ) RETURNS integer LANGUAGE plpgsql IMMUTABLE STRICT AS $fn$

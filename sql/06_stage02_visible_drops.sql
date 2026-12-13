@@ -1,6 +1,6 @@
--- Stage 2 slice 4: visible 46-drop chain. Production-only PostgreSQL SQL.
--- Dependencies: exact work counts, immutable 46 stone states, seven hidden drops.
--- 11 ordered SAVE grinds per visible drop; no reference/test schema.
+-- கட்டம் 2, பகுதி 4. PostgreSQL SQL முதன்மை வழியில் 46 வெளிப்படைச் சொட்டுகளின் தொடர்.
+-- துல்லிய வேலை எண்ணிக்கைகள், மாறாத 46 கல் நிலைகள், ஏழு மறைந்த சொட்டுகள் தேவை.
+-- வெளிப்படைச் சொட்டு ஒன்றுக்கு வரிசைப்படி 11 SAVE அரைப்புகள். சோதனைப் பெயர்வெளி இல்லை.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.visible_grind_kind(p_step integer)
 RETURNS integer LANGUAGE SQL IMMUTABLE STRICT AS $$
     SELECT (ARRAY[1,2,3,4,5,1,2,3,4,5,1])[p_step]
@@ -17,11 +17,11 @@ RETURNS integer LANGUAGE SQL IMMUTABLE STRICT AS $$
     END
 $$;
 
--- Prefix must contain precisely the i-1 prior visible drops.
--- Positions i-1, i-3 and i-7 <= 0 are resolved through hidden drops.
--- Every stone term in this function uses the same p_i. Materialize that exact
--- stone state once instead of rebuilding its recursive 46-step prefix for each
--- of the five seed terms and eleven grind terms. No persistent cache is used.
+-- முன்னொட்டில் முந்தைய i-1 வெளிப்படைச் சொட்டுகள் மட்டுமே இருக்க வேண்டும்.
+-- i-1, i-3, i-7 ஆகிய இடங்களில் பூச்சியம் அல்லது எதிர்மமானவற்றுக்கு மறைந்த சொட்டுகளை எடுக்கிறோம்.
+-- இச்செயற்கூறில் எல்லாக் கல் உறுப்புகளுக்கும் ஒரே p_i. அந்தக் கல் நிலையை ஒருமுறை கணக்கிடுகிறோம்.
+-- ஐந்து விதை உறுப்புகளுக்கும் பதினொரு அரைப்பு உறுப்புகளுக்கும் தனித்தனியாக
+-- 46 படிகளின் முன்னொட்டை மீள்கட்டுவதில்லை. நிலையான நினைவகம் இல்லை.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.one_visible_drop(
     p_i integer,p_counts pastafari_sql_tamil.work_counts,p_prefix numeric[]
 )

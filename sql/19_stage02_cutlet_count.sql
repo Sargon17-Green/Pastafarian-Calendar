@@ -1,6 +1,6 @@
--- SQL+தமிழ் Stage 2 Slice 17: pure cutlet count selected from year and sauce.
+-- SQL+தமிழ் கட்டம் 2, பகுதி 17. ஆண்டையும் சாற்றையும் கொண்டு துண்டுகளின் எண்ணிக்கையைத் தேர்கிறோம்.
 -- தமிழ்: ஆண்டிற்கான கட்லெட் எண்ணிக்கை; முழுத் தேதி அல்ல.
--- Production-only exact NUMERIC arithmetic; no test schema, tables or cache.
+-- முதன்மை வழியில் துல்லிய NUMERIC கணக்கு. சோதனைப் பெயர்வெளி, அட்டவணை, நினைவகம் இல்லை.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.choose_cutlet_count(
   p_sauce pastafari_sql_tamil.sauce_result,
   p_year pastafari_sql_tamil.year_rec

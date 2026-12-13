@@ -1,5 +1,5 @@
--- Stage 2 production slice 2: 46 exact, independently computed stone states.
--- No normative/test schema and no mutable cache. All arithmetic is numeric.
+-- கட்டம் 2, பகுதி 2. தனியாகக் கணக்கிட்ட 46 துல்லியமான கல் நிலைகள்.
+-- ஒப்புநிலை, சோதனைப் பெயர்வெளி, மாற்றத்தக்க நினைவகம் இல்லை. எல்லாக் கணக்கும் numeric வகையில்.
 CREATE TYPE pastafari_sql_tamil.stone5 AS (
     wheat numeric,
     barley numeric,
@@ -8,7 +8,7 @@ CREATE TYPE pastafari_sql_tamil.stone5 AS (
     red numeric
 );
 
--- Invalid indices have no row; the only defined positions are 1..46.
+-- 1..46 இடங்கள் மட்டுமே வரையறுக்கப்பட்டவை. தவறான குறியீட்டுக்கு வரி இல்லை.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.stone_state(p_index integer)
 RETURNS pastafari_sql_tamil.stone5
 LANGUAGE SQL IMMUTABLE STRICT AS $$
@@ -28,7 +28,7 @@ LANGUAGE SQL IMMUTABLE STRICT AS $$
     FROM states WHERE i=p_index
 $$;
 
--- Exactly five one-based stone kinds; others resolve to NULL.
+-- ஒன்றில் தொடங்கும் ஐந்து கல் வகைகள் மட்டுமே உண்டு. பிறவற்றுக்கு NULL.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.stone_value(p_index integer,p_kind integer)
 RETURNS numeric
 LANGUAGE SQL IMMUTABLE STRICT AS $$

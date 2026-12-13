@@ -1,6 +1,6 @@
--- Stage 2 Slice 9: production answer stream after the sauce.
+-- கட்டம் 2, பகுதி 9. சாறு தயாரித்த பின் முதன்மை வழியின் விடைத் தொடர்.
 -- தமிழ்: ஆறு கிண்ணங்களுக்கான கேள்வி மற்றும் பதில் தொடர்.
--- Depends on sql/03..10; no reference/test schema is loaded or invoked.
+-- sql/03..10 தேவை. ஒப்புநிலை அல்லது சோதனைப் பெயர்வெளி ஏற்றப்படவோ அழைக்கப்படவோ இல்லை.
 CREATE TYPE pastafari_sql_tamil.answer_stream AS (
   first_value numeric,
   direction_step integer

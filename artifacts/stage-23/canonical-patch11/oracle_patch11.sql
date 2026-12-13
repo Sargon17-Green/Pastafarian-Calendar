@@ -1,4 +1,4 @@
--- Independent latch expectation: derive from Stage22's normative reference trace.
+-- தனித்த எதிர்பார்ப்பை கட்டம் 22 இன் நியமத் தடத்திலிருந்து பெறுகிறோம்.
 CREATE TEMP TABLE patch11_expected AS
 SELECT d.case_id,
        (SELECT jsonb_agg(item||jsonb_build_object(

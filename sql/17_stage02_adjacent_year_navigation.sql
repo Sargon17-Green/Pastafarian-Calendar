@@ -1,9 +1,9 @@
--- Stage 2 Slice 15: bounded adjacent-year navigation.
+-- கட்டம் 2, பகுதி 15. வரம்புள்ள அண்டை ஆண்டு நடை.
 -- தமிழ்: அடுத்த மற்றும் முந்தைய ஆண்டுகளுக்கான எல்லைக்குட்பட்ட நகர்வு.
--- Each transition starts at the known boundary and walks only one 5,778-day
--- side-window. It stops at the first gate at/over the far boundary plus one
--- sentinel gate. The proven 42..963 gate-gap bounds cap this at 139 steps.
--- Production only: no cache, mutable table, dynamic SQL, or reference schema.
+-- அறிந்த எல்லையிலிருந்து ஒருபுறம் மட்டும் 5778 நாள் சாளரத்தில் நடக்கிறோம்.
+-- தொலை எல்லையை அடையும் அல்லது கடக்கும் முதல் வாயிலுக்குப் பிறகு ஒரு காவல் வாயிலுடன் நிற்கிறோம்.
+-- இடைவெளி 42..963 என்பதால் அதிகபட்சம் 139 படிகள்.
+-- முதன்மை வழியில் நினைவகம், மாற்றத்தக்க அட்டவணை, இயங்குநிலை SQL உரை, ஒப்புநிலைப் பெயர்வெளி இல்லை.
 
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.next_year(
   p_calculation_day numeric,

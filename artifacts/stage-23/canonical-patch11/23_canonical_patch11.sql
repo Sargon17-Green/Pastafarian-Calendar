@@ -1,5 +1,5 @@
--- PATCH11: latch the DROP46 order once, before the 12 post-stirs.
--- The general memory continues to be overwritten; latch is a separate immutable state.
+-- PATCH11 இல் பன்னிரண்டு இறுதிக் கலக்கங்களுக்கு முன்பே 46வது சொட்டின் வரிசையை ஒருமுறை பூட்டுகிறோம்.
+-- பொதுவான நினைவகம் தொடர்ந்து மாறுகிறது. பூட்டிய நிலை தனியாக மாறாமல் இருக்கும்.
 CREATE FUNCTION pastafari_sql_tamil.legacy_order_memory_latch_patch11(p_initial numeric[],p_drops numeric[])
 RETURNS TABLE(trace jsonb,order_at_46_latch integer[],queried_order integer[],final_bowls numeric[])
 LANGUAGE SQL IMMUTABLE STRICT AS $$

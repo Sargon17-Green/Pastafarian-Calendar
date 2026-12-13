@@ -1,4 +1,4 @@
--- Eight actual year/day records verified in PG17 preflight run 42390557293.
+-- PostgreSQL 17 முன்னோட்ட இயக்கம் 42390557293 இல் சரிபார்த்த எட்டு உண்மை ஆண்டு மற்றும் நாள் பதிவுகள்.
 CREATE TEMP TABLE slice24_cases(id text PRIMARY KEY,d numeric,y pastafari_sql_tamil.year_rec);
 INSERT INTO slice24_cases VALUES
 ('anchor',-15055671,ROW(5000,-4,4,-15057703,-15053459)::pastafari_sql_tamil.year_rec),

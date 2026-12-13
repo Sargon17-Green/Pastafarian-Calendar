@@ -1,5 +1,5 @@
--- SQL+தமிழ் Stage 2 Slice24: independent production year-structure composition.
--- Uses only previously accepted production constituent selectors, in dependency order.
+-- SQL+தமிழ் கட்டம் 2, பகுதி 24. ஆண்டு அமைப்பின் தனித்த முதன்மை ஒருங்கிணைப்பு.
+-- ஏற்கெனவே ஏற்ற முதன்மைத் தேர்விகளை மட்டுமே அவற்றின் சார்பு வரிசையில் பயன்படுத்துகிறோம்.
 CREATE TYPE pastafari_sql_tamil.year_structure AS (
     year_data pastafari_sql_tamil.year_rec,
     cutlet_count integer,

@@ -1,8 +1,8 @@
--- SQL+தமிழ் Stage 2 Slice 16: finite target-year traversal.
+-- SQL+தமிழ் கட்டம் 2, பகுதி 16. வரம்புள்ள இலக்கு ஆண்டு நடை.
 -- தமிழ்: குறிக்கப்பட்ட நாளுக்கான ஆண்டை எல்லைக்குள் கண்டறி.
--- Supports exact integer days within 60000 days of calculation; outside
--- this domain the explicitly unsupported result is SQL NULL.
--- No reference/test-schema dependencies, cache, dynamic SQL, or state.
+-- கணக்கீட்டு நாளிலிருந்து 60000 நாள்களுக்குள் உள்ள முழு எண் நாள்களை ஏற்கிறோம்.
+-- இந்த வரம்புக்கு வெளியே ஆதரவு இல்லை. விளைவு SQL NULL.
+-- சோதனை அல்லது ஒப்புநிலை சார்பு, நினைவகம், இயங்குநிலை SQL உரை, சேமித்த நிலை இல்லை.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.find_target_year(
   p_calculation_day numeric,
   p_target_day numeric

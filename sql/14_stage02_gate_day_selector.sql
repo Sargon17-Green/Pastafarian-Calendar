@@ -1,8 +1,8 @@
--- Stage 2 Slice 12: gate-day projection and index selector.
+-- கட்டம் 2, பகுதி 12. வாயில் நாள் கணக்கும் குறியீட்டுத் தேர்வும்.
 -- தமிழ்: எல்லை நாள் மற்றும் குறியீட்டு தேர்வு.
--- Pure PostgreSQL numeric SQL. No mutable cache, reference schema or dynamic SQL.
--- Domain: integral gate index / integral day. The exhaustive selector is
--- intentionally unbounded; its cost grows with the number of crossed gates.
+-- PostgreSQL numeric மட்டுமே. மாற்றத்தக்க நினைவகமோ ஒப்புநிலைப் பெயர்வெளியோ இயங்குநிலை SQL உரையோ இல்லை.
+-- வாயில் குறியீடும் நாளும் முழு எண்கள். முழுமையாகத் தேடும் தேர்விக்கு
+-- நிர்ணயிக்கப்பட்ட உச்சவரம்பில்லை. கடக்கும் வாயில்களின் எண்ணிக்கையுடன் கணக்குச் செலவு வளரும்.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.gate_day(p_index numeric)
 RETURNS numeric LANGUAGE SQL STABLE STRICT AS $sql$
   SELECT pastafari_sql_tamil.foundation_day() +
@@ -18,14 +18,14 @@ RETURNS numeric LANGUAGE SQL STABLE STRICT AS $sql$
   WHERE p_index=trunc(p_index)
 $sql$;
 
--- A single forward/backward walk from the foundation finds the lower index.
--- The walk stops at the first crossing, without persistent state.
+-- அடித்தளத்திலிருந்து ஒருமுறை முன்னோக்கியோ பின்னோக்கியோ நடந்து கீழ்க் குறியீட்டைக் காண்கிறோம்.
+-- முதலில் எல்லையைக் கடக்கும்போது நடை நிற்கும். நிலையான சேமிப்பு இல்லை.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.gate_index_at_or_before(p_day numeric)
 RETURNS numeric LANGUAGE SQL STABLE STRICT AS $sql$
  WITH RECURSIVE base AS MATERIALIZED (
    SELECT pastafari_sql_tamil.foundation_day() AS foundation
-   -- PostgreSQL NUMERIC-இல் NaN மற்றும் ±Infinity truncation-க்கு சமமாக இருக்கலாம்.
-   -- recursive walk-க்கு முன்பே அவற்றை நிராகரிக்கவும்; finite integer உள்ளீடுகள் மாறாது.
+   -- PostgreSQL NUMERIC வகையில் NaN மற்றும் ±Infinity மதிப்புகள் தமது trunc முடிவுக்குச் சமமாகலாம்.
+   -- மீள்நடைக்கு முன்பே அவற்றை மறுக்கிறோம். முடிவுறு முழு எண் உள்ளீடுகள் மாறாது.
    WHERE p_day NOT IN ('NaN'::numeric,'Infinity'::numeric,'-Infinity'::numeric)
      AND p_day=trunc(p_day)
  ), walk(gate_index,gate_day) AS (

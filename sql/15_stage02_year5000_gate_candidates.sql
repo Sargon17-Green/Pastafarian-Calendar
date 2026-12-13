@@ -1,10 +1,10 @@
--- Stage 2 Slice 13: bounded year-5000 candidate ordering over supplied gate days.
+-- கட்டம் 2, பகுதி 13. கொடுத்த வாயில் நாள்களில் ஆண்டு 5000க்கான வரம்புள்ள வேட்பாளர் வரிசை.
 -- தமிழ்: ஆண்டு 5000 வாயில்-இணை வேட்பாளர் வரிசை.
--- Internal intermediate rows only; not the final five calendar components.
--- Gate array is consecutive days from index p_first_index, starting at position 1.
--- Caller must obtain the broad year-5000 gate window separately; no cache or oracle.
--- Validation: integer day/index, 7..320 gate days, adjacent differences 42..963,
--- valid 1-based one-dimensional array. A bad input produces no rows.
+-- உள் இடைநிலை வரிகள் மட்டுமே. இறுதி ஐந்து கூறுகளும் இங்கே உருவாவதில்லை.
+-- அணியின் முதல் இடம் 1. p_first_index முதல் அடுத்தடுத்த வாயில் நாள்கள் அதில் உள்ளன.
+-- அழைப்பவர் ஆண்டு 5000க்கான அகன்ற சாளரத்தைத் தனியே பெற வேண்டும். நினைவகமோ ஒப்புநிலையோ இல்லை.
+-- நாளும் குறியீடும் முழு எண்கள். 7..320 வாயில் நாள்கள். அடுத்தடுத்த வேறுபாடுகள் 42..963.
+-- ஒன்றில் தொடங்கும் ஒருபரிமாண அணி தேவை. தவறான உள்ளீட்டுக்கு வரிகள் இல்லை.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.year5000_gate_pairs(
   p_day numeric, p_first_index numeric, p_gate_days numeric[]
 ) RETURNS TABLE (
@@ -42,8 +42,8 @@ SELECT candidate_rank,candidate_count,open_gate_index,close_gate_index,
 FROM numbered ORDER BY candidate_rank
 $sql$;
 
--- A 1-based rank is supplied explicitly. Generation of that rank from sauce
--- and the complete year-5000 window is an integration step, NOT claimed here.
+-- ஒன்றில் தொடங்கும் தரவரிசையை நேரடியாகப் பெறுகிறோம். சாற்றிலிருந்தும் ஆண்டு 5000க்கான
+-- முழுச் சாளரத்திலிருந்தும் தரவரிசை உருவாக்குவது பின்னர் நடைபெறும் ஒருங்கிணைப்புப் பணி.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.year5000_pick_gate_pair(
   p_day numeric, p_first_index numeric, p_gate_days numeric[], p_rank numeric
 ) RETURNS TABLE (

@@ -1,6 +1,6 @@
--- Stage 2, first production slice. No test/reference schema is loaded or called.
--- All values are exact integers represented by PostgreSQL numeric.
--- The five components of the final calendar are NOT implemented by this slice.
+-- கட்டம் 2, பகுதி 1. முதன்மைச் செயலாக்கம் சோதனை அல்லது ஒப்புநிலைப் பெயர்வெளியை ஏற்றவோ அழைக்கவோ செய்யாது.
+-- எல்லா மதிப்புகளும் PostgreSQL numeric வகையில் குறிக்கப்படும் துல்லிய முழு எண்கள்.
+-- நாள்காட்டி விடையின் இறுதி ஐந்து கூறுகளும் இப்பகுதியில் செயலாக்கப்படவில்லை.
 CREATE TYPE pastafari_sql_tamil.work_counts AS (
     action numeric,
     target numeric,
@@ -19,7 +19,7 @@ RETURNS numeric LANGUAGE SQL IMMUTABLE AS $$
     SELECT (-15055671)::numeric
 $$;
 
--- Integer Euclidean quotient, defined only for integer x and positive integer d.
+-- முழு எண் x, நேர்ம முழு எண் d ஆகியவற்றுக்கு மட்டும் வரையறுக்கப்பட்ட யூக்ளிடிய ஈவு.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.floor_div(p_x numeric, p_d numeric)
 RETURNS numeric LANGUAGE SQL IMMUTABLE STRICT AS $$
     SELECT CASE
@@ -30,13 +30,13 @@ RETURNS numeric LANGUAGE SQL IMMUTABLE STRICT AS $$
     END
 $$;
 
--- 0 <= result < d, including for negative integer dividends.
+-- வகுபடும் எண் எதிர்மமாக இருந்தாலும் 0 <= result < d.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.regular_mod(p_x numeric, p_d numeric)
 RETURNS numeric LANGUAGE SQL IMMUTABLE STRICT AS $$
     SELECT p_x-pastafari_sql_tamil.floor_div(p_x,p_d)*p_d
 $$;
 
--- Closed interval [1,M] rather than [0,M-1].
+-- மூடிய வீச்சு [1,M]. பூச்சிய மீதி M ஆகும்.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.save_value(p_x numeric)
 RETURNS numeric LANGUAGE SQL IMMUTABLE STRICT AS $$
     SELECT 1+pastafari_sql_tamil.regular_mod(
@@ -44,7 +44,7 @@ RETURNS numeric LANGUAGE SQL IMMUTABLE STRICT AS $$
     )
 $$;
 
--- The foundation day has count 1; dates before it take even counts.
+-- அடித்தள நாளின் எண்ணிக்கை 1. அதற்கு முந்தைய நாள்களுக்கு இரட்டை எண்கள்.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.day_count(p_day numeric)
 RETURNS numeric LANGUAGE SQL IMMUTABLE STRICT AS $$
     SELECT CASE
@@ -56,8 +56,8 @@ RETURNS numeric LANGUAGE SQL IMMUTABLE STRICT AS $$
     END
 $$;
 
--- First production computation from the two input day numbers.
--- No normative implementation, persistent cache, or global mutable state.
+-- இரண்டு உள்ளீட்டு நாள் எண்களிலிருந்து முதன்மை வழியின் முதல் கணக்கு.
+-- ஒப்புநிலைச் செயலாக்கம், நிலையான நினைவகம், மாற்றத்தக்க பொது நிலை எதுவும் இல்லை.
 CREATE OR REPLACE FUNCTION pastafari_sql_tamil.work_counts(
     p_calculation_day numeric,p_target_day numeric
 )
