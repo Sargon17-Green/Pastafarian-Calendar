@@ -113,7 +113,7 @@ Nenne den erhaltenen Zählwert **Verbindungszählwert**.
 
 Wenn der Abfragetag vor dem Handlungstag liegt, schreibe eins.
 
-Wenn beide Tage derselbe Tag sind, schreibe zwei.
+Wenn beide auf denselben Tag fallen, schreibe zwei.
 
 Wenn der Abfragetag nach dem Handlungstag liegt, schreibe drei.
 
