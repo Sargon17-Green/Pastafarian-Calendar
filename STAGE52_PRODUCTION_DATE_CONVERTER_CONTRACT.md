@@ -17,9 +17,9 @@ La produktaj algoritmoj, API, validigo kaj testoj estu skribitaj en Gleam. Neniu
 
 1. Gregoria kalendaro: prolepsa Gregoria kalendaro kun astronomia jarnumerado, inkluzive de jaro 0 kaj negativaj jaroj.
 2. Superjaro: jaro dividata per 4, krom jarcentoj ne dividataj per 400.
-3. La interna signed engine day estas la nombro de tagoj ekde Gregoria 0001-01-01, kiu estas tago 0.
-4. La projekto jam registras la rilaton `project_day_number = engine_day + 1721425`. Deviga ankro: engine day -15055671 (foundation_day) mapu al project day number -13334246. Aldonaj konataj ankroj: 0001-01-01 -> engine day 0; 1970-01-01 -> engine day 719162; 2000-01-01 -> engine day 730119.
-5. Ne konfuzu ĉi tiun signed engine day kun `core.day_count`, kiu estas alia 1-bazita kalkula kvanto. La enigoj al F(c,t) estas la signed engine days.
+3. La historia Gregoria ilo `to_engine_day` nombras tagojn ekde 0001-01-01 kiel 0; tiu ilo restas senŝanĝa. La Rulaĵo nombras 0001-01-01 kiel 1. La enigoj al F(c,t) uzas la Rulan tagakson, ne la nulbazan ilon.
+4. Decido 22 (2026-12-13): `to_scroll_day(date) = to_engine_day(date) + 1` post valida konverto; `from_scroll_day(n) = from_engine_day(n - 1)`. La publika konvertilo tradukas ambaŭ civilajn argumentojn aparte kaj la inversan eliron. Internaj ankroj restas F = −15055671 kaj la transdono = −278522. Astronomiaj Gregoriaj datoj: −41221-12-22 kaj −0762-06-07; nulbazaj tagoj respektive −15055672 kaj −278523. La diferenco restas 14777149 tagoj. La historia nombra helpilo `project_day_number(engine_day) = engine_day + 1721425` kaj ĝiaj malnovaj nulbazaj ankroj ne ŝanĝiĝas; ĝi ne difinas la enigojn de F. La nulbazaj ankroj 1970-01-01 = 719162 kaj 2000-01-01 = 730119 restas validaj.
+5. Ne konfuzu la Rulan tagakson kun `core.day_count`, alia kalkula kvanto. La antaŭa teksto de ĉi tiu kontrakto restas en Git ĉe 6b1bb61be57d8325d5a4fe5b713683e5473ec16b.
 6. Ĉiuj dividoj por negativaj jaroj devas uzi matematikan floor-division, ne truncation al nulo.
 
 ## Publika API-kontrakto
@@ -29,7 +29,8 @@ Produkta modulo `pastafari/gregorian`:
 - Validigo de monato 1..12 kaj ĝusta nombro da tagoj laŭ la prolepsa Gregoria regulo.
 - `to_engine_day(date) -> Result(Int, GregorianDateError)`.
 - `from_engine_day(day) -> GregorianDate`.
-- La du funkcioj estu inversoj por la tuta subtenata domajno de Gleam Int; neniu glitkoma aritmetiko.
+- `to_scroll_day(date) -> Result(Int, GregorianDateError)` kaj `from_scroll_day(day) -> GregorianDate` estas la eksplicitaj pontoj de decido 22.
+- La nulbazaj funkcioj estu inversoj por la tuta subtenata domajno de Gleam Int; neniu glitkoma aritmetiko.
 
 Produkta modulo `pastafari/calendar`:
 - `PastafarianDate` enhavu jarnumeron, kanonan kotlet-indekson, tagon en kotleto, kanonan monato-indekson kaj tagon en monato. La eligo ankaŭ liveru la precizajn Esperanto-nomojn per `source_language_catalog`; la nombraj indeksoj, ne la montrata teksto, estas la stabilaj identigiloj.
@@ -52,7 +53,7 @@ Produkta modulo `pastafari/calendar`:
 Ĉiuj novaj testoj estu Gleam-testoj. La ekzistanta `test/reference/calendar.gleam` estu uzata nur de testoj kiel aparta, ne-produkta referenco por F(c,t), kaj komparu ĉiujn kvin semantikajn kampojn plus la du kanonajn nomojn.
 
 Devigaj familioj de testoj:
-1. Gregoria ankro 0001-01-01, 1970-01-01, 2000-01-01 kaj la foundation_day/JDN-rilato.
+1. Nulbazaj Gregoriaj ankroj 0001-01-01, 1970-01-01, 2000-01-01 kaj la historia nombra rilato; aparte, la Rulaj ankroj 0001-01-01, −41221-12-22, −0762-06-07 kaj iliaj inversoj laŭ decido 22.
 2. Superjaroj 4/100/400, inkluzive de jarcentaj kaj negativaj/astronomiaj jaroj.
 3. Nevalidaj monatoj/tagoj, 29 februaro en superjaro kaj ne-superjaro, monataj finoj kaj jarfinoj.
 4. Sendependa Gleam-orakolo por la Gregoria tagakso, bazita sur simpla jaro-post-jara akumulado; komparu ĉiujn 146097 tagojn de plena 400-jara ciklo.
@@ -87,3 +88,7 @@ D — nur post C: fina metadata-markilo; propra exact-SHA Native + Names + artif
 STAGE52_STATE=GATE_A_CONTRACT_COMMITTED_CI_PENDING
 LAST_COMPLETED_STAGE=51
 NEXT=VERIFY_GATE_A_EXACT_SHA_NATIVE_586_AND_NAMES
+
+## Aldono pri decido 22
+
+La izolitaj provoj de la pontoj ne estas plena akcepto de B. La 621 antaŭaj testoj restas devigaj; unu nova ankra testo kaj plia kontrolo de la 400-jara ciklo estas aldonitaj. La 8 API-konvertoj kun limo de 50 s po voko, 4 GiB, sendependa orakolo kaj ĉiuj pordegoj restas devigaj. Ne ripetu la konatan modernan tempolimon sen nova pruvo pri la kaŭzo. La produkta branĉo restas netuŝita ĝis pruvita antaŭenigo.

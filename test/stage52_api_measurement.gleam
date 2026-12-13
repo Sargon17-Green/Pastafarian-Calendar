@@ -20,11 +20,11 @@ pub fn dates(
           month: 12,
           day: 1,
         ))
-      #(modern, modern)
+      #(modern + 1, modern + 1)
     }
     _ -> panic as "Nekonata mezurkazo"
   }
-  #(gregorian.from_engine_day(c), gregorian.from_engine_day(t))
+  #(gregorian.from_engine_day(c - 1), gregorian.from_engine_day(t - 1))
 }
 
 pub fn verify(
@@ -35,7 +35,7 @@ pub fn verify(
 ) -> Nil {
   let assert Ok(c) = gregorian.to_engine_day(calculation)
   let assert Ok(t) = gregorian.to_engine_day(target)
-  let expected = reference_calendar.calendar_date(c, t)
+  let expected = reference_calendar.calendar_date(c + 1, t + 1)
   let assert True = actual.year_number == expected.year_number
   let assert True = actual.cutlet_name == expected.cutlet_name
   let assert True = actual.day_in_cutlet == expected.day_in_cutlet

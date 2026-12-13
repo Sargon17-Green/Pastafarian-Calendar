@@ -1,0 +1,122 @@
+name: Gleam Stadio52 — Rula tagakso, limigita QA
+on:
+  push:
+    branches:
+      - 'qa/stage52-scroll-axis-20261213'
+permissions:
+  contents: read
+jobs:
+  sondo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
+        with:
+          otp-version: '28'
+          gleam-version: '1.18.1'
+      - name: Kontrolu la Rulajn ankrojn kaj tri proksimajn kazojn
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/scroll
+          run_limited() {
+            local logfile="$1" limit="$2"
+            shift 2
+            setsid /usr/bin/time -f 'WALL_S=%e MAX_RSS_KIB=%M EXIT=%x' timeout --foreground -k 10s "$limit" "$@" > "$logfile" 2>&1 &
+            local pid=$! peak=0 rss=0 rc=0
+            while kill -0 "$pid" 2>/dev/null; do
+              rss=$(ps -eo sid=,rss= | awk -v id="$pid" '$1==id {s+=$2} END {print s+0}')
+              if (( rss > peak )); then peak=$rss; fi
+              if (( rss >= 4194304 )); then
+                echo "RSS_LIMO_KIB=$rss"
+                kill -KILL -- "-$pid" || true
+                wait "$pid" || true
+                cat "$logfile"
+                return 137
+              fi
+              sleep 0.5
+            done
+            wait "$pid" || rc=$?
+            cat "$logfile"
+            echo "SESIA_PINTA_RSS_KIB=$peak EXIT=$rc"
+            test "$peak" -gt 0 || return 1
+            return "$rc"
+          }
+          {
+            BASE=6b1bb61be57d8325d5a4fe5b713683e5473ec16b
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            test "$(git rev-parse HEAD^)" = "$BASE"
+            diff -u <(printf '%s\n' '.github/workflows/stage52-scroll-axis.yml' 'STAGE52_PRODUCTION_DATE_CONVERTER_CONTRACT.md' 'src/pastafari/calendar.gleam' 'src/pastafari/gregorian.gleam' 'test/pastafari_date_converter_test.gleam' 'test/stage52_api_measurement.gleam' 'test/stage52_tablet_probe.gleam' | LC_ALL=C sort) <(git diff --name-only "$BASE" HEAD | LC_ALL=C sort)
+            git diff --exit-code "$BASE" HEAD -- src ':!src/pastafari/calendar.gleam' ':!src/pastafari/gregorian.gleam'
+            git diff --exit-code "$BASE" HEAD -- test ':!test/pastafari_date_converter_test.gleam' ':!test/stage52_api_measurement.gleam' ':!test/stage52_tablet_probe.gleam'
+            test "$(git rev-parse HEAD:test/reference)" = "bb9e3392586e03a1ab6ac5af108cca43c90854db"
+            if git grep -En '^[[:space:]]*import[[:space:]]+(test|reference)/|@external' -- 'src/*.gleam'; then
+              echo "Nepermesita produkta dependeco"
+              exit 1
+            else
+              test "$?" -eq 1
+            fi
+            echo "HEAD=$GITHUB_SHA"
+            echo "SRC_ARBO=$(git rev-parse HEAD:src)"
+            echo "REFERENCO=$(git rev-parse HEAD:test/reference)"
+            lscpu | grep -E 'Model name|^CPU\(s\):'
+            echo "BOVLOJ=$(git rev-parse HEAD:src/pastafari/discovery_11_pouring.gleam)"
+            echo "TEST_ARBO=$(git rev-parse HEAD:test)"
+            gleam --version
+            erl -noshell -eval 'io:format("OTP ~s / ERTS ~s~n", [erlang:system_info(otp_release), erlang:system_info(version)]), halt().'
+            if ! gleam format --check src test; then
+              while IFS= read -r -d '' file; do
+                diff -u "$file" <(gleam format --stdin < "$file") || true
+              done < <(find src test -type f -name '*.gleam' -print0)
+              exit 1
+            fi
+            run_limited artifacts/scroll/build.log 180s gleam build
+            test "$(find build/dev/erlang -name 'stage52_api_measurement.beam' | wc -l)" -eq 1
+            run_limited artifacts/scroll/anchors.log 180s erl -pa build/dev/erlang/*/ebin -noshell -eval '
+              stage52_tablet_probe:anchors(),
+              pastafari_date_converter_test:gregorian_scroll_anchors_test(),
+              pastafari_date_converter_test:gregorian_full_400_year_cycle_test(),
+              io:format("RULAJ_ANKROJ_KAJ_CIKLO=PASS~n"), halt(0).'
+            rc=0
+            for kazo in 1 2 3; do
+              run_limited "artifacts/scroll/api_${kazo}.log" 180s env KAZO="$kazo" erl -pa build/dev/erlang/*/ebin -noshell -eval '
+                K = list_to_integer(os:getenv("KAZO")),
+                {C,T} = stage52_api_measurement:dates(K),
+                io:format("KAZO=~p KOMENCO=ANTAUXEN C=~p T=~p~n",[K,C,T]),
+                {F,{ok,P}} = timer:tc(pastafari@calendar,to_pastafarian,[C,T]),
+                io:format("KAZO=~p ANTAUXEN_US=~p KOMENCO=INVERSEN~n",[K,F]),
+                {I,{ok,G}} = timer:tc(pastafari@calendar,to_gregorian,[C,P]),
+                io:format("KAZO=~p ANTAUXEN_US=~p INVERSEN_US=~p~n",[K,F,I]),
+                io:format("C=~p T=~p P=~p G=~p~n",[C,T,P,G]),
+                {V,_} = timer:tc(stage52_api_measurement,verify,[C,T,P,G]),
+                io:format("ORAKOLO_KAJ_KONTROLO_US=~p~n",[V]),
+                io:format("ORAKOLO_KAJ_INVERSO=PASS~n"),
+                case F =< 50000000 andalso I =< 50000000 of
+                  true -> halt(0);
+                  false -> halt(1)
+                end.' || {
+                case_rc=$?
+                echo "KAZO=$kazo ELIRKODO=$case_rc"
+                rc=$case_rc
+                if (( case_rc != 1 )); then break; fi
+              }
+            done
+            git diff --exit-code --
+            git diff --cached --exit-code --
+            test -z "$(git ls-files --others --exclude-standard -- src test)"
+            test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+            echo "INTEGRECO=PASS"
+            test "$rc" -eq 0
+            echo "API_6_PROKSIMAJ_KONVERTOJ=PASS"
+          } 2>&1 | tee artifacts/scroll/verification.log
+      - name: Konservu ĉiujn pruvojn
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: gleam-stage52-scroll-axis
+          path: artifacts/scroll/
+          if-no-files-found: error

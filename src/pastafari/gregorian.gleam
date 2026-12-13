@@ -58,6 +58,18 @@ pub fn from_engine_day(engine_day: Int) -> GregorianDate {
   civil_from_days(engine_day)
 }
 
+// La Rulaĵo nombras 0001-01-01 kiel 1; la malnova ilo restas nulbaza.
+pub fn to_scroll_day(date: GregorianDate) -> Result(Int, GregorianDateError) {
+  case to_engine_day(date) {
+    Error(error) -> Error(error)
+    Ok(day) -> Ok(day + 1)
+  }
+}
+
+pub fn from_scroll_day(day: Int) -> GregorianDate {
+  from_engine_day(day - 1)
+}
+
 pub fn project_day_number(engine_day: Int) -> Int {
   engine_day + project_day_number_offset
 }

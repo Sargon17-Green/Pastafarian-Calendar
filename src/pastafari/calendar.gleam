@@ -2011,10 +2011,10 @@ pub fn to_pastafarian(
   calculation_date: gregorian.GregorianDate,
   target_date: gregorian.GregorianDate,
 ) -> Result(PastafarianDate, ConversionError) {
-  case gregorian.to_engine_day(calculation_date) {
+  case gregorian.to_scroll_day(calculation_date) {
     Error(error) -> Error(InvalidCalculationDate(error))
     Ok(calculation_day) ->
-      case gregorian.to_engine_day(target_date) {
+      case gregorian.to_scroll_day(target_date) {
         Error(error) -> Error(InvalidTargetDate(error))
         Ok(target_day) -> Ok(calendar_date(calculation_day, target_day))
       }
@@ -2031,12 +2031,12 @@ pub fn to_gregorian(
   calculation_date: gregorian.GregorianDate,
   date: PastafarianDate,
 ) -> Result(gregorian.GregorianDate, ConversionError) {
-  case gregorian.to_engine_day(calculation_date) {
+  case gregorian.to_scroll_day(calculation_date) {
     Error(error) -> Error(InvalidCalculationDate(error))
     Ok(calculation_day) ->
       case engine_day_from_pastafarian_date(calculation_day, date) {
         Error(error) -> Error(error)
-        Ok(target_day) -> Ok(gregorian.from_engine_day(target_day))
+        Ok(target_day) -> Ok(gregorian.from_scroll_day(target_day))
       }
   }
 }

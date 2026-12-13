@@ -29,7 +29,7 @@ fn backward(year: Int, last: Int, total: Int) -> Int {
   }
 }
 
-fn anchors() {
+pub fn anchors() {
   let f = gregorian.GregorianDate(year: -41_221, month: 12, day: 22)
   let t = gregorian.GregorianDate(year: -762, month: 6, day: 7)
   let assert Ok(a) = gregorian.to_engine_day(f)
@@ -42,8 +42,14 @@ fn anchors() {
   let assert True = gregorian.from_engine_day(a) == f
   let assert True = gregorian.from_engine_day(b) == t
   show(#("Nulbazaj tagoj", a, b))
-  let current = gregorian.from_engine_day(core.foundation_day)
-  show(#("Interna fundamento", current))
+  let assert Ok(scroll_f) = gregorian.to_scroll_day(f)
+  let assert Ok(scroll_t) = gregorian.to_scroll_day(t)
+  let assert True = scroll_f == core.foundation_day
+  let assert True = scroll_t == core.tablets_day
+  let assert True = gregorian.from_scroll_day(scroll_f) == f
+  let assert True = gregorian.from_scroll_day(scroll_t) == t
+  show(#("Rulaj tagoj", scroll_f, scroll_t))
+  show(#("Interna fundamento", gregorian.from_scroll_day(core.foundation_day)))
 }
 
 fn boundaries(i: Int, power: Int) -> Nil {
