@@ -1,0 +1,63 @@
+name: Etapa 55 Object Pascal — prefixos entre processos V2
+on:
+  push:
+    branches: ['qa/pascal-etapa55-prefixos-v2-20261213']
+permissions:
+  contents: read
+concurrency:
+  group: pascal-etapa55-prefixos-v2
+  cancel-in-progress: false
+jobs:
+  prova:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Instalar o compilador
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fp-compiler fp-units-fcl
+          test "$(fpc -iV)" = 3.2.2
+      - name: Produzir e receber prefixos em processos separados
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/prefixos evidence
+          trap '(cd evidence && find . -type f ! -name manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > manifest.sha256 && sha256sum -c manifest.sha256)' EXIT
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = '313169d0fe9be99509be876cad615070b13a7796'
+          test "$(git rev-parse HEAD:src)" = '3a24e82d194bbfa4b3a99104207f9ac92bbad74e'
+          test "$(git rev-parse HEAD:test)" = 'bb088bb404feb89edce6eb7a671abab887f406b2'
+          test "$(git rev-parse HEAD:CANONICAL_NAMES_LOCK.sha256)" = 'a9f38951b620b3dd0093cfc8b06697301ac00001'
+          expected="$(printf '%s\n' '.github/workflows/stage55-prefixos-object-pascal-qa.yml' 'docs/STAGE55_PREFIXOS_V2_20261213.md' 'qa/etapa55/sonda_prefixos.pas' | LC_ALL=C sort)"
+          test "$(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)" = "$expected"
+          test "$(git diff --diff-filter=A --name-only HEAD^ HEAD | LC_ALL=C sort)" = "$expected"
+          git rev-parse HEAD 'HEAD^{tree}' HEAD^ HEAD:src HEAD:test > evidence/recibo.txt
+          fpc -iV > evidence/compilador.txt
+          ulimit -v 2097152
+          timeout --kill-after=5s 120s fpc -B -O2 -Cr -Co -Fu./src -Fu./test -Fu./qa/etapa55 -FU./build/prefixos -FE./build/prefixos qa/etapa55/sonda_prefixos.pas > evidence/compilacao.log 2>&1 || { cat evidence/compilacao.log; exit 1; }
+          for d in 1 -1; do
+            if [ "$d" = 1 ]; then sinal=p; else sinal=n; fi
+            for n in 1 32 63; do
+              nome="$sinal$n"
+              timeout --kill-after=5s 120s /usr/bin/time -v -o "evidence/tempo-$nome.txt" build/prefixos/sonda_prefixos emitir "$d" "$n" > "evidence/$nome.tsv" 2> "evidence/$nome.log" || { cat "evidence/$nome.log"; exit 1; }
+              test ! -s "evidence/$nome.log"
+              test "$(wc -l < "evidence/$nome.tsv")" = 33
+            done
+          done
+          timeout --kill-after=5s 120s /usr/bin/time -v -o evidence/tempo-rececao.txt build/prefixos/sonda_prefixos verificar evidence/p1.tsv evidence/p32.tsv evidence/p63.tsv evidence/n1.tsv evidence/n32.tsv evidence/n63.tsv > evidence/rececao.tsv 2> evidence/rececao.log || { cat evidence/rececao.log; exit 1; }
+          test ! -s evidence/rececao.log
+          grep -Fx $'PREFIXOS_PASS\t6\t188\t4\t11\t2\t189\t8' evidence/rececao.tsv
+          test "$(wc -l < evidence/rececao.tsv)" = 196
+          git diff --exit-code HEAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: etapa55-prefixos-v2
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 21
