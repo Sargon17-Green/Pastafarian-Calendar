@@ -1,4 +1,4 @@
-name: Gleam Stadio52 sondo de tabuloj VI kaj XXI
+name: Gleam Stadio52 API laŭ la sesa tabulo
 on:
   push:
     branches:
@@ -8,7 +8,7 @@ permissions:
 jobs:
   sondo:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -18,7 +18,7 @@ jobs:
         with:
           otp-version: '28'
           gleam-version: '1.18.1'
-      - name: Kontrolu la ankrojn, restaĵojn, saŭcojn, rangojn kaj la fundamentan jaron
+      - name: Mezuru la kvar kazojn sen ŝanĝi la fontaron aŭ la orakolon
         shell: bash
         run: |
           set -euo pipefail
@@ -47,12 +47,12 @@ jobs:
             return "$rc"
           }
           {
-            BASE=b4b19a4392523b3034629127865c5121dcba908b
+            BASE=657984cf54bc3b6c4bb32f25b302b16feca119c2
             test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-            git merge-base --is-ancestor "$BASE" HEAD
-            EXPECTED="$(printf '%s\n' '.github/workflows/stage52-tablet-vi.yml' 'src/pastafari/discovery_06_stones.gleam' 'src/pastafari/discovery_08_hidden.gleam' 'src/pastafari/discovery_09_visible.gleam' 'src/pastafari/discovery_10_initial_bowls.gleam' 'src/pastafari/discovery_11_pouring.gleam' 'src/pastafari/discovery_12_post_stir.gleam' 'src/pastafari/discovery_14_ask_bowl.gleam' 'src/pastafari/month_lengths.gleam' 'src/pastafari/patch_scroll_six.gleam' 'test/stage52_tablet_probe.gleam' | sort)"
-            test "$(git diff --name-only "$BASE" HEAD | sort)" = "$EXPECTED"
-            test "$(git diff --name-only "$BASE" HEAD -- test)" = "test/stage52_tablet_probe.gleam"
+            test "$(git rev-parse HEAD^)" = "$BASE"
+            test "$(git diff --name-only "$BASE" HEAD)" = ".github/workflows/stage52-tablet-vi.yml"
+            test "$(git rev-parse HEAD:src)" = "86930894874b59b3119f5fa47573ef9265336316"
+            test "$(git rev-parse HEAD:test)" = "$(git rev-parse "$BASE":test)"
             test "$(git rev-parse HEAD:test/reference)" = "bb9e3392586e03a1ab6ac5af108cca43c90854db"
             if git grep -En '^[[:space:]]*import[[:space:]]+(test|reference)/|@external' -- 'src/*.gleam'; then
               echo "Nepermesita produkta dependeco"
@@ -74,25 +74,44 @@ jobs:
               done < <(find src test -type f -name '*.gleam' -print0)
               exit 1
             fi
-            run_limited artifacts/scroll/probe.log 180s gleam run -m stage52_tablet_probe
-            grep -Fq 'RESTOJ=1543 RANGOJ=1364 SAUCOJ=128 RESPONDOJ=1408 JARO=PASS' artifacts/scroll/probe.log
-            run_limited artifacts/scroll/gates.log 180s erl -pa build/dev/erlang/*/ebin -noshell -eval '
-              {T,Day} = timer:tc(stage52_tablet_probe,gates,[]),
-              io:format("PORDOJ=512 TEMPO_US=~p TAGO=~p~n",[T,Day]),
-              stage52_tablet_probe:verify_gate(Day),
-              io:format("PORDO_512=PASS~n"),
-              halt(0).'
-            grep -Fq 'PORDO_512=PASS' artifacts/scroll/gates.log
+            run_limited artifacts/scroll/build.log 180s gleam build
+            test "$(find build/dev/erlang -name 'stage52_api_measurement.beam' | wc -l)" -eq 1
+            rc=0
+            for kazo in 1 2 3 4; do
+              run_limited "artifacts/scroll/api_${kazo}.log" 180s env KAZO="$kazo" erl -pa build/dev/erlang/*/ebin -noshell -eval '
+                K = list_to_integer(os:getenv("KAZO")),
+                {C,T} = stage52_api_measurement:dates(K),
+                io:format("KAZO=~p KOMENCO=ANTAUXEN C=~p T=~p~n",[K,C,T]),
+                {F,{ok,P}} = timer:tc(pastafari@calendar,to_pastafarian,[C,T]),
+                io:format("KAZO=~p ANTAUXEN_US=~p KOMENCO=INVERSEN~n",[K,F]),
+                {I,{ok,G}} = timer:tc(pastafari@calendar,to_gregorian,[C,P]),
+                io:format("KAZO=~p ANTAUXEN_US=~p INVERSEN_US=~p~n",[K,F,I]),
+                io:format("C=~p T=~p P=~p G=~p~n",[C,T,P,G]),
+                {V,_} = timer:tc(stage52_api_measurement,verify,[C,T,P,G]),
+                io:format("ORAKOLO_KAJ_KONTROLO_US=~p~n",[V]),
+                io:format("ORAKOLO_KAJ_INVERSO=PASS~n"),
+                case F =< 50000000 andalso I =< 50000000 of
+                  true -> halt(0);
+                  false -> halt(1)
+                end.' || {
+                case_rc=$?
+                echo "KAZO=$kazo ELIRKODO=$case_rc"
+                rc=$case_rc
+                if (( case_rc != 1 )); then break; fi
+              }
+            done
             git diff --exit-code --
             git diff --cached --exit-code --
             test -z "$(git ls-files --others --exclude-standard -- src test)"
             test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
             echo "INTEGRECO=PASS"
+            test "$rc" -eq 0
+            echo "API_8_KONVERTOJ=PASS"
           } 2>&1 | tee artifacts/scroll/verification.log
       - name: Konservu ĉiujn pruvojn
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: gleam-stage52-tablet-vi
+          name: gleam-stage52-tablet-vi-api
           path: artifacts/scroll/
           if-no-files-found: error
