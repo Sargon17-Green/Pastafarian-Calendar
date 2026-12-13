@@ -221,3 +221,7 @@ Alle 127 positiven Rückgriffe lieferten die Referenzwerte. Die elf Zugriffe auf
 Für einen verborgenen Tropfen der Nähe k liegt die Position bei 1−k. Der Flicken berechnet daher k als 1 minus Position. So ergibt Position 0 die Nähe 1 und Position −6 die Nähe 7. Die Umrechnung auf den physischen Platz übernimmt der bisherige Leser.
 
 Für das Paar aus zweimal dem Gründungstag werden die 138 Ergebnisse des aktiven Weges und die elf belegten Indexfehler des Altwegs getrennt geprüft. Acht verschiedene Testwerte decken die Positionen −6 bis 1 ab. Für die beiden Richtungen zwischen F−1 und F+1 folgen jeweils 138 zusätzliche Vergleiche. Die sichtbaren Werte stammen aus der Testreferenz. Die verborgene Ablage erzeugt der Produktionsweg.
+
+### Ergebnis der nativen Prüfung
+
+Alle 138 Zugriffe stimmten mit der Referenz überein. Die acht Grenzwerte und 276 weiteren Zugriffe bestanden bei unveränderten Eingaben. Der alte Weg zeigte weiterhin die elf Indexfehler. [Prüfbericht der Stufe 13](audit_evidence/STAGE13_PATCH06_20261213.md).

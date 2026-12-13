@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-Kandidat für Stufe 13 von 55 (PATCH 06) auf Basis der [abgenommenen Stufe 12](audit_evidence/STAGE12_DISCOVERY06_20261213.md). Der Rückgriff verwendet für positive Positionen den Altweg und für die sieben verborgenen Positionen die rückwärtige Ablage. Die native Prüfung und die Abnahme stehen aus.
+[Stufe 13 von 55](audit_evidence/STAGE13_PATCH06_20261213.md) ist abgenommen. Alle 138 Zugriffe stimmten mit der Referenz überein. Die acht Grenzwerte und 276 weiteren Zugriffe bestanden bei unveränderten Eingaben. Der alte Weg zeigte weiterhin die elf Indexfehler.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
