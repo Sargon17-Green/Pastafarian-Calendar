@@ -246,9 +246,9 @@ Gieße den Tropfen in der neuen Reihenfolge in die ersten drei Schüsseln.
 
 ### Erstes Eingießen
 
-Gieße den Tropfen gleichmäßig ein.
+Bilde das Quadrat des Tropfens.
 
-Addiere das Doppelte des Produkts aus dem Weizenstein und dem Inhalt der ersten Schüssel.
+Addiere das Produkt aus dem Weizenstein und dem Inhalt der ersten Schüssel.
 
 Addiere das Dreifache des Tropfenzählwerts.
 
@@ -256,9 +256,9 @@ Speichere.
 
 ### Zweites Eingießen
 
-Gieße den Tropfen gleichmäßig ein.
+Bilde das Quadrat des Tropfens.
 
-Addiere das Doppelte des Produkts aus dem Gerstenstein und dem Inhalt der zweiten Schüssel.
+Addiere das Produkt aus dem Gerstenstein und dem Inhalt der zweiten Schüssel.
 
 Addiere das Fünffache des Tropfenzählwerts.
 
@@ -266,9 +266,9 @@ Speichere.
 
 ### Drittes Eingießen
 
-Gieße das Quadrat des Tropfens ein.
+Bilde das Quadrat des Tropfens.
 
-Addiere das Doppelte des Produkts aus dem Salzstein und dem Inhalt der dritten Schüssel.
+Addiere das Produkt aus dem Salzstein und dem Inhalt der dritten Schüssel.
 
 Addiere das Siebenfache des Tropfenzählwerts.
 
