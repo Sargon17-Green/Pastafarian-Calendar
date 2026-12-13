@@ -289,3 +289,7 @@ Der alte Aufrufer übergibt die Ordnungsnummer direkt an den Entpacker. Deshalb 
 Die n-te lexikografische Anordnung hat genau n−1 Vorgänger. Für jede Ordnungsnummer von 1 bis 720 liegt der Altrang daher im zulässigen Bereich. Ein Vielfaches von 720 erhält die Nummer 720 und damit den Altrang 719. Der Folgewert beginnt wieder bei Altrang 0. Beide Rechenschritte bleiben im Quelltext sichtbar.
 
 Die unveränderte Gleichheitsprüfung der Stufe 16 läuft für 1, 719 und 720 ohne Fehlerfang. Die neue Probe vergleicht jede der 720 aktiven Anordnungen mit der unabhängigen Referenz, prüft die sechs Kennungen und die lexikografische Reihenfolge. Weitere 18 Fälle haben feste Sollfolgen. Dazu gehören 0, −1, −720, 721, 1440 und 1441 sowie die Werte unmittelbar vor, auf und nach M, −M, 720M und −720M mit M = 2¹²⁷−1.
+
+### Ergebnis der nativen Prüfung
+
+Der Flicken übergibt den alten Rang erst nach der vollständigen einbasierten Berechnung. Alle 720 lexikografischen Anordnungen und 18 zusätzliche Grenzfälle stimmen in jeder der 4428 Kennungen. Der historische Rangversatz bleibt belegt. [Prüfbericht der Stufe 17](audit_evidence/STAGE17_PATCH08_20261213.md).

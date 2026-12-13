@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 16 von 55](audit_evidence/STAGE16_DISCOVERY08_20261213.md) ist abgenommen. In Stufe 17 führt PATCH08 die einbasierte Ordnungsnummer auf den alten Rang 0 bis 719 zurück. Die native Prüfung und die Abnahme der Stufe 17 stehen aus.
+[Stufe 17 von 55](audit_evidence/STAGE17_PATCH08_20261213.md) ist abgenommen. Der Flicken übergibt den alten Rang erst nach der vollständigen einbasierten Berechnung. Alle 720 lexikografischen Anordnungen und 18 zusätzliche Grenzfälle stimmen in jeder der 4428 Kennungen. Der historische Rangversatz bleibt belegt.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
