@@ -37,17 +37,18 @@ stage10Ruleaza=: 3 : 0
       idx=. (7*i)+j
       a=. k calendarAscunsaSpaghete ctx
       n=. j{norm
-      (a -: j{depozit) stage10Verifica 'slot legacy ',":idx
-      egal=. a -: n
-      (egal = j=3) stage10Verifica 'martor divergenta ',":idx
-      if. egal do.
+      vechi=. k ascunsaVeche depozit
+      (vechi -: j{depozit) stage10Verifica 'slot legacy ',":idx
+      ((vechi -: n) = j=3) stage10Verifica 'martor divergenta ',":idx
+      if. a -: n do.
         echo 'GREEN_STAGE10: ',":idx
       else.
         echo 'RED_STAGE10: ',":idx
+        assert. 0
       end.
     end.
   end.
-  echo 'STAGE10_DISCOVERY05_EXPECTED_RED_COMPLETE'
+  echo 'STAGE10_PATCH05_GREEN_COMPLETE'
   1
 )
 stage10Ruleaza ''
