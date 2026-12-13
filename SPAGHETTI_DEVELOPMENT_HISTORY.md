@@ -145,3 +145,15 @@ Die Suite prüft diese beiden Zeilen gegen feste Vorgaben und vergleicht alle 46
 ### Ergebnis der nativen Prüfung
 
 Die erste Zeile und der erste Stein der zweiten Zeile stimmten überein. Die übrigen 224 Stellen wichen ab. Damit waren eine vollständige Zeile grün und 45 Zeilen erwartungsgemäß rot. Alle früheren Tests bestanden. [Prüfbericht der Stufe 8](audit_evidence/STAGE08_DISCOVERY04_20261213.md).
+
+## Stufe 9 — PATCH 04
+
+### Was der Flicken umgeht
+
+`GetStoneTableThroughLegacyBuilder` ruft für jeden Übergang `StonePatch` auf. Der Flicken sichert alle fünf Eingabewerte und ruft `MutateStonesWrong` auf einer zweiten Kopie auf. Die alte Funktion bleibt vollständig erhalten. Ihre Rückgabe dient als Arbeitsvektor, in dem der Flicken alle fünf Plätze überschreibt. Erst nach dem letzten Ersatz wird die Zeile zurückgegeben.
+
+### Warum der Flicken gleichwertig ist
+
+Alle fünf Berechnungen lesen ausschließlich die gesicherte Eingabe und gegebenenfalls den Zeilenindex. Deshalb kann ein bereits ersetzter Stein keinen späteren Wert verändern. Bei gleicher Ausgangszeile ergibt jeder Übergang alle fünf Werte der Referenz. Da die erste Zeile feststeht, gilt dies schrittweise für die gesamte Tabelle.
+
+Der Test prüft die 46 aktiven Zeilen ohne Fehlerfang. Für jeden der 45 Übergänge prüft er zusätzlich die Ausgabe und den unveränderten Zustand der Eingabe. Die getrennte historische Kette muss die 224 in Stufe 8 beobachteten Abweichungen reproduzieren.
