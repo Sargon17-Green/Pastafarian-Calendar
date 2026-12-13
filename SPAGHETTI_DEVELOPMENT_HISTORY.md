@@ -409,3 +409,7 @@ Jede Runde ruft den unveränderten `LegacyPostStirStep` auf. Die Rührfolge blei
 Für das Nachrühren bestimmen die bisherigen Inhalte und die Rundennummer den gespeicherten A1-Wert. Aus diesem Wert folgen Rang und Rührfolge. Die Eingangsreihenfolge von Tropfen 46 wird für diese Rechnung nicht gebraucht. Deshalb kann die Ausgabe während aller zwölf Runden auf die unveränderte Sicherung zugreifen.
 
 Die Probe vergleicht alle zwölf Diagnosezeilen der Produktion mit der unabhängigen Referenz. Bei gleichem Ausgangs- und Zieltag am Gründungstag soll jede Runde die Folge 4, 5, 2, 3, 6, 1 ausgeben. Zwei zusätzliche Aufrufe mit denselben Schüsseln und verschiedenen Eingangsfolgen prüfen die Trennung der Ausgaben. Gezielte Änderungen an der Eingabe und an ausgelesenen Ergebnis- und Diagnosewerten prüfen, ob die übrigen Werte erhalten bleiben.
+
+### Ergebnis der nativen Prüfung
+
+Alle zwölf Nachrührrunden bewahren die Reihenfolge von Tropfen 46. Die 72 Schüsselinhalte und alle Rührordnungen bleiben gleich. Sämtliche sechs Kopierprüfungen bestehen. [Prüfbericht der Stufe 23](audit_evidence/STAGE23_PATCH11_20261213.md).

@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 22 von 55](audit_evidence/STAGE22_DISCOVERY11_20261213.md) ist abgenommen. In Stufe 23 sichert PATCH11 die Reihenfolge von Tropfen 46 einmal vor dem Nachrühren. Die native Prüfung und die Abnahme stehen aus.
+[Stufe 23 von 55](audit_evidence/STAGE23_PATCH11_20261213.md) ist abgenommen. Alle zwölf Nachrührrunden bewahren die Reihenfolge von Tropfen 46. Die 72 Schüsselinhalte und alle Rührordnungen bleiben gleich. Sämtliche sechs Kopierprüfungen bestehen.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
