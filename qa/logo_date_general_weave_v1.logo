@@ -1,0 +1,62 @@
+; PC-BRANCH-LOGO-IDO. Izolita QA por nefixigita vektoro.
+; La lasta strato havas G(u) = C(u+m-1,m-1) per sumo di binomiali.
+; Por la cetera strati aktualigez la tabelo en kreskanta ordino.
+; La lektata poziciono u+m-1 esas strikte plu granda kam u.
+to qa.dg.start :v
+  if not (qa.fw.valid :v) [output []]
+  localmake "n 0
+  foreach :v [
+    if ? < 4 [output []]
+    make "n (:n + ? - 1)
+  ]
+  localmake "parts reverse :v
+  localmake "m first :parts
+  make "parts butfirst :parts
+  make "n (:n - :m + 1)
+  localmake "a (array (:n + 1) 0)
+  localmake "one bi.small 1
+  localmake "x :one
+  setitem 0 :a :x
+  repeat :n [
+    make "x qa.fw.ratio :x (repcount + :m - 1) repcount
+    if emptyp :x [output []]
+    setitem repcount :a :x
+  ]
+  localmake "gs (list :x :one)
+  localmake "co []
+  localmake "u 0
+  localmake "term []
+  foreach :parts [
+    make "m ?
+    make "n (:n - :m + 1)
+    make "co :one
+    make "x bi.zero
+    repeat (:n + 1) [
+      make "u (repcount - 1)
+      make "term qa.fx.mul :co (item (:u + :m - 1) :a)
+      if emptyp :term [output []]
+      make "x bi.add :x :term
+      setitem :u :a :x
+      if :u < :n [
+        make "co qa.fw.ratio :co (:u + :m - 1) (:u + 1)
+        if emptyp :co [output []]
+      ]
+    ]
+    make "gs fput :x :gs
+  ]
+  output :gs
+end
+
+to qa.dg.choose :ctx :lengths
+  if not qa.ai.context.valid :ctx [output []]
+  localmake "gs qa.dg.start :lengths
+  if emptyp :gs [output []]
+  localmake "flow monster.stage02.ask :ctx 4 32
+  localmake "rank monster.stage02.choose.rank :flow (first :gs)
+  if not monster.stage02.bi.canonical :rank [output []]
+  localmake "word qa.fm.unrank :lengths :gs :rank
+  if emptyp :word [output []]
+  localmake "back qa.fm.rank :lengths :gs :word
+  if not equalp :rank :back [output []]
+  output (list :flow (first :gs) :rank :word)
+end
