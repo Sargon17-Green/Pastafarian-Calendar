@@ -25,3 +25,17 @@ for testfile in test/scroll/*.false; do
   cat "$tmp/out"
   printf '\n'
 done
+# نرصد المسار داخل نسخة مؤقتة من الناتج، دون أن نضيف الطباعة إلى كتلة الإنتاج.
+for observer in qa/scroll/traces/*.sed; do
+  stem=$(basename "$observer" .sed)
+  stem="qa/scroll/traces/$stem"
+  sed -f "$observer" "$dir/arithmetic.false" >"$tmp/trace.false"
+  cat "$stem.false" >>"$tmp/trace.false"
+  timeout 60s "$exe" -e "$tmp/trace.false" >"$tmp/out" 2>"$tmp/err" || {
+    cat "$tmp/out" "$tmp/err" >&2
+    exit 1
+  }
+  [[ ! -s "$tmp/err" ]] || { cat "$tmp/err" >&2; exit 1; }
+  cmp "$stem.expected" "$tmp/out"
+  printf 'ثبت ترتيب العمليات في %s\n' "$stem"
+done
