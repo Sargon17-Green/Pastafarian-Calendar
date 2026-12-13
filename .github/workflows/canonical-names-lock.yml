@@ -185,7 +185,7 @@ jobs:
           if-no-files-found: warn
 
   stage5-gate-cost-diagnostic:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-diagnostic]') && !contains(github.event.head_commit.message, '[stage5-gate-trace]') && !contains(github.event.head_commit.message, '[stage5-sauce-trace]') && !contains(github.event.head_commit.message, '[stage5-drops-shadow-ab]') && !contains(github.event.head_commit.message, '[stage5-visible-shadow-ab]') && !contains(github.event.head_commit.message, '[stage5-cost-profile]') && !contains(github.event.head_commit.message, '[stage5-remainder-ab]') && !contains(github.event.head_commit.message, '[stage5-vba-error-ab]') && !contains(github.event.head_commit.message, '[stage5-vba-error-control]') && !contains(github.event.head_commit.message, '[stage5-vbasupport-regression]') && !contains(github.event.head_commit.message, '[stage5-remainder-vba-pair]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && contains(github.event.head_commit.message, '[stage5-diagnostic]') && !contains(github.event.head_commit.message, '[stage5-gate-trace]') && !contains(github.event.head_commit.message, '[stage5-sauce-trace]') && !contains(github.event.head_commit.message, '[stage5-drops-shadow-ab]') && !contains(github.event.head_commit.message, '[stage5-visible-shadow-ab]') && !contains(github.event.head_commit.message, '[stage5-cost-profile]') && !contains(github.event.head_commit.message, '[stage5-remainder-ab]') && !contains(github.event.head_commit.message, '[stage5-vba-error-ab]') && !contains(github.event.head_commit.message, '[stage5-vba-error-control]') && !contains(github.event.head_commit.message, '[stage5-vbasupport-regression]') && !contains(github.event.head_commit.message, '[stage5-remainder-vba-pair]') && !contains(github.event.head_commit.message, '[stage5-remainder-vba-extended]')
     needs: [verify]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -932,4 +932,85 @@ jobs:
         with:
           name: basic-punjabi-stage5-remainder-vba-pair
           path: ${{ runner.temp }}/remainder-vba-pair-evidence/
+          if-no-files-found: error
+
+  stage5-remainder-vba-extended:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/BASIC+ਪੰਜਾਬੀ' && github.run_attempt == 1 && github.event.before == 'd6be32ec7de35b974831f619edcb39403e8af499' && contains(github.event.head_commit.message, '[stage5-remainder-vba-extended]')
+    needs: [verify]
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: ਸਟੀਕ ਸਰੋਤ ਅਤੇ ਦਾਇਰਾ
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/remainder-vba-extended-evidence"
+          mkdir -p "$E"
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = d6be32ec7de35b974831f619edcb39403e8af499
+          test "$(git rev-parse HEAD:basic)" = 91423c7aa2fda4be8eb683c990817708f102ba3e
+          test "$(git diff --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' '.github/workflows/canonical-names-lock.yml' 'qa/STAGE5_REMAINDER_VBA_EXTENDED_CONTRACT_20261213.md' 'qa/stage5_remainder_vba_extended.py' | sort)"
+          test "$(git hash-object qa/stage5_remainder_vba_extended.py)" = 3029d5d0e754e6ec24e89d701a8093e6afae20f5
+          test "$(git hash-object qa/STAGE5_REMAINDER_VBA_EXTENDED_CONTRACT_20261213.md)" = e0a6e7d905cb11f01e138abe32846e0c805427bd
+          test "$(git hash-object basic/qa/stage4_bigint_differential.py)" = 5272b76fe4cc673d8cd1952c7de0cbb156ab36a1
+          /usr/bin/python3 -m py_compile qa/stage5_remainder_vba_extended.py
+          /usr/bin/python3 qa/stage5_remainder_vba_extended.py --self-test
+          printf '%s\n' "$GITHUB_SHA" > "$E/checked-head.txt"
+          printf '%s\n' "$GITHUB_RUN_ID" > "$E/run-id.txt"
+      - name: ਵੱਖਰਾ LibreOffice ਵਾਤਾਵਰਣ
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libreoffice-core libreoffice-common python3-uno
+          libreoffice --version
+          /usr/bin/python3 -c 'import uno'
+      - name: ਫ਼ੈਸਲਾ 11 ਅਧੀਨ 206 ਮਾਮਲਿਆਂ ਦੀ ਵੱਖਰੀ ਜਾਂਚ
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/remainder-vba-extended-evidence"
+          /usr/bin/python3 - <<'PY'
+          import json, os, pathlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"remainder-vba-extended-authorization.json"
+          with p.open("x",encoding="utf-8") as f:
+              json.dump({"project_id":"PC-BRANCH-BASIC-PUNJABI","head":os.environ["GITHUB_SHA"],
+                         "scope":"DECISION_11_REMAINDER_VBA_EXTENDED_REGRESSION_ONCE","decision":11,
+                         "run_id":os.environ["GITHUB_RUN_ID"],"attempt":1,
+                         "parent":"d6be32ec7de35b974831f619edcb39403e8af499",
+                         "input_sha256":"d185e1f654611063b405f8c29b2ac6a64b1b1d273e5a39202d8d4dc18167b7f5",
+                         "expected_sha256":"e1b604f86af3eb66c5d950a9c6f5294c2c065e3667aba44510ae50e0bbeb6059",
+                         "cases":206,"metamorphic_checks":48},f,sort_keys=True)
+              print(file=f)
+          PY
+          ulimit -v 4194304
+          ulimit -t 420
+          set +e
+          timeout --kill-after=10s 540s /usr/bin/python3 qa/stage5_remainder_vba_extended.py --output-dir "$E/result" --authorization "$RUNNER_TEMP/remainder-vba-extended-authorization.json" --expected-head "$GITHUB_SHA" > "$E/stdout.txt" 2> "$E/stderr.txt"
+          rc=$?
+          set -e
+          printf '%s\n' "$rc" > "$E/exit.txt"
+          if [ -f "$RUNNER_TEMP/remainder-vba-extended-authorization.consumed" ]; then
+            cp "$RUNNER_TEMP/remainder-vba-extended-authorization.consumed" "$E/authorization-consumed.txt"
+          fi
+          test "$rc" = 0
+          cd "$E/result"
+          sha256sum -c SHA256SUMS
+          grep -Fx REMAINDER_VBA_EXTENDED_QA_PASS_NOT_STAGE5_ACCEPTANCE status.txt
+          test "$(sha256sum authorization.json | cut -d ' ' -f 1)" = "$(cat ../authorization-consumed.txt)"
+          test ! -s ../stderr.txt
+          cat report.json
+      - name: ਕੱਚੇ ਸਬੂਤ ਸੰਭਾਲੋ
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: basic-punjabi-stage5-remainder-vba-extended
+          path: ${{ runner.temp }}/remainder-vba-extended-evidence/
           if-no-files-found: error
