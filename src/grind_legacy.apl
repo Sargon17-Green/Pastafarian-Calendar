@@ -8,8 +8,15 @@
   z←tabelle[⎕IO+g;]
 ∇
 
-∇ z←MonsterGrindTable
-  z←LegacyGrindTable
+⍝ Stufe 15: Der alte Leser zählt ab null und bleibt für den historischen Aufruf erhalten.
+⍝ Die dauerhafte Nullzeile verschiebt die Daten genau um einen Platz. Steinart 0 bedeutet keine Steinart.
+∇ z←MonsterGrindTable;alt;g
+  z←12 5⍴0
+  ⍝ Der Sammelzugriff z[1+⍳11;]←LegacyGrindTable scheiterte in NARS. Den alten Block zeilenweise eintragen.
+  alt←LegacyGrindTable
+  :For g :In ⍳11
+      z[g+1;]←alt[g;]
+  :EndFor
 ∇
 
 ⍝ Die Eingabe enthält Arbeitswerte, Steintabelle, sichtbaren Speicher und rückwärtige Ablage.
@@ -46,4 +53,16 @@
       g←g+1
   :EndRepeat
   z←stand[1]
+∇
+
+⍝ Jeder fertige Tropfen steht im lokalen Speicher, bevor die nächste Berechnung beginnt.
+∇ z←werte MonsterVisible paket;steine;ablage;sichtbar;daten;i
+  steine←⊃paket[1]
+  ablage←⊃paket[2]
+  sichtbar←46⍴0x
+  :For i :In ⍳46
+      daten←(⊂werte),(⊂steine),(⊂sichtbar),(⊂ablage)
+      sichtbar[i]←i OneVisibleDrop daten
+  :EndFor
+  z←sichtbar
 ∇

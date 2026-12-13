@@ -1,9 +1,24 @@
+⍝ Testkopie der früheren vollständigen Schleife mit der unveränderten alten Tabelle.
+∇ z←i Stage14LegacyDrop daten;stand;tabelle;steine;g;paket
+  stand←i VisibleDropStart daten
+  tabelle←LegacyGrindTable
+  steine←⊃daten[2]
+  g←1
+  :Repeat
+      :If g=12 ⋄ :Leave ⋄ :EndIf
+      paket←(⊂tabelle),(⊂steine[i;]),(⊂g)
+      stand←stand ApplyLegacyGrind paket
+      g←g+1
+  :EndRepeat
+  z←stand[1]
+∇
+
 ⍝ Stufe 14: Klassifikation der zwölf Indizes von null bis elf.
 ⍝ 1 = erste Datenzeile, 2 = nachgewiesene Verschiebung um eine Zeile, 0 = bestätigter Zugriffsfehler.
 
 ∇ z←Stage14GrindProbe;tabelle;zeile;g;direkt;zugriff
   AssertEqual (⊂1) (⊂⎕IO) (⊂'Der Indexursprung bleibt eins')
-  tabelle←MonsterGrindTable
+  tabelle←LegacyGrindTable
   AssertEqual (⊂11 5) (⊂⍴tabelle) (⊂'Die alte Tabelle hat elf Zeilen und fünf Spalten')
   AssertEqual (⊂VISIBLE_GRINDS) (⊂tabelle) (⊂'Alle elf Datenzeilen stehen in der richtigen Reihenfolge')
   z←12⍴¯1
@@ -33,7 +48,7 @@
   ablage←werte BuildHiddenWithBackwardStorage steine
   daten←(⊂werte),(⊂steine),(⊂sichtbar),(⊂ablage)
   stand←1 VisibleDropStart daten
-  tabelle←MonsterGrindTable
+  tabelle←LegacyGrindTable
   ref←grund WorkCounts grund
   verborgen←BuildHidden ref
   p1←verborgen[1]
@@ -55,7 +70,7 @@
   paket←(⊂tabelle),(⊂steine[1;]),(⊂11)
   direkt←⎕EC 'tabelle[12;]'
   schritt←⎕EC 'stand ApplyLegacyGrind paket'
-  gesamt←⎕EC '1 OneVisibleDrop daten'
+  gesamt←⎕EC '1 Stage14LegacyDrop daten'
   AssertEqual (⊂0) (⊂direkt[1]) (⊂'Die zwölfte Zeile fehlt tatsächlich')
   AssertEqual (⊂direkt[1]) (⊂schritt[1]) (⊂'Der elfte Mahlgang scheitert')
   AssertEqual (⊂direkt[2]) (⊂schritt[2]) (⊂'Der elfte Mahlgang meldet denselben Fehlertyp')
@@ -64,11 +79,28 @@
   z[12]←⊃gesamt[1]
 ∇
 
-∇ RunStage14Tests;zeilen;tropfen
+∇ RunStage14Tests;zeilen;tropfen;tabelle;g;grund;werte;steine;ablage;sichtbar;daten;ref;verborgen;soll;ist
   RunStage13Tests
   zeilen←Stage14GrindProbe
   tropfen←Stage14DropProbe
   AssertEqual (⊂1 2 2 2 2 2 2 2 2 2 2 0) (⊂zeilen) (⊂'Alle zwölf Tabellenzugriffe sind belegt')
   AssertEqual (⊂1 1 1 1 1 1 1 1 1 1 1 0) (⊂tropfen) (⊂'Der Anfang, zehn Mahlgänge und der Fehler sind belegt')
-  ⎕←'DISCOVERY07: ZEHN VERSCHOBENE ZEILEN UND FEHLER IM ELFTEN MAHLGANG'
+  tabelle←MonsterGrindTable
+  AssertEqual (⊂12 5) (⊂⍴tabelle) (⊂'Die aktive Tabelle enthält die Nullzeile und elf Mahlzeilen')
+  AssertEqual (⊂0 0 0 0 0) (⊂tabelle LegacyGrindRow 0) (⊂'Index null ist die dauerhafte Nullzeile')
+  :For g :In ⍳11
+      AssertEqual (⊂VISIBLE_GRINDS[g;]) (⊂tabelle LegacyGrindRow g) (⊂'Die aktive Mahlzeile stimmt vollständig mit der Referenz überein')
+  :EndFor
+  grund←¯15055671x
+  werte←grund PatchedCounts grund
+  steine←GetStoneTableThroughLegacyBuilder
+  ablage←werte BuildHiddenWithBackwardStorage steine
+  sichtbar←46⍴0x
+  daten←(⊂werte),(⊂steine),(⊂sichtbar),(⊂ablage)
+  ref←grund WorkCounts grund
+  verborgen←BuildHidden ref
+  soll←ref BuildVisible verborgen
+  ist←1 OneVisibleDrop daten
+  AssertEqual (⊂soll[1]) (⊂ist) (⊂'Der erste sichtbare Tropfen besteht alle elf Mahlgänge')
+  ⎕←'DISCOVERY07: ALTWEG BESTAETIGT, ELF MAHLZEILEN UND ERSTER TROPFEN BESTANDEN'
 ∇

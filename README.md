@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 14 von 55](audit_evidence/STAGE14_DISCOVERY07_20261213.md) ist abgenommen. Die erste Datenzeile steht am alten Index 0. Die Mahlgänge 1 bis 10 lasen jeweils die folgende Zeile. Der elfte Zugriff und der vollständige Aufruf scheiterten mit demselben Fehlertyp wie die direkte Indizierung außerhalb der Tabelle. Die früheren Prüfungen bestanden.
+Kandidat für Stufe 15 von 55 (PATCH 07) auf Basis der [abgenommenen Stufe 14](audit_evidence/STAGE14_DISCOVERY07_20261213.md). Die dauerhafte Nullzeile belegt den alten Index 0. Die elf Mahlgänge lesen über den unveränderten Leser die Zeilen 1 bis 11. Die native Prüfung und die Abnahme stehen aus.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
@@ -41,8 +41,9 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 - `src/prior_legacy.apl` — alter Rückgriff und Flicken für die verborgenen Positionen.
 - `test/stage12_tests.apl` — unabhängige Zeitachse und Klassifikation aller 138 Zugriffe.
 - `test/stage13_tests.apl` — acht Grenzwerte und 276 Zugriffe in beiden Richtungen.
-- `src/grind_legacy.apl` — historische Mahltabelle und Berechnung eines sichtbaren Tropfens.
+- `src/grind_legacy.apl` — historische Mahltabelle, Nullzeile und Berechnung der 46 sichtbaren Tropfen.
 - `test/stage14_tests.apl` — zwölf Tabellenzugriffe und Prüfung des ersten sichtbaren Tropfens.
+- `test/stage15_tests.apl` — Prüfung der aktiven Mahltabelle und dreier vollständiger Tropfenfolgen.
 - `test/stage01_fixtures.apl` — feste APL-Prüfdatensätze und Erwartungswerte.
 - `test/stage01_tests.apl` — APL-Testgerüst und Bootstrap-Regressionen.
 - `DEVELOPMENT_STAGE.md` — formaler Entwicklungsstatus.
@@ -53,6 +54,6 @@ Für bedeutungstragende Wörter wird die Bedeutung ins Deutsche übersetzt. Für
 
 ## Testaufruf
 
-In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Danach `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden. Es folgen `src/hidden_legacy.apl`, `test/stage10_tests.apl` und `test/stage11_tests.apl`. Danach `src/prior_legacy.apl`, `test/stage12_tests.apl` und `test/stage13_tests.apl` laden. Zuletzt folgen `src/grind_legacy.apl` und `test/stage14_tests.apl`.
+In einen leeren NARS2000-Arbeitsbereich zuerst `src/monster_bootstrap.apl`, `src/normative_oracle.apl` und `src/source_language_catalog.apl` laden. Es folgen `test/stage01_fixtures.apl`, `test/stage01_tests.apl`, `src/save_legacy.apl`, `test/stage02_tests.apl` sowie `test/stage03_tests.apl`. Danach `src/day_legacy.apl`, `test/stage04_tests.apl` und `test/stage05_tests.apl` laden. Es folgen `src/distance_legacy.apl`, `test/stage06_tests.apl` und `test/stage07_tests.apl`. Danach `src/stones_legacy.apl`, `test/stage08_tests.apl` und `test/stage09_tests.apl` laden. Es folgen `src/hidden_legacy.apl`, `test/stage10_tests.apl` und `test/stage11_tests.apl`. Danach `src/prior_legacy.apl`, `test/stage12_tests.apl` und `test/stage13_tests.apl` laden. Zuletzt folgen `src/grind_legacy.apl`, `test/stage14_tests.apl` und `test/stage15_tests.apl`.
 
-Einmal `RunStage14Tests` aufrufen. Über `RunStage13Tests` laufen alle früheren Tests. Die erste Probe prüft die elf Datenzeilen und die Zugriffe von 0 bis 11. Die zweite Probe vergleicht den Beginn und die ersten zehn Mahlgänge des ersten sichtbaren Tropfens mit einer unabhängigen Rechnung für die tatsächlich verwendeten Zeilen. Der elfte Mahlgang und der vollständige Tropfenaufruf müssen denselben Fehler wie die unmittelbare Indizierung von Zeile 12 liefern.
+Einmal `RunStage15Tests` aufrufen. Über `RunStage14Tests` laufen die früheren Tests einschließlich der getrennten historischen Prüfung. Die aktive Tabelle muss an Index 0 die Nullzeile und an den Indizes 1 bis 11 die Referenzzeilen liefern. Für (F, F), (F−1, F+1) und (F+1, F−1) müssen jeweils alle 46 sichtbaren Tropfen übereinstimmen und die Eingaben unverändert bleiben.
