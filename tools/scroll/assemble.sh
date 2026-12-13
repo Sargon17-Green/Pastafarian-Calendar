@@ -33,12 +33,21 @@ compose() {
   copy_original "$cursor" "$length"
   cmp "$raw" "$tmp/$lane.replayed"
 }
+# للرقعة الواحدة مواضع متلازمة. تحمل الإضافات رقم الرقعة نفسه ثم حرفاً.
+# نفحصها معاً قبل فتح أي ملف ونرفض التداخل عند التركيب.
+if [[ -s src/scroll/more.tsv ]]; then
+  awk -F '\t' 'NR==FNR {lane[$1]=$2; next}
+    NF!=4 || $1!~/^[0-9][0-9][0-9][a-z]$/ || seen[$1]++ || lane[substr($1,1,3)]!=$2 || $3!~/^[1-9][0-9]*$/ || $4!~/^[1-9][0-9]*$/ || $4+0<$3+0 {exit 1}' "$map" src/scroll/more.tsv
+  cat "$map" src/scroll/more.tsv >"$tmp/joined.tsv"
+  map="$tmp/joined.tsv"
+fi
 compose arithmetic src/bigint.false
 compose production src/monster_bootstrap.false
 compose reference test/normative_reference.false
 cp "$tmp/arithmetic.body" "$tmp/arithmetic.false"
 cat "$tmp/arithmetic.body" "$tmp/production.body" >"$tmp/production.false"
 cat "$tmp/arithmetic.body" "$tmp/reference.body" >"$tmp/reference.false"
+map=src/scroll/insertions.tsv
 key=$(tail -n 1 "$map" | cut -f1)
 (cd "$tmp" && sha256sum arithmetic.false production.false reference.false) >"$tmp/assembled.sha256"
 cmp "$tmp/assembled.sha256" "qa/scroll/$key.sha256"
