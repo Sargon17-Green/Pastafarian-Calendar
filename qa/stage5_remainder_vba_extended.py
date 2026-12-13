@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """ਵਿਸਤ੍ਰਿਤ BigInt ਰਿਗ੍ਰੈਸ਼ਨ ਜਾਂਚ; ਸਿਰਫ਼ ਅਲੱਗ QA, Stage5 ਦੀ ਸਵੀਕ੍ਰਿਤੀ ਨਹੀਂ।"""
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,19 +14,19 @@ import tempfile
 import threading
 import time
 import traceback
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 BASIC = ROOT / "basic"
 sys.path.insert(0, str(BASIC / "qa"))
 
-import stage3_native_ci as office
 import stage4_bigint_differential as s4
 import stage5_calendar_semantic_ci as s5
 import stage5_remainder_vba_pair as pair
 import stage5_remainder_ab as q
 
 BASE = "d6be32ec7de35b974831f619edcb39403e8af499"
-PARENT = "9af8e5113da07dd44c6c923b2c5798fdf4b6fb76"
+PARENT = "7ed3d16686674e19de49c71d9164e9c6590ac3e8"
 TREE = "91423c7aa2fda4be8eb683c990817708f102ba3e"
 SCOPE = "DECISION_11_REMAINDER_VBA_EXTENDED_REGRESSION_ONCE"
 INPUT_SHA = "d185e1f654611063b405f8c29b2ac6a64b1b1d273e5a39202d8d4dc18167b7f5"
@@ -37,6 +36,7 @@ CANDIDATE_CLONE = "ed89311f371059836e3a0e3beb30d5b0a2159e1e"
 
 PINS = {
     **pair.PINS,
+    "qa/stage5_remainder_vba_pair.py": "7dd575b766970efb911d0215584ee79c06960e2b",
     "basic/qa/stage4_bigint_differential.py": "5272b76fe4cc673d8cd1952c7de0cbb156ab36a1",
 }
 
@@ -72,14 +72,17 @@ def extended_clones():
     addition = "\n" + PROBE + "\n"
     a = first.decode("utf-8")
     b = second.decode("utf-8")
-    assert a.count(pair.MARK) == b.count(pair.MARK) == 1
-    aa = a.replace(pair.MARK, addition + pair.MARK, 1)
-    bb = b.replace(pair.MARK, addition + pair.MARK, 1)
-    assert aa.replace(addition + pair.MARK, pair.MARK, 1) == a
-    assert bb.replace(addition + pair.MARK, pair.MARK, 1) == b
+    assert a.count(q.MARK) == b.count(q.MARK) == 1
+    aa = a.replace(q.MARK, addition + q.MARK, 1)
+    bb = b.replace(q.MARK, addition + q.MARK, 1)
+    assert aa.replace(addition + q.MARK, q.MARK, 1) == a
+    assert bb.replace(addition + q.MARK, q.MARK, 1) == b
     assert [(x, y) for x, y in zip(aa.splitlines(), bb.splitlines()) if x != y] == [
-        (pair.BEFORE, pair.AFTER)
+        (q.BEFORE, q.AFTER)
     ]
+    assert bb.replace(q.AFTER, q.BEFORE, 1) == aa
+    for body in (aa, bb):
+        ET.fromstring(body)
     assert aa.count("Option VBASupport 1") == bb.count("Option VBASupport 1") == 1
     assert aa.count("Public Function QAExtendedBatch(") == 1
     assert bb.count("Public Function QAExtendedBatch(") == 1
@@ -96,11 +99,16 @@ def static():
     copies = extended_clones()
     cases, groups, raw, expected = vectors()
     assert len(expected.splitlines()) == 206
-    assert sum(1 for x in groups for _ in (x[1], x[2])) == 48
+    assert len(set(groups)) == 24
+    for center, plus, minus in groups:
+        assert {center, plus, minus} <= set(cases)
+        assert int(plus) == int(center) + q.M and int(minus) == int(center) - q.M
+    assert len(expected.encode("ascii")) <= 65536
     return copies, cases, groups, raw, expected
 
 
 def source(head):
+    assert re.fullmatch("[0-9a-f]{40}", head)
     assert q.git("rev-parse", "HEAD") == head
     assert q.git("rev-list", "--parents", "-n", "1", head).split() == [head, PARENT]
     assert q.git("rev-parse", "HEAD:basic") == q.git("rev-parse", BASE + ":basic") == TREE
@@ -193,6 +201,7 @@ def invoke(provider, proc, out, payload, expected, deadline):
 
 
 def run_arm(out, bigint, payload, expected):
+    import stage3_native_ci as office
     out.mkdir()
     started = time.monotonic()
     deadline = started + 240
@@ -270,8 +279,8 @@ def run(args):
     out = args.output_dir
     try:
         q.impose_limits()
-        consume(args)
         (original, baseline, candidate), cases, groups, payload, expected = source(args.expected_head)
+        consume(args)
         version = subprocess.check_output(["libreoffice", "--version"], timeout=15)
         (out / "libreoffice-version.txt").write_bytes(version)
         assert version.split()[:2] == [b"LibreOffice", b"26.2.7.3"]
@@ -315,16 +324,17 @@ def run(args):
         left, baseline_s = run_arm(out / "baseline", baseline, payload, expected)
         right, candidate_s = run_arm(out / "candidate", candidate, payload, expected)
         assert left == right == expected
-        by_input = {}
-        for value, line in zip(cases, left.splitlines()):
-            fields = tuple(line.split("\t"))
-            assert len(fields) == 3
-            by_input[value] = fields
-        metamorphic_checks = 0
-        for center, plus, minus in groups:
-            assert by_input[center][1:] == by_input[plus][1:] == by_input[minus][1:]
-            metamorphic_checks += 2
-        assert metamorphic_checks == 48
+        for result in (left, right):
+            by_input = {}
+            for value, line in zip(cases, result.splitlines(), strict=True):
+                fields = tuple(line.split("\t"))
+                assert len(fields) == 3
+                by_input[value] = fields
+            metamorphic_checks = 0
+            for center, plus, minus in groups:
+                assert by_input[center][1:] == by_input[plus][1:] == by_input[minus][1:]
+                metamorphic_checks += 2
+            assert metamorphic_checks == 48
         assert q.sha(left.encode("ascii")) == EXPECTED_SHA
         assert source(args.expected_head) == ((original, baseline, candidate), cases, groups, payload, expected)
         q.put_json(
@@ -344,7 +354,7 @@ def run(args):
                 "production_changed": False,
                 "stage5_accepted": False,
                 "stage4_reopened": False,
-                "timing_scope": "ਇੱਕ ਕ੍ਰਮਵਾਰ ਜੋੜਾ; ਨਿਯੰਤਰਿਤ ਬੈਂਚਮਾਰਕ ਨਹੀਂ",
+                "timing_scope": "ਇੱਕ ਕ੍ਰਮਵਾਰ ਜੋੜਾ। ਨਿਯੰਤਰਿਤ ਬੈਂਚਮਾਰਕ ਨਹੀਂ",
             },
         )
         (out / "status.txt").write_text(
