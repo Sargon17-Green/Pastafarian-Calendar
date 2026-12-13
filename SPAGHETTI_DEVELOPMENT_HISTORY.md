@@ -51,3 +51,13 @@ Die bisherige Regression läuft jetzt für alle vier Eingaben ohne Fehlerfang. D
 ### Ergebnis der nativen Prüfung
 
 Der Altweg liefert für M, 2M, 3M und M+1 weiterhin 0, 0, 0 und 1. Der aktive Weg liefert M, M, M und 1. Alle vier Vergleiche, die 21 Grenzfälle und die ursprüngliche Suite bestanden. [Prüfbericht der Stufe 3](audit_evidence/STAGE03_PATCH01_20261213.md).
+
+## Stufe 4 — DISCOVERY 02
+
+### Was zunächst angenommen wurde
+
+Die alte Tageszählung behandelt beide Seiten des Gründungstags F = −15055671 gleich. Der aktive Aufruf `MonsterDayTag` übernimmt von `OldDayTag` den doppelten absoluten Abstand zu F. Das Ergebnis ist stets gerade.
+
+### Was untersucht wird
+
+Für F−2 und F−1 sagt der Altweg die korrekten Werte 4 und 2 voraus. Für F selbst ergibt er 0, für F+1 und F+2 liefert er 2 und 4. Die Referenz verlangt dort 1, 3 und 5. Der Test prüft zunächst beide Werte gegen feste Vorgaben. Die beiden früheren Tage müssen den Gleichheitsvergleich unmittelbar bestehen. Für die übrigen drei Tage muss der Vergleich nach bestätigter Ungleichheit einen Fehler auslösen. Die tatsächliche native Beobachtung steht noch aus.
