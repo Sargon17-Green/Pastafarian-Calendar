@@ -1,0 +1,863 @@
+[
+{
+  "fase2_aanvaard": false,
+  "model": true,
+  "native": false,
+  "piek_rss_kib": 12672,
+  "productie": false,
+  "project": "PC-BRANCH-CLOJURE-DUTCH",
+  "resultaat": {
+    "per_stap": {
+      "1": 3044,
+      "2": 3044,
+      "3": 3044,
+      "5": 3044,
+      "7": 2836
+    },
+    "prefix_blok_rang": 143952,
+    "profielen": 63,
+    "rechtstreekse_cellen": 9008,
+    "termen": 78331,
+    "weigeringen": 9,
+    "woorden": 3044
+  },
+  "wandtijd_s": 7.499906
+},
+{
+  "fase2_aanvaard": false,
+  "model": true,
+  "native": false,
+  "piek_rss_kib": 32448,
+  "productie": false,
+  "project": "PC-BRANCH-CLOJURE-DUTCH",
+  "resultaat": {
+    "boekingscontrole": {
+      "actief": 519,
+      "eerste_tekort": {
+        "100000": [
+          2,
+          "ACTIVE",
+          114177
+        ]
+      },
+      "met_restblok": 3455694,
+      "nieuw": 32,
+      "oud": 5218257
+    },
+    "bron": {
+      "artefact": 15427597263,
+      "crc": 3,
+      "invoer_sha256": "3c23ca964deaf3986f4a00fae711c3cb1281800902456bb132ebc700ad81259a",
+      "orakel_sha256": "b34fba84efcd44e5597309cb4ff32f01b0d623142170e2e9eed77df592deab47",
+      "zip_sha256": "d20f9b49ab6f1b109a3fbd938a183dacdb54eaaf21a0abeb67d78e5f9f105e7d"
+    },
+    "certificaat": {
+      "bitwerk": 64451838941170797954816,
+      "scalar": 548176392704,
+      "volume": 987726308,
+      "woord": 85722
+    },
+    "eerste_active": 114177,
+    "gevallen": {
+      "canoniek": {
+        "bitwerk": 165156949459,
+        "bitwerk_met_besturingsgrens": 180207570387,
+        "blok_sha256": "13a060ddfea23991be7bcc823852637d4e6ee6acc43ebce23201bad566219fe3",
+        "cellen": 56042,
+        "dag": 18,
+        "grootste_woord": 17565,
+        "herstel": 68,
+        "losse_factoren": 68,
+        "maand": 10,
+        "operaties": {
+          "add": 122817,
+          "compare": 9747,
+          "div": 91506,
+          "mod": 147292,
+          "mul": 131540,
+          "sub": 17330
+        },
+        "piek_factoren": 8,
+        "piek_primitief_bits": 52691,
+        "piek_primitief_woorden": 4,
+        "prefix_sha256": "65c683810ee69f740e38334bbc67969d4ac429bc7d7943646a2a02aa14d8ae0b",
+        "rang_sha256": "a5ee76ac92a58289a3c518c7939ff0e50846db4260718778552b34e7f942fcd4",
+        "rekenstappen": 520232,
+        "restrang_sha256": "7a871818c3d6ce6ca8ec85af03688d9a259bb8787e6789af2cb56cd880dc731a",
+        "scalar_met_besturingsgrens": 235686184,
+        "termen": 136
+      },
+      "direct_openen": {
+        "bitwerk": 171494096499,
+        "bitwerk_met_besturingsgrens": 186544717427,
+        "blok_sha256": "d4c2c203f3439ecb3067cdc43ebd1644af46f1741625e4a8a9da87bb5fdffefc",
+        "cellen": 56248,
+        "dag": 56,
+        "grootste_woord": 17565,
+        "herstel": 274,
+        "losse_factoren": 274,
+        "maand": 5,
+        "operaties": {
+          "add": 148191,
+          "compare": 16579,
+          "div": 134931,
+          "mod": 231580,
+          "mul": 163273,
+          "sub": 30316
+        },
+        "piek_factoren": 31,
+        "piek_primitief_bits": 52691,
+        "piek_primitief_woorden": 4,
+        "prefix_sha256": "f3e9967eb8cfb0bd99ea983a5eb022e1abc8007a5b826e7f30e15185c1011443",
+        "rang_sha256": "4633d5276890f54ad7bff10631d9d3e82c0efecc0645d7462f2c363f4a0c3fc6",
+        "rekenstappen": 724870,
+        "restrang_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "scalar_met_besturingsgrens": 235890822,
+        "termen": 548
+      },
+      "lange_producten": {
+        "bitwerk": 406048780572,
+        "bitwerk_met_besturingsgrens": 421099401500,
+        "blok_sha256": "706285dcdbcca47b665077d67451f8401a55f16a3d36c8d9090ed02f3082ed9c",
+        "cellen": 56235,
+        "dag": 83,
+        "geopend": 5,
+        "grootste_woord": 17565,
+        "herstel": 261,
+        "losse_factoren": 261,
+        "maand": 5,
+        "operaties": {
+          "add": 137191,
+          "compare": 3417,
+          "div": 84456,
+          "mod": 90882,
+          "mul": 139057,
+          "sub": 3978
+        },
+        "piek_factoren": 4,
+        "piek_primitief_bits": 52691,
+        "piek_primitief_woorden": 4,
+        "prefix_sha256": "4b2ec030f5f3acfb12962c7e6884fe9e47131563917990cb93b147be737dd7a5",
+        "rang_sha256": "6ba532160c1c64c6ff0aa34694ffef1c289399b00ed1aa04aa1edcd48d37170d",
+        "rekenstappen": 458981,
+        "restrang_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "scalar_met_besturingsgrens": 235624933,
+        "termen": 522
+      },
+      "ongunstig_voor_deelrij": {
+        "bitwerk": 255862139567,
+        "bitwerk_met_besturingsgrens": 270912760495,
+        "blok_sha256": "d4c2c203f3439ecb3067cdc43ebd1644af46f1741625e4a8a9da87bb5fdffefc",
+        "cellen": 56233,
+        "dag": 56,
+        "grootste_woord": 17565,
+        "herstel": 259,
+        "losse_factoren": 259,
+        "maand": 5,
+        "operaties": {
+          "add": 144900,
+          "compare": 12715,
+          "div": 120123,
+          "mod": 190519,
+          "mul": 156118,
+          "sub": 22603
+        },
+        "piek_factoren": 2,
+        "piek_primitief_bits": 52690,
+        "piek_primitief_woorden": 4,
+        "prefix_sha256": "564a5141434aaf9f3b0ef296bd4250e645fd8673074b8b0aacaed2b79a19f138",
+        "rang_sha256": "8811ee8387172bf6a6e4818c1f495d3e443b3fb42d586e78eb0865db421fcbff",
+        "rekenstappen": 646978,
+        "restrang_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "scalar_met_besturingsgrens": 235812930,
+        "termen": 518
+      }
+    },
+    "grens_alle_rangen": 56248,
+    "herordening": {
+      "aflopend": {
+        "bouw": 60529,
+        "opbouw_past": true
+      },
+      "oplopend": {
+        "bouw": 52687,
+        "opbouw_past": true
+      }
+    },
+    "min_een": {
+      "bitwerk": 171406409554,
+      "bitwerk_met_besturingsgrens": 186457030482,
+      "cellen": 56247,
+      "grootste_woord": 17565,
+      "herstel": 273,
+      "losse_factoren": 273,
+      "operaties": {
+        "add": 148069,
+        "compare": 16516,
+        "div": 134647,
+        "mod": 230917,
+        "mul": 163094,
+        "sub": 30201
+      },
+      "piek_factoren": 31,
+      "piek_primitief_bits": 52691,
+      "piek_primitief_woorden": 4,
+      "rekenstappen": 723444,
+      "resultaat": false,
+      "scalar_met_besturingsgrens": 235889396,
+      "termen": 546,
+      "weigering": [
+        "cel vooraf",
+        56247,
+        32,
+        487,
+        519
+      ]
+    },
+    "opbouw": {
+      "bitwerk": 145068270141,
+      "grootste_woord": 17565,
+      "operaties": {
+        "add": 111916,
+        "div": 55942,
+        "mod": 55942,
+        "mul": 111916
+      },
+      "piek_primitief_bits": 52690,
+      "piek_primitief_woorden": 4,
+      "rekenstappen": 335716
+    },
+    "oud_herstel_max": 10777,
+    "oud_vraag_max": 66751,
+    "oude_selectie": {
+      "gemeten": 66751,
+      "resultaat": true
+    },
+    "plan": {
+      "ankers": 7637,
+      "besturingsgrens": 235165952,
+      "bitgrens": 17897469626976464,
+      "bouw": 55974,
+      "bouwplaatsen": 7755,
+      "bovengrens": 56493,
+      "plaatsgrens": 10710,
+      "rekengrens": 2435604,
+      "scalargrens": 237601556,
+      "selectieplaatsen": 7703,
+      "stap": 2
+    },
+    "positie": 520,
+    "profiel": [
+      103,
+      119,
+      108,
+      107,
+      112,
+      95,
+      116,
+      113,
+      117,
+      70,
+      85,
+      120,
+      111,
+      122,
+      110,
+      75,
+      116,
+      107,
+      121,
+      122,
+      100,
+      93,
+      119,
+      106,
+      80,
+      114,
+      123,
+      117,
+      113,
+      114,
+      117,
+      102,
+      122
+    ],
+    "totaal_sha256": "9eb1e60cbcebe6eb9feb11307f72041402b4bd961728ada82ce23148beae99aa"
+  },
+  "wandtijd_s": 8.568683
+},
+{
+  "fase2_aanvaard": false,
+  "model": true,
+  "native": false,
+  "piek_rss_kib": 40280,
+  "productie": false,
+  "project": "PC-BRANCH-CLOJURE-DUTCH",
+  "resultaat": {
+    "boekingscontrole": {
+      "actief": 2121,
+      "eerste_tekort": {
+        "100000": [
+          2,
+          "ACTIVE",
+          186693
+        ],
+        "5000000": [
+          43,
+          "ACTIVE",
+          5028942
+        ]
+      },
+      "met_restblok": 9062099,
+      "nieuw": 44,
+      "oud": 13056276
+    },
+    "bron": {
+      "artefact": 16382161237,
+      "crc": 25,
+      "invoer_sha256": "f1c61c5f3b779e3a44ac3ed4d7f062f7635b25d6519fa8e4a67adce7b870ad05",
+      "orakel_sha256": "3a7cb18d08b40ee0e1616a84731a63adee1cd18187c83a8b5a4382223bde7823",
+      "zip_sha256": "73a88f62c500343516b8adfa01ff29440b3df3f1ec409b13c69d030d2ffc803b"
+    },
+    "certificaat": {
+      "bitwerk": 39403835375643813315968,
+      "scalar": 4877235271424,
+      "volume": 344031454,
+      "woord": 22470
+    },
+    "eerste_active": 186693,
+    "gevallen": {
+      "canoniek": {
+        "bitwerk": 374211548439,
+        "bitwerk_met_besturingsgrens": 598176765207,
+        "blok_sha256": "0b8e52bd2c0d559647f2cfc33e7ca23a3d34f61397e91a22f8281f74dba6cc7b",
+        "cellen": 97608,
+        "dag": 68,
+        "grootste_woord": 22470,
+        "herstel": 214,
+        "losse_factoren": 493,
+        "maand": 33,
+        "operaties": {
+          "add": 241733,
+          "compare": 55938,
+          "div": 292319,
+          "mod": 610688,
+          "mul": 296848,
+          "sub": 103113
+        },
+        "piek_factoren": 54,
+        "piek_primitief_bits": 67407,
+        "piek_primitief_woorden": 4,
+        "prefix_sha256": "7d6f42ab49adcad39e8c24405d2e5c2ed01bbd03d4dfe5dcd136cd8916b4b243",
+        "rang_sha256": "160ca5c4a8ee5d0ec29c583a0d7ab91a71d8be4b7dc4c139ebaae066596dcff3",
+        "rekenstappen": 1600639,
+        "restrang_sha256": "ae857b907d1132c8bb873cfedee73ef6e5001c5922df3eeb88848ee6608d18f2",
+        "scalar_met_besturingsgrens": 3501057151,
+        "termen": 1991
+      },
+      "direct_openen": {
+        "bitwerk": 400284957904,
+        "bitwerk_met_besturingsgrens": 624250174672,
+        "blok_sha256": "85db7b1c67fbf28887e9d466d8f13624354497deeabac6f66452e1fa23b028e9",
+        "cellen": 99168,
+        "dag": 70,
+        "grootste_woord": 22470,
+        "herstel": 1774,
+        "losse_factoren": 1774,
+        "maand": 21,
+        "operaties": {
+          "add": 387919,
+          "compare": 79884,
+          "div": 494595,
+          "mod": 960415,
+          "mul": 464985,
+          "sub": 147428
+        },
+        "piek_factoren": 47,
+        "piek_primitief_bits": 67407,
+        "piek_primitief_woorden": 4,
+        "prefix_sha256": "b86fe6592717803745cb34cfb4478984ed94d13bcfd2c8e4b3c5090f84d6f5fd",
+        "rang_sha256": "442115c5c4fde8e5b44b4f520ac6af27b2b063a4cfdb9dd2dcb46e2824a40fa9",
+        "rekenstappen": 2535226,
+        "restrang_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "scalar_met_besturingsgrens": 3501991738,
+        "termen": 7009
+      },
+      "lange_producten": {
+        "bitwerk": 1453656372002,
+        "bitwerk_met_besturingsgrens": 1677621588770,
+        "blok_sha256": "3ab823f9a31c745f6082e16622dfcc11c7b669c3d9a1443ce51fe1f69aa5d85c",
+        "cellen": 99164,
+        "dag": 93,
+        "geopend": 21,
+        "grootste_woord": 22470,
+        "herstel": 1770,
+        "losse_factoren": 5270,
+        "maand": 21,
+        "operaties": {
+          "add": 713601,
+          "compare": 32109,
+          "div": 662187,
+          "mod": 809244,
+          "mul": 782785,
+          "sub": 51859
+        },
+        "piek_factoren": 34,
+        "piek_primitief_bits": 67407,
+        "piek_primitief_woorden": 4,
+        "prefix_sha256": "72f0260f1658f0f6d936ba27be0bf68d7c41ac0f19229ff4b3db686638dcafc1",
+        "rang_sha256": "d1b306222ee3d4b0efbdfc732a9b344c6b47e1681e03b52381d84706be0fda6e",
+        "rekenstappen": 3051785,
+        "restrang_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "scalar_met_besturingsgrens": 3502508297,
+        "termen": 21740
+      },
+      "ongunstig_voor_deelrij": {
+        "bitwerk": 544090958742,
+        "bitwerk_met_besturingsgrens": 768056175510,
+        "blok_sha256": "85db7b1c67fbf28887e9d466d8f13624354497deeabac6f66452e1fa23b028e9",
+        "cellen": 99161,
+        "dag": 70,
+        "grootste_woord": 22470,
+        "herstel": 1767,
+        "losse_factoren": 2160,
+        "maand": 21,
+        "operaties": {
+          "add": 422927,
+          "compare": 75365,
+          "div": 514359,
+          "mod": 949948,
+          "mul": 500004,
+          "sub": 138397
+        },
+        "piek_factoren": 21,
+        "piek_primitief_bits": 67405,
+        "piek_primitief_woorden": 4,
+        "prefix_sha256": "6ec8b45d206a84619f493de4bef949f5143a05c5bba1b64333de2d314ce48e9c",
+        "rang_sha256": "0ef5c93efa035c8c143377e23105331c0b1978ca34af78fdbd3b085e9a1f01ff",
+        "rekenstappen": 2601000,
+        "restrang_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "scalar_met_besturingsgrens": 3502057512,
+        "termen": 8717
+      }
+    },
+    "grens_alle_rangen": 99168,
+    "herordening": {
+      "aflopend": {
+        "bouw": 106237,
+        "opbouw_past": false,
+        "weigering": [
+          "opbouw vooraf",
+          106237
+        ]
+      },
+      "oplopend": {
+        "bouw": 78607,
+        "opbouw_past": true
+      }
+    },
+    "min_een": {
+      "bitwerk": 400261159793,
+      "bitwerk_met_besturingsgrens": 624226376561,
+      "cellen": 99167,
+      "grootste_woord": 22470,
+      "herstel": 1773,
+      "losse_factoren": 1773,
+      "operaties": {
+        "add": 387813,
+        "compare": 79856,
+        "div": 494422,
+        "mod": 960078,
+        "mul": 464853,
+        "sub": 147378
+      },
+      "piek_factoren": 47,
+      "piek_primitief_bits": 67407,
+      "piek_primitief_woorden": 4,
+      "rekenstappen": 2534400,
+      "resultaat": false,
+      "scalar_met_besturingsgrens": 3501990912,
+      "termen": 7006,
+      "weigering": [
+        "cel vooraf",
+        99167,
+        44,
+        2078,
+        2122
+      ]
+    },
+    "opbouw": {
+      "bitwerk": 294186310842,
+      "grootste_woord": 22470,
+      "operaties": {
+        "add": 194744,
+        "div": 97350,
+        "mod": 97350,
+        "mul": 194744
+      },
+      "piek_primitief_bits": 67405,
+      "piek_primitief_woorden": 4,
+      "rekenstappen": 584188
+    },
+    "oud_herstel_max": 65442,
+    "oud_vraag_max": 162836,
+    "oude_selectie": {
+      "gemeten": 100000,
+      "resultaat": false,
+      "weigering": [
+        "herstelcap",
+        100000,
+        24,
+        156,
+        180
+      ]
+    },
+    "plan": {
+      "ankers": 12125,
+      "besturingsgrens": 3499456512,
+      "bitgrens": 22066111977880368,
+      "bouw": 97394,
+      "bouwplaatsen": 12394,
+      "bovengrens": 99515,
+      "plaatsgrens": 12735,
+      "rekengrens": 43703404,
+      "scalargrens": 3543159916,
+      "selectieplaatsen": 12395,
+      "stap": 6
+    },
+    "positie": 2122,
+    "profiel": [
+      115,
+      108,
+      119,
+      109,
+      106,
+      81,
+      115,
+      114,
+      117,
+      120,
+      98,
+      52,
+      81,
+      97,
+      121,
+      97,
+      115,
+      96,
+      107,
+      61,
+      106,
+      115,
+      119,
+      39,
+      84,
+      103,
+      115,
+      107,
+      55,
+      119,
+      97,
+      50,
+      122,
+      110,
+      81,
+      54,
+      101,
+      83,
+      88,
+      40,
+      25,
+      77,
+      98,
+      122,
+      105
+    ],
+    "totaal_sha256": "c0c08ac89c8faaaf589d1b3e076fe1e96405f2ad7172a15efa9d028fb43fb6f8"
+  },
+  "wandtijd_s": 27.217082
+},
+{
+  "fase2_aanvaard": false,
+  "model": true,
+  "native": false,
+  "piek_rss_kib": 32460,
+  "productie": false,
+  "project": "PC-BRANCH-CLOJURE-DUTCH",
+  "resultaat": {
+    "boekingscontrole": {
+      "actief": 3331,
+      "eerste_tekort": {
+        "100000": [
+          2,
+          "ACTIVE",
+          147961
+        ],
+        "5000000": [
+          73,
+          "ACTIVE",
+          5002309
+        ]
+      },
+      "met_restblok": 5709134,
+      "nieuw": 40,
+      "oud": 8579804
+    },
+    "bron": {
+      "artefact": 16498357742,
+      "crc": 3,
+      "invoer_sha256": "dd4c027a3bfb830e9da981519fc0d3ccac51b61d2ae46982e68d56a2570a9705",
+      "orakel_sha256": "f9f3c9f073de6f72600ccf935f5d05e6b1cea857e67f490dfa1b0188fb59a913",
+      "zip_sha256": "7dd83af3e045ef47dba0607cad4f56de53829cb8f320de7479a1380cbf9bc3a5"
+    },
+    "certificaat": {
+      "bitwerk": 703427984782694736170240,
+      "scalar": 5566966253824,
+      "volume": 1311791198,
+      "woord": 88866
+    },
+    "eerste_active": 147961,
+    "gevallen": {
+      "canoniek": {
+        "bitwerk": 232349391964,
+        "bitwerk_met_besturingsgrens": 679569103964,
+        "blok_sha256": "af7fe1db8fcb419293ce680271efc58e36de9dee94c7d6440554ca0f0b8c71b9",
+        "cellen": 70060,
+        "dag": 110,
+        "grootste_woord": 18946,
+        "herstel": 117,
+        "losse_factoren": 308,
+        "maand": 17,
+        "operaties": {
+          "add": 173788,
+          "compare": 75984,
+          "div": 302737,
+          "mod": 705057,
+          "mul": 246676,
+          "sub": 138411
+        },
+        "piek_factoren": 61,
+        "piek_primitief_bits": 56834,
+        "piek_primitief_woorden": 4,
+        "prefix_sha256": "1ac0ecade1ffc8a722df5307ecf4836bd3a511db60aca4678035c31148d02d37",
+        "rang_sha256": "cbae80b00460b3032e1ecb803ed6310750fded100208a6440977cd802c51c819",
+        "rekenstappen": 1642653,
+        "restrang_sha256": "96e9f5903b1820dc6588d7db198054ea0dbbd9e1e42618c2db5a080b62984fd6",
+        "scalar_met_besturingsgrens": 6989450653,
+        "termen": 1679
+      },
+      "direct_openen": {
+        "bitwerk": 264469789776,
+        "bitwerk_met_besturingsgrens": 711689501776,
+        "blok_sha256": "10a7cdbbb3c0819be4e1a607635a989936c4ca3da4054176da6b32077e0502d8",
+        "cellen": 72803,
+        "dag": 27,
+        "grootste_woord": 18946,
+        "herstel": 2860,
+        "losse_factoren": 2860,
+        "maand": 38,
+        "operaties": {
+          "add": 495164,
+          "compare": 82315,
+          "div": 614246,
+          "mod": 1049492,
+          "mul": 574613,
+          "sub": 145150
+        },
+        "piek_factoren": 44,
+        "piek_primitief_bits": 56834,
+        "piek_primitief_woorden": 4,
+        "prefix_sha256": "52bfef98cd90ee01b257826b75e329b423302d1bcccc4449c1de8e80b3378ee2",
+        "rang_sha256": "57f52d9fadb77c471c785104190e380696d7de0591f41b09142bfc5be44b0c34",
+        "rekenstappen": 2960980,
+        "restrang_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "scalar_met_besturingsgrens": 6990768980,
+        "termen": 12771
+      },
+      "lange_producten": {
+        "bitwerk": 402823868215,
+        "bitwerk_met_besturingsgrens": 850043580215,
+        "blok_sha256": "2279de956fd233bc3123998c11dc54d5e098fd06905b02440c88419019d6dd28",
+        "cellen": 72803,
+        "dag": 29,
+        "geopend": 38,
+        "grootste_woord": 18946,
+        "herstel": 2860,
+        "losse_factoren": 7095,
+        "maand": 38,
+        "operaties": {
+          "add": 955637,
+          "compare": 75733,
+          "div": 1022049,
+          "mod": 1410878,
+          "mul": 1110790,
+          "sub": 131984
+        },
+        "piek_factoren": 51,
+        "piek_primitief_bits": 56834,
+        "piek_primitief_woorden": 4,
+        "prefix_sha256": "01d702ca96411537a2c0a56a00d730cfdfa0c693f2eb8b6626e7f7aedc65331f",
+        "rang_sha256": "390421de46de04b45a43bbf6eea09d9fbddd7115349b79fc724612e5f3c56347",
+        "rekenstappen": 4707071,
+        "restrang_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "scalar_met_besturingsgrens": 6992515071,
+        "termen": 45691
+      },
+      "ongunstig_voor_deelrij": {
+        "bitwerk": 394188348171,
+        "bitwerk_met_besturingsgrens": 841408060171,
+        "blok_sha256": "10a7cdbbb3c0819be4e1a607635a989936c4ca3da4054176da6b32077e0502d8",
+        "cellen": 72798,
+        "dag": 27,
+        "grootste_woord": 18946,
+        "herstel": 2855,
+        "losse_factoren": 3337,
+        "maand": 38,
+        "operaties": {
+          "add": 535923,
+          "compare": 78316,
+          "div": 639739,
+          "mod": 1048113,
+          "mul": 621129,
+          "sub": 137157
+        },
+        "piek_factoren": 28,
+        "piek_primitief_bits": 56833,
+        "piek_primitief_woorden": 4,
+        "prefix_sha256": "b6c4a1bbc59f095c02602654695b7155576a66efef82a40d42f14fdb265ec813",
+        "rang_sha256": "d36165aeb6d622f9a3e7c965e3ffa58a69a0f3f70c1bed86dbda406b63bd4779",
+        "rekenstappen": 3060377,
+        "restrang_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "scalar_met_besturingsgrens": 6990868377,
+        "termen": 16055
+      }
+    },
+    "grens_alle_rangen": 72803,
+    "herordening": {
+      "aflopend": {
+        "bouw": 87147,
+        "opbouw_past": true
+      },
+      "oplopend": {
+        "bouw": 59293,
+        "opbouw_past": true
+      }
+    },
+    "min_een": {
+      "bitwerk": 264468646851,
+      "bitwerk_met_besturingsgrens": 711688358851,
+      "cellen": 72802,
+      "grootste_woord": 18946,
+      "herstel": 2859,
+      "losse_factoren": 2859,
+      "operaties": {
+        "add": 495042,
+        "compare": 82308,
+        "div": 614120,
+        "mod": 1049353,
+        "mul": 574486,
+        "sub": 145142
+      },
+      "piek_factoren": 44,
+      "piek_primitief_bits": 56834,
+      "piek_primitief_woorden": 4,
+      "rekenstappen": 2960451,
+      "resultaat": false,
+      "scalar_met_besturingsgrens": 6990768451,
+      "termen": 12768,
+      "weigering": [
+        "cel vooraf",
+        72802,
+        40,
+        3292,
+        3332
+      ]
+    },
+    "opbouw": {
+      "bitwerk": 175991059193,
+      "grootste_woord": 18946,
+      "operaties": {
+        "add": 139846,
+        "div": 69903,
+        "mod": 69903,
+        "mul": 139846
+      },
+      "piek_primitief_bits": 56833,
+      "piek_primitief_woorden": 4,
+      "rekenstappen": 419498
+    },
+    "oud_herstel_max": 62205,
+    "oud_vraag_max": 132148,
+    "oude_selectie": {
+      "gemeten": 100000,
+      "resultaat": false,
+      "weigering": [
+        "herstelcap",
+        100000,
+        23,
+        1059,
+        1082
+      ]
+    },
+    "plan": {
+      "ankers": 10048,
+      "besturingsgrens": 6987808000,
+      "bitgrens": 706091693922164584,
+      "bouw": 69943,
+      "bouwplaatsen": 10250,
+      "bovengrens": 73274,
+      "plaatsgrens": 11103,
+      "rekengrens": 89410714,
+      "scalargrens": 7077218714,
+      "selectieplaatsen": 10335,
+      "stap": 7
+    },
+    "positie": 3332,
+    "profiel": [
+      120,
+      35,
+      26,
+      28,
+      117,
+      97,
+      81,
+      20,
+      120,
+      90,
+      123,
+      100,
+      122,
+      57,
+      87,
+      82,
+      123,
+      122,
+      75,
+      59,
+      119,
+      110,
+      104,
+      103,
+      82,
+      121,
+      87,
+      83,
+      94,
+      104,
+      48,
+      116,
+      28,
+      107,
+      112,
+      90,
+      111,
+      66,
+      119,
+      91,
+      121
+    ],
+    "totaal_sha256": "4ecf968c7486d7975dadebb65515c10e3e312ebfa68ad0eb18a65f802ef23a07"
+  },
+  "wandtijd_s": 31.131594
+}
+]
