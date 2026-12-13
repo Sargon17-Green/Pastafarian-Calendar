@@ -90,3 +90,7 @@ Pe lângă regresiile anterioare, `test/stage10_discovery05_tests.ijs` cere toat
 ### Rezultat din 13 decembrie 2026
 
 Execuția nativă v31 a trecut integral. Situația acceptării este consemnată în `DEVELOPMENT_STAGE.md`. Ultima etapă acceptată este 10. Data publică rămâne neintegrată.
+
+### Acceptare ulterioară
+
+Decizia 20 a proprietarului aprobă strict abaterea exploratorie eliminată. Etapa 11 este ACCEPTATĂ GREEN pe baza v31 verificată, 1 654/1 654 și 17/17. Ultima etapă acceptată este 11; dovada și excepția rămân consemnate în DEVELOPMENT_STAGE.md. Urmează etapa 12 / DISCOVERY 06, separat. Data publică rămâne neintegrată.

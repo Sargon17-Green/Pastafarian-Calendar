@@ -2,7 +2,7 @@ TOTAL_STAGES=55
 CURRENT_STAGE=11
 CURRENT_KIND=PATCH
 CURRENT_PATCH=05
-LAST_COMPLETED_STAGE=10
+LAST_COMPLETED_STAGE=11
 EXPECTED_REPOSITORY_STATE=GREEN
 FOREIGN_LANGUAGE_USAGE=PYTHON_EXTERNAL_DISCARDED
 IMPLEMENTATION_STARTED_FROM_ZERO=YES
@@ -86,3 +86,15 @@ LAST_COMPLETED_STAGE=10/55
 Sursa testată este 5190941d3dd11d023b8c6fbfdf71a2fbb36acbbb, arbore d7efa1180195225985275ee20ad52e0d83be630b. Verificarea automată a catalogului a reușit în rularea 49104295087. Pe Windows x64, J9.7.1 a trecut 1 654/1 654 de aserțiuni distincte și 17/17 seturi de date. Au trecut atât cele 56 de citiri publice, cât și verificarea celor opt egalități și 48 de divergențe istorice. Niciun marcaj RED. Chitanța v31 este PASSED, iar codurile de ieșire sunt zero.
 
 Am rectificat câmpul FOREIGN_LANGUAGE_USAGE pentru a reflecta calculul exploratoriu extern eliminat înaintea implementării. În sursa testată, valoarea NONE descria numai codul livrat. §2 se aplică și calculelor temporare. Rezultatele în J dovedesc funcționarea PATCH 05 în domeniul testat. Decizia privind abaterea de la §2 rămâne a proprietarului. Nu se repetă v31. Etapa 12 nu a început.
+
+## Decizia proprietarului 20 — acceptarea etapei 11 (2026-12-13)
+
+Proprietarul aprobă numai excepția punctuală pentru calculul exploratoriu temporar în Python efectuat înaintea implementării și eliminat, descris mai sus. Abaterea de la §2 rămâne consemnată; nu este precedent și nu autorizează alte calcule în limbaje străine. Câmpul FOREIGN_LANGUAGE_USAGE=PYTHON_EXTERNAL_DISCARDED rămâne neschimbat. Probele de acceptare provin exclusiv din J.
+
+Etapa 11 / PATCH 05 este ACCEPTATĂ GREEN în domeniul probat, pe baza execuției v31 deja efectuate. Sursa testată: 5190941d3dd11d023b8c6fbfdf71a2fbb36acbbb, arbore d7efa1180195225985275ee20ad52e0d83be630b. Arhiva originală de 33 535 octeți a fost reverificată direct, numai prin citire: SHA256 773be38e740841439ce2498485d58a968885e7b32ea5a04266c64a10322c68eb, 49 intrări, 43/43 amprente din manifest, 17 fluxuri de eroare goale, 1 654/1 654 aserțiuni distincte în jurnalele etapelor, 17/17 seturi de date, 56 GREEN în etapa 10, zero RED, marcajul final al etapei 11, chitanță PASSED și cod 0. Nicio relansare. Verificările catalogului 49104295087 și 49104731959 sunt finalizate cu succes la sursa testată și la revizia documentară. Revizia de după sursa testată a schimbat exclusiv cele patru documente.
+
+STAGE11_NATIVE=PASSED
+STAGE11_ACCEPTANCE=YES
+LAST_COMPLETED_STAGE=11/55
+
+Conform deciziei 13, etapa următoare este 12 / DISCOVERY 06, care se deschide distinct după această acceptare. Se păstrează sursa testată, probele v31 și toate limitele. Nu se declară acceptarea etapei 12. Data publică rămâne NOT_INTEGRATED; fără main, fuziune sau publicare.

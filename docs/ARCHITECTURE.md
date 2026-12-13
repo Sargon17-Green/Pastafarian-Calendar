@@ -76,3 +76,7 @@ La citire, `ascunsaDupaApropierePatch05` transmite poziția tradusă către `asc
 ### Verificarea rutei active
 
 La revizia 5190941d3dd11d023b8c6fbfdf71a2fbb36acbbb, cele 56 de citiri publice au coincis cu referința J. Înlocuirea depozitului la indicele 15 cu șapte valori distincte a confirmat citirea din context pentru toate pozițiile. Cele opt depozite au rămas identice cu rezultatele constructorului vechi. Nu s-au schimbat modulul istoric 9cbabdd16c2a23796153a569cf3986987e4a2024 și oracolul 4a8f4923a911cd85dac22a223c0239ad2ff43bad.
+
+### Acceptarea etapei 11
+
+Decizia 20 aprobă numai abaterea exploratorie eliminată; traseul J, oracolul și sursele rămân neschimbate. Etapa 11 este ACCEPTATĂ GREEN, cu 1 654 de aserțiuni și 17 seturi de date din v31. Următoarea etapă este 12 / DISCOVERY 06; aceasta nu este implementată prin această reconciliere documentară.
