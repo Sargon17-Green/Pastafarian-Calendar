@@ -152,9 +152,6 @@ namespace {
     use Pastafari\Stage01\Patches\Stage56OptInDateTupleApi56;
     use Pastafari\Stage01\Patches\Stage56YearStructureValidator56;
     use Pastafari\Stage01\Patches\YearStructureProvider56;
-    use ReflectionClass;
-    use RuntimeException;
-    use Throwable;
 
     $root = dirname(__DIR__, 2);
     require_once $root . '/src/Patches/Stage56OptInDateTupleApi56.php';
