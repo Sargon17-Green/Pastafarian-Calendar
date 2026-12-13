@@ -24,12 +24,15 @@ jobs:
           mkdir "$d"
           test "$GITHUB_REF" = refs/heads/qa/logo-ido-stage2-final-date-audit-20261205
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 18cfd3f6f2be2c0759e16e168dbcfcb37be28ad5
-          git diff --exit-code 43bc90eb35f7bee97d469139242eea06eea59d17 HEAD -- src/ test/
-          git diff --exit-code 18cfd3f6f2be2c0759e16e168dbcfcb37be28ad5 HEAD -- 'qa/*.logo' 'qa/*.py' 'qa/*.js' qa/evidence/date-five-20261213/
-          git merge-base --is-ancestor e86561d935af1316cb5fd082fd316387a322ff0c HEAD
           printf '%s\n' "$GITHUB_SHA" > "$d/source-sha.txt"
           git ls-tree -r HEAD -- qa/ src/ test/ .github/workflows/logo-stage02-date-five-v1.yml > "$d/source-blobs.txt"
+          # 49110286467 haltis ante Native. La arkivita driver.logo apartenas a la bazo.
+          test "$(git rev-parse HEAD^)" = 199d05e3c8a25f2a7552ac556f0150481e92e491
+          git diff --exit-code 43bc90eb35f7bee97d469139242eea06eea59d17 HEAD -- src/ test/
+          git diff --exit-code 199d05e3c8a25f2a7552ac556f0150481e92e491 HEAD -- qa/
+          (cd qa/evidence/ask-24-20261213 && sha256sum -c manifest.sha256)
+          echo '27f141a7ae8fe05c2d500ff495ba17b5de8b81114ea3abd5541082bf0a1556c5  qa/evidence/ask-24-20261213/driver.logo' | sha256sum -c -
+          git merge-base --is-ancestor e86561d935af1316cb5fd082fd316387a322ff0c HEAD
           base="repos/$GITHUB_REPOSITORY/actions"
           gh api "$base/runs/49107173898" > "$d/ask-run.json"
           gh api "$base/jobs/151058346948" > "$d/ask-job.json"
