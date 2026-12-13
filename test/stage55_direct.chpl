@@ -69,8 +69,8 @@ proc compareWalk(first: bool) {
   var y: HistoricalYear;
   var r: NormativeOracle.Year;
   if first {
-    y = route.beginRoute(c);
     r = gates.year5000(c);
+    y = route.beginRoute(c);
   } else {
     r = seam(2500);
     resumeOracle(gates,r.openGateIndex,r.openGateDay);
