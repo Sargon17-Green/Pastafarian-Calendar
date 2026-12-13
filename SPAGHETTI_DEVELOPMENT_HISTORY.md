@@ -307,3 +307,7 @@ Für den Gründungstag als Ausgangs- und Zieltag füllt `InitialBowlsThroughOldF
 Beim Tropfenwert 391 lautet die Reihenfolge 4, 2, 3, 1, 5, 6. Die erste Einschenkung verwendet im alten Weg 87617 und ergibt 1642373. An der ersten Position verlangt die Referenz den Inhalt 724205 der vierten Schüssel und damit 12464369. Die nächsten beiden Mengen stimmen. Die Tropfenwerte 55 und 7 isolieren entsprechend die zweite und die dritte Einschenkung.
 
 Je Position halten 5! = 120 Anordnungen eine bestimmte Kennung fest. Über die ersten drei Positionen sind daher 360 Übereinstimmungen und 1800 Abweichungen zu erwarten. Die drei hinteren Positionen bleiben bei allen 720 Anordnungen leer. Nur 3! = 6 Anordnungen belassen die ersten drei Kennungen gleichzeitig auf ihren Positionen. Bei den übrigen 714 erwartet die Probe einen Fehler der Gleichheitsprüfung, nachdem sie die tatsächlichen Mengen einzeln geprüft hat.
+
+### Ergebnis der nativen Prüfung
+
+Der alte Weg trifft bei 360 von 2160 Einschenkungen die richtige Schüssel. Die übrigen 1800 weichen ab. Nur sechs der 720 vollständigen Folgen stimmen. Alle 2160 hinteren Positionen bleiben leer. [Prüfbericht der Stufe 18](audit_evidence/STAGE18_DISCOVERY09_20261213.md).

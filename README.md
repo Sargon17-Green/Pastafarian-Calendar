@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 17 von 55](audit_evidence/STAGE17_PATCH08_20261213.md) ist abgenommen. Stufe 18 untersucht, welche Schüsselinhalte der historische Weg beim Einschenken verwendet. Die native Prüfung und die Abnahme der Stufe 18 stehen aus.
+[Stufe 18 von 55](audit_evidence/STAGE18_DISCOVERY09_20261213.md) ist abgenommen. Der alte Weg trifft bei 360 von 2160 Einschenkungen die richtige Schüssel. Die übrigen 1800 weichen ab. Nur sechs der 720 vollständigen Folgen stimmen. Alle 2160 hinteren Positionen bleiben leer.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
