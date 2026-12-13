@@ -74,23 +74,23 @@ Nachdem alle Aufteilungen auf diese Weise geordnet wurden, befrage die zweite Sc
 
 Dies sind die siebzehn Namen der Koteletts, in der angegebenen Reihenfolge:
 
-1. Arad
-2. Fuchs
-3. Niere
-4. Lagasch
-5. Gedanke
-6. Vier Teile von neun
-7. Palgurasch
-8. Guma
-9. Büschel
-10. Skorpion
-11. Asche
-12. Weizen
-13. Fluss
-14. Lachen
-15. Akkad
-16. Horn
-17. Der leere Krug
+- Arad
+- Fuchs
+- Niere
+- Lagasch
+- Gedanke
+- Vier Teile von neun
+- Palgurasch
+- Guma
+- Büschel
+- Skorpion
+- Asche
+- Weizen
+- Fluss
+- Lachen
+- Akkad
+- Horn
+- Der leere Krug
 
 Der Name „Vier Teile von neun“ ist ein einziger Name. „Palgurasch“ ist lediglich eine Verbindung von Lauten. „Der leere Krug“ ist ein Name und bedeutet nicht, dass das Kotelett keine Tage enthält.
 
@@ -197,53 +197,53 @@ Wähle nicht jeden Tag einzeln aus. Die Auswahl betrifft das gesamte Gewebe.
 
 Dies sind die siebenundvierzig Namen der Monate, in der angegebenen Reihenfolge:
 
-1. Lehm
-2. Granatapfel
-3. Ellbogen
-4. Neid
-5. Eridu
-6. Zahnpasta
-7. Drei Teile von fünf
-8. Karshumab
-9. Tiger
-10. Zinn
-11. Nebel
-12. Weihrauch
-13. Spindel
-14. Rippe
-15. Johannisbrot
-16. Uruk
-17. Scham
-18. Kamel
-19. Kupfer
-20. Brunnen
-21. Eigelb
-22. Stern
-23. Honig
-24. Milz
-25. Kalkstein
-26. Freude
-27. Feige
-28. Ninive
-29. Frosch
-30. Pech
-31. Kerze
-32. Die geschlossene Tür
-33. Sesam
-34. Nacken
-35. Silber
-36. Susa
-37. Sturm
-38. Esel
-39. Mehl
-40. Reue
-41. Babylon
-42. Zunge
-43. Flachs
-44. Salz
-45. Birne
-46. Bogen
-47. Sand
+- Lehm
+- Granatapfel
+- Ellbogen
+- Neid
+- Eridu
+- Zahnpasta
+- Drei Teile von fünf
+- Karshumab
+- Tiger
+- Zinn
+- Nebel
+- Weihrauch
+- Spindel
+- Rippe
+- Johannisbrot
+- Uruk
+- Scham
+- Kamel
+- Kupfer
+- Brunnen
+- Eigelb
+- Stern
+- Honig
+- Milz
+- Kalkstein
+- Freude
+- Feige
+- Ninive
+- Frosch
+- Pech
+- Kerze
+- Die geschlossene Tür
+- Sesam
+- Nacken
+- Silber
+- Susa
+- Sturm
+- Esel
+- Mehl
+- Reue
+- Babylon
+- Zunge
+- Flachs
+- Salz
+- Birne
+- Bogen
+- Sand
 
 Der Name „Drei Teile von fünf“ ist ein einziger Name. „Karshumab“ ist lediglich eine Verbindung von Lauten. Sowohl „Zahnpasta“ als auch „Die geschlossene Tür“ sind jeweils ein einzelner Name.
 
