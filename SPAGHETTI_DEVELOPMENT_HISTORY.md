@@ -353,3 +353,7 @@ Für diese 46 Tropfen werden bei richtigem Vorzustand 46 Übereinstimmungen und 
 ### Flicken für die Eingabeprüfung
 
 Bei Anordnung 123 hielt der Test am Prüfpunkt 18090 mit LIMIT ERROR. Die zusätzliche Verschachtelung für den Aufruf von AssertEqual entfällt an dieser Stelle und an den vier gleichartigen Stellen der beiden folgenden Tests. Der strikte Vergleich ≡ findet jetzt im Schleifenkörper statt. Die beiden indizierten Felder, die Meldung und der Fehler bei Abweichung bleiben erhalten. Jede Prüfung beginnt weiterhin mit der Form des Pakets. Die tatsächliche Ursache der Interpretergrenze ist offen. An der Produktionsrechnung ändert dieser Flicken nichts.
+
+### Ergebnis der nativen Prüfung
+
+Das direkte Überschreiben beim Rühren verfälscht 230 von 276 Schüsselinhalten bei korrektem Vorzustand und 275 von 276 beim Fortsetzen derselben Folge. Alle 46 historischen Gleichheitsprüfungen scheitern wie erwartet. [Prüfbericht der Stufe 20](audit_evidence/STAGE20_DISCOVERY10_20261213.md).

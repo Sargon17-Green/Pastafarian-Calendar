@@ -4,7 +4,7 @@ Dieses Arbeitsverzeichnis ist die unabhängige Entwicklungslinie für die Kombin
 
 ## Verbindlicher Stand
 
-[Stufe 19 von 55](audit_evidence/STAGE19_PATCH09_20261213.md) ist abgenommen. Stufe 20 untersucht, wie das sofortige Überschreiben einzelner Schüsseln die Nachbarwerte beim Rühren verändert. Die native Prüfung und die Abnahme der Stufe 20 stehen aus.
+[Stufe 20 von 55](audit_evidence/STAGE20_DISCOVERY10_20261213.md) ist abgenommen. Das direkte Überschreiben beim Rühren verfälscht 230 von 276 Schüsselinhalten bei korrektem Vorzustand und 275 von 276 beim Fortsetzen derselben Folge. Alle 46 historischen Gleichheitsprüfungen scheitern wie erwartet.
 
 ## APL-Dialekt und Ganzzahlarithmetik
 
