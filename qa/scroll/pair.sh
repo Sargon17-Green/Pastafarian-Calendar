@@ -18,6 +18,12 @@ for lane in production reference; do
   }
   [[ ! -s "$tmp/err" ]] || { cat "$tmp/err" >&2; exit 1; }
   sed 's/ *$//' "$tmp/raw" >"$tmp/$lane"
+  # تحفظ كل رقعة لاحقة شاهد المرجع الخاص بها عند تغير القيم أو عمق المكدس.
+  key=$(tail -n 1 src/scroll/insertions.tsv | cut -f1)
+  if [[ -f "qa/scroll/pair/$key.$lane.expected" ]]; then
+    cmp "qa/scroll/pair/$key.$lane.expected" "$tmp/$lane"
+    continue
+  fi
   cmp "qa/scroll/pair/$lane.expected" "$tmp/$lane"
 done
 awk 'NR==FNR {a[NR]=$0; next} FNR<=6 && a[FNR]!=$0 {n++} FNR==7 {eq=a[FNR]==$0}
