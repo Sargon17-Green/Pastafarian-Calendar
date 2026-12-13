@@ -602,6 +602,10 @@ namespace {
         'component_count' => $tupleCount * 5,
         'same_target_distinct' => $distinct,
         'order_checks' => ['A_THEN_B' => true, 'B_THEN_A' => true],
+        'tuple_sebenar' => [
+            $aThenB_A, $aThenB_B, $bThenA_B, $bThenA_A,
+            $crossStructureRecovery, $partialFailureRecovery,
+        ],
         'provider_calls_per_batch' => $batchCalls,
         'cross_context_witness_rejected' => $crossWitnessError,
         'cross_context_structure_rejected' => $crossStructureError,

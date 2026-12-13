@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   api-context-isolation:
+    if: github.run_attempt == 1 && github.event.before == 'e73ad72d1547b4ba862e0f2017119797aa2f542b'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -22,6 +23,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Sahkan asas, sumber dan skop perubahan
         shell: bash
@@ -32,6 +34,15 @@ jobs:
           test "$GITHUB_REF_NAME" = "$BRANCH"
           git merge-base --is-ancestor "$BASE" "$GITHUB_SHA"
           mkdir -p evidence
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "e73ad72d1547b4ba862e0f2017119797aa2f542b"
+          test "$(git diff --no-renames --name-only HEAD^ HEAD | sort)" = "$(printf '%s\n' .github/workflows/php-malay-api-context-isolation-20261213.yml tools/stage56_gmp_qa/api_context_isolation_20261213.php tools/stage56_gmp_qa/audit_api_context_isolation_20261213.py | sort)"
+          git diff --exit-code "$BASE" HEAD -- src tests
+          git diff --exit-code HEAD -- src tests qa tools .github/workflows
+          test "$(git rev-parse "$BASE:src/BigInt.php")" = "049bdf73242b24a51357da1ab832df6c92c69d83"
+          test "$(git rev-parse "fcaf1674d2c4125b6794fd37312f68d11aa2a8dd:src/BigInt.php")" = "3ec9a816ed2c704998018abab36efa5a8e98d20c"
+          git rev-parse "$BASE:src/BigInt.php" HEAD:src/BigInt.php fcaf1674d2c4125b6794fd37312f68d11aa2a8dd:src/BigInt.php > evidence/bigint.txt
+          git ls-tree HEAD -- .github/workflows/php-malay-api-context-isolation-20261213.yml tools/stage56_gmp_qa/api_context_isolation_20261213.php tools/stage56_gmp_qa/audit_api_context_isolation_20261213.py > evidence/skop.txt
           printf 'branch=%s\nhead=%s\nbase=%s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$BASE" > evidence/branch.txt
           git diff --name-only "$BASE" "$GITHUB_SHA" > evidence/diff-name-only.txt
           if grep -q '^src/' evidence/diff-name-only.txt; then
@@ -41,7 +52,10 @@ jobs:
           : > evidence/source-shas.txt
           while read -r path expected; do
             actual="$(git rev-parse "HEAD:$path")"
-            test "$actual" = "$expected"
+            if [ "$actual" != "$expected" ]; then
+              echo "Cap berbeza bagi $path, jangkaan $expected, ditemui $actual" >&2
+              exit 1
+            fi
             printf '%s %s\n' "$path" "$actual" >> evidence/source-shas.txt
           done <<'SHAS'
           src/Patches/Stage56OptInDateTupleApi56.php a5a5ff7c5224b736d11e4046a516c017f9dd7805
@@ -54,7 +68,7 @@ jobs:
           tests/fixtures/stage56_opt_in_api_20261211.json 5c005bb7dd3d1b28c12be51c25f75f081e2e871e
           src/BootstrapKernel.php c3941d94374369d0fa188346a894aa553b10ee2c
           src/SourceLanguageCatalog.php e01ddb69525e866bad46b943189c3f5050750a03
-          src/BigInt.php 3ec9a816ed2c704998018abab36efa5a8e98d20c
+          src/BigInt.php 049bdf73242b24a51357da1ab832df6c92c69d83
           src/BootstrapInfrastructure.php 98f03ac02dcabd3668e7f1de1c168d901ecd39df
           SHAS
 
@@ -67,25 +81,24 @@ jobs:
           tools: none
 
       - name: Sediakan Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12.3'
+        run: test "$(python3 --version)" = "Python 3.12.3"
 
       - name: Semak versi dan sintaks PHP
         shell: bash
         run: |
           set -euo pipefail
-          php -r 'if (PHP_VERSION !== "8.3.37" || PHP_INT_SIZE !== 8 || ini_get("memory_limit") !== "512M") { fwrite(STDERR, "Konfigurasi PHP tidak tepat.\n"); exit(1); }'
-          php -l tools/stage56_gmp_qa/api_context_isolation_20261213.php | tee evidence/php-lint.txt
+          php -n -d memory_limit=512M -r 'if (extension_loaded("gmp") || PHP_VERSION !== "8.3.37" || PHP_INT_SIZE !== 8 || ini_get("memory_limit") !== "512M") { fwrite(STDERR, "Konfigurasi PHP tidak tepat.\n"); exit(1); }'
+          php -n -l tools/stage56_gmp_qa/api_context_isolation_20261213.php | tee evidence/php-lint.txt
           python3 --version | tee evidence/python-version.txt
 
       - name: Jalankan satu QA kelompok yang dihadkan
         shell: bash
         run: |
           set -euo pipefail
+          export LC_ALL=C
           set +e
           /usr/bin/time -v -o evidence/time.txt timeout --signal=TERM --kill-after=5s 180s \
-            php -d memory_limit=512M -d max_execution_time=170 \
+            php -n -d display_errors=stderr -d memory_limit=512M -d max_execution_time=170 \
             tools/stage56_gmp_qa/api_context_isolation_20261213.php \
             > evidence/php.stdout.json 2> evidence/php.stderr.log
           status=$?
@@ -96,7 +109,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -B tools/stage56_gmp_qa/audit_api_context_isolation_20261213.py \
+          ulimit -v 524288
+          timeout -k 5s 90s python3 -B tools/stage56_gmp_qa/audit_api_context_isolation_20261213.py \
             --fixture qa/fixtures/php_api_context_isolation_20261213.json \
             --php-json evidence/php.stdout.json \
             --php-stderr evidence/php.stderr.log \
@@ -106,23 +120,25 @@ jobs:
             --source-shas evidence/source-shas.txt \
             --diff evidence/diff-name-only.txt \
             > evidence/audit.txt 2>&1
+          cat evidence/audit.txt
+          git diff --exit-code HEAD -- src tests qa tools .github/workflows
 
       - name: Bentuk pakej bukti
         if: always()
         shell: bash
         run: |
-          set +e
-          cp qa/fixtures/php_api_context_isolation_20261213.json evidence/ 2>/dev/null
-          cp tools/stage56_gmp_qa/api_context_isolation_20261213.php evidence/ 2>/dev/null
-          cp tools/stage56_gmp_qa/audit_api_context_isolation_20261213.py evidence/ 2>/dev/null
-          cp .github/workflows/php-malay-api-context-isolation-20261213.yml evidence/ 2>/dev/null
+          set -euo pipefail
+          mkdir -p evidence
+          cp qa/fixtures/php_api_context_isolation_20261213.json evidence/
+          cp tools/stage56_gmp_qa/api_context_isolation_20261213.php evidence/
+          cp tools/stage56_gmp_qa/audit_api_context_isolation_20261213.py evidence/
+          cp .github/workflows/php-malay-api-context-isolation-20261213.yml evidence/
           cd evidence
           find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           cd ..
           zip -X -r evidence.zip evidence >/dev/null
           unzip -t evidence.zip
           sha256sum evidence.zip > evidence.zip.sha256
-          exit 0
 
       - name: Muat naik bukti
         if: always()
